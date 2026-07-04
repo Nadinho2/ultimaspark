@@ -38,9 +38,7 @@ export default async function RootLayout(
   const { children } = props;
 
   const heads = await headers();
-  const pathname = heads.get("x-invoke-path") || "";
-
-  const isAgency = pathname.startsWith("/agency");
+  const isAgency = heads.get("x-is-agency-route") === "1";
 
   return (
     <html lang="en" suppressHydrationWarning>

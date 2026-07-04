@@ -1,4 +1,5 @@
 import { clerkMiddleware, createRouteMatcher } from "@clerk/nextjs/server";
+import { NextResponse } from "next/server";
 
 const isPublicRoute = createRouteMatcher([
   "/",
@@ -15,17 +16,26 @@ const isPublicRoute = createRouteMatcher([
   "/agency(.*)",
 ]);
 
+const isAgencyRoute = createRouteMatcher(["/agency(.*)"]);
+
 const isDashboardRoute = createRouteMatcher(["/dashboard(.*)"]);
 export default clerkMiddleware(async (auth, req) => {
   const session = await auth();
 
+  const response = NextResponse.next();
+  if (isAgencyRoute(req)) {
+    response.headers.set("x-is-agency-route", "1");
+  }
+
   if (isPublicRoute(req)) {
-    return;
+    return response;
   }
 
   if ((isDashboardRoute(req) || req.nextUrl.pathname.startsWith("/admin")) && !session.userId) {
     return session.redirectToSignIn();
   }
+
+  return response;
 });
 
 export const config = {
