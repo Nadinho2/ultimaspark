@@ -1187,7 +1187,7 @@ export async function adminCreateClient(formData: FormData): Promise<AdminResult
     return { success: true, message: "Client created" };
   } catch (err) {
     console.error("adminCreateClient error", err);
-    return { success: false, error: persistErrorMessage(err, "Failed to create client") };
+    return { success: false, error: err instanceof Error ? err.message : "Failed to create client" };
   }
 }
 
@@ -1239,7 +1239,7 @@ export async function adminUpdateClient(clientId: string, formData: FormData): P
     return { success: true, message: "Client updated" };
   } catch (err) {
     console.error("adminUpdateClient error", err);
-    return { success: false, error: persistErrorMessage(err, "Failed to update client") };
+    return { success: false, error: err instanceof Error ? err.message : "Failed to update client" };
   }
 }
 
@@ -1293,7 +1293,7 @@ export async function adminAddJob(formData: FormData): Promise<AdminResult> {
     return { success: true, message: "Job added" };
   } catch (err) {
     console.error("adminAddJob error", err);
-    return { success: false, error: persistErrorMessage(err, "Failed to add job") };
+    return { success: false, error: err instanceof Error ? err.message : "Failed to add job" };
   }
 }
 
@@ -1345,7 +1345,7 @@ export async function adminAddIncomeEntry(formData: FormData): Promise<AdminResu
     return { success: true, message: "Payment logged" };
   } catch (err) {
     console.error("adminAddIncomeEntry error", err);
-    return { success: false, error: persistErrorMessage(err, "Failed to log payment") };
+    return { success: false, error: err instanceof Error ? err.message : "Failed to log payment" };
   }
 }
 
@@ -1405,7 +1405,7 @@ export async function adminUpdateInvoiceStatus(invoiceId: string, status: Invoic
     return { success: true, message: "Invoice status updated" };
   } catch (err) {
     console.error("adminUpdateInvoiceStatus error", err);
-    return { success: false, error: persistErrorMessage(err, "Failed to update invoice status") };
+    return { success: false, error: err instanceof Error ? err.message : "Failed to update invoice status" };
   }
 }
 
@@ -1452,7 +1452,7 @@ export async function adminAddInvoice(data: {
     };
   } catch (err) {
     console.error("adminAddInvoice error", err);
-    return { success: false, error: persistErrorMessage(err, "Failed to add invoice") };
+    return { success: false, error: err instanceof Error ? err.message : "Failed to add invoice" };
   }
 }
 
@@ -1515,7 +1515,7 @@ export async function adminCreateIncomeEntry(formData: FormData): Promise<AdminR
     return { success: true, message: "Income entry logged" };
   } catch (err) {
     console.error("adminCreateIncomeEntry error", err);
-    return { success: false, error: persistErrorMessage(err, "Failed to log income") };
+    return { success: false, error: err instanceof Error ? err.message : "Failed to log income" };
   }
 }
 
@@ -1544,7 +1544,7 @@ export async function adminCreateExpenseEntry(formData: FormData): Promise<Admin
     return { success: true, message: "Expense entry logged" };
   } catch (err) {
     console.error("adminCreateExpenseEntry error", err);
-    return { success: false, error: persistErrorMessage(err, "Failed to log expense") };
+    return { success: false, error: err instanceof Error ? err.message : "Failed to log expense" };
   }
 }
 
