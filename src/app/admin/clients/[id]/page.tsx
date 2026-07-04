@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition, useRef } from "react";
+import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter, useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,6 @@ import {
   adminUpdateInvoice,
 } from "@/app/actions/admin";
 import { jsPDF } from "jspdf";
-import html2canvas from "html2canvas";
 import type { Client, Job, IncomeEntry, Invoice } from "@/lib/supabase/types";
 
 const CLIENT_STATUS_STYLES: Record<Client["status"], string> = {
@@ -859,7 +858,6 @@ function GenerateInvoiceDialog({
   const [selectedJobId, setSelectedJobId] = useState<string | null>(existingInvoice?.job_id ?? null);
   const [isSaving, setIsSaving] = useState(false);
   const [savedInvoiceId, setSavedInvoiceId] = useState<string | null>(existingInvoice?.id ?? null);
-  const invoicePreviewRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Initialize invoice number on mount (only for new invoices)
@@ -969,40 +967,143 @@ function GenerateInvoiceDialog({
     doSaveInvoice();
   };
 
-  const handleDownloadPDF = async () => {
-    if (!invoicePreviewRef.current) return;
-
+  const handleDownloadPDF = () => {
     try {
-      const canvas = await html2canvas(invoicePreviewRef.current, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: "#ffffff",
-      });
+      const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+      const pageW = 210;
+      const margin = 15;
+      let y = 0;
 
-      const imgData = canvas.toDataURL("image/png");
-      const pdf = new jsPDF({
-        orientation: "portrait",
-        unit: "mm",
-        format: "a4",
-      });
+      // ── Header Bar ──
+      pdf.setFillColor(13, 27, 94); // Deep Navy #0D1B5E
+      pdf.rect(0, 0, pageW, 32, "F");
+      pdf.setTextColor(0, 201, 177); // Cyan #00C9B1
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(20);
+      pdf.text("UltimaSpark Agency", margin, 14);
+      pdf.setFont("helvetica", "normal");
+      pdf.setFontSize(9);
+      pdf.setTextColor(200, 200, 200);
+      pdf.text("AI Automation for Sellers", margin, 22);
 
-      const imgWidth = 210;
-      const pageHeight = 297;
-      const imgHeight = (canvas.height * imgWidth) / canvas.width;
+      y = 40;
 
-      pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
-      let heightLeft = imgHeight - pageHeight;
+      // ── Invoice To / Invoice # ──
+      pdf.setTextColor(100, 100, 100);
+      pdf.setFontSize(9);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("INVOICE TO:", margin, y);
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(40, 40, 40);
+      pdf.setFontSize(12);
+      pdf.text(client.name, margin, y + 6);
+      pdf.setFontSize(9);
+      pdf.setTextColor(100, 100, 100);
+      if (client.email) pdf.text(client.email, margin, y + 11);
+      if (client.whatsapp) pdf.text(client.whatsapp, margin, y + 16);
 
-      while (heightLeft > 0) {
-        pdf.addPage();
-        pdf.addImage(imgData, "PNG", 0, -(imgHeight - heightLeft), imgWidth, imgHeight);
-        heightLeft -= pageHeight;
+      // Right side: Invoice Number
+      pdf.setTextColor(100, 100, 100);
+      pdf.setFontSize(9);
+      pdf.setFont("helvetica", "bold");
+      pdf.text("INVOICE #", pageW - margin, y, { align: "right" });
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(40, 40, 40);
+      pdf.setFontSize(14);
+      pdf.text(invoiceNumber || "—", pageW - margin, y + 7, { align: "right" });
+      pdf.setFontSize(9);
+      pdf.setFont("helvetica", "normal");
+      pdf.setTextColor(100, 100, 100);
+      if (issueDate) {
+        pdf.text(`Issued: ${new Date(issueDate).toLocaleDateString()}`, pageW - margin, y + 13, { align: "right" });
       }
+      if (dueDate) {
+        pdf.text(`Due: ${new Date(dueDate).toLocaleDateString()}`, pageW - margin, y + 18, { align: "right" });
+      }
+
+      y = Math.max(y + (client.email || client.whatsapp ? 24 : 16), y + 24);
+
+      // ── Line Items Table ──
+      const colDescX = margin;
+      const colAmtX = pageW - margin;
+      const tableTop = y + 4;
+
+      pdf.setDrawColor(220, 220, 220);
+      pdf.setLineWidth(0.3);
+      pdf.line(margin, tableTop, pageW - margin, tableTop);
+
+      pdf.setTextColor(100, 100, 100);
+      pdf.setFont("helvetica", "bold");
+      pdf.setFontSize(8);
+      pdf.text("DESCRIPTION", colDescX, tableTop + 6);
+      pdf.text("AMOUNT", colAmtX, tableTop + 6, { align: "right" });
+
+      pdf.line(margin, tableTop + 8, pageW - margin, tableTop + 8);
+
+      let rowY = tableTop + 14;
+      const validItems = lineItems.filter((li) => li.description.trim() || li.amount > 0);
+
+      if (validItems.length === 0) {
+        pdf.setFont("helvetica", "normal");
+        pdf.setTextColor(150, 150, 150);
+        pdf.text("No line items", colDescX, rowY);
+        rowY += 8;
+      } else {
+        pdf.setFont("helvetica", "normal");
+        pdf.setTextColor(50, 50, 50);
+        pdf.setFontSize(9);
+        for (const item of validItems) {
+          pdf.text(item.description || "—", colDescX, rowY);
+          pdf.text(`${currency} ${Number(item.amount).toLocaleString()}`, colAmtX, rowY, { align: "right" });
+          rowY += 7;
+        }
+      }
+
+      // ── Totals ──
+      rowY += 2;
+      pdf.setDrawColor(220, 220, 220);
+      pdf.line(margin, rowY, pageW - margin, rowY);
+      rowY += 7;
+
+      pdf.setFont("helvetica", "bold");
+      pdf.setTextColor(50, 50, 50);
+      pdf.setFontSize(9);
+      pdf.text("SUBTOTAL:", colAmtX - 35, rowY, { align: "right" });
+      pdf.text(`${currency} ${totalAmount.toLocaleString()}`, colAmtX, rowY, { align: "right" });
+      rowY += 7;
+
+      pdf.setFontSize(12);
+      pdf.text("TOTAL:", colAmtX - 35, rowY, { align: "right" });
+      pdf.text(`${currency} ${totalAmount.toLocaleString()}`, colAmtX, rowY, { align: "right" });
+
+      // ── Bank Details ──
+      if (bankDetails.trim()) {
+        rowY += 14;
+        pdf.setDrawColor(220, 220, 220);
+        pdf.line(margin, rowY, pageW - margin, rowY);
+        rowY += 7;
+        pdf.setFont("helvetica", "bold");
+        pdf.setFontSize(8);
+        pdf.setTextColor(100, 100, 100);
+        pdf.text("PAYMENT DETAILS", margin, rowY);
+        rowY += 6;
+        pdf.setFont("helvetica", "normal");
+        pdf.setTextColor(50, 50, 50);
+        pdf.setFontSize(8);
+        const lines = pdf.splitTextToSize(bankDetails, pageW - margin * 2);
+        pdf.text(lines, margin, rowY);
+      }
+
+      // ── Footer ──
+      pdf.setFont("helvetica", "italic");
+      pdf.setFontSize(7);
+      pdf.setTextColor(150, 150, 150);
+      pdf.text("Thank you for your business • UltimaSpark Agency", pageW / 2, 285, { align: "center" });
 
       pdf.save(`${invoiceNumber || "invoice"}_${client.name.replace(/\s+/g, "_")}.pdf`);
     } catch (err) {
       console.error(err);
-      setError("Failed to download PDF. Make sure the preview is visible.");
+      setError("Failed to download PDF. Check console for details.");
     }
   };
 
@@ -1133,7 +1234,7 @@ function GenerateInvoiceDialog({
 
           {/* Right Panel: Live Invoice Preview */}
           <div className="bg-white rounded-lg border shadow-sm">
-            <div ref={invoicePreviewRef} className="p-8">
+            <div className="p-8">
               {/* Header */}
               <div className="bg-[#0D1B5E] text-white p-6 rounded-t-lg mb-6">
                 <h1 className="text-2xl font-bold text-[#00C9B1]">UltimaSpark Agency</h1>
