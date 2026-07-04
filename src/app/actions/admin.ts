@@ -1464,6 +1464,48 @@ export async function adminAddInvoice(data: {
   }
 }
 
+export async function adminUpdateInvoice(data: {
+  invoiceId: string;
+  clientId: string;
+  jobId?: string | null;
+  invoiceNumber: string;
+  issueDate?: string | null;
+  dueDate?: string | null;
+  lineItems: { description: string; amount: number }[];
+  totalAmount: number;
+  currency: Invoice["currency"];
+  status?: Invoice["status"];
+  bankDetails?: string | null;
+}): Promise<AdminResult> {
+  try {
+    await requireAdmin();
+    const supabase = await supabaseAdmin();
+
+    const { error } = await supabase
+      .from("invoices")
+      .update({
+        job_id: data.jobId || null,
+        invoice_number: data.invoiceNumber,
+        issue_date: data.issueDate || null,
+        due_date: data.dueDate || null,
+        line_items: data.lineItems,
+        total_amount: data.totalAmount,
+        currency: data.currency,
+        status: data.status || "draft",
+        bank_details: data.bankDetails || null,
+      })
+      .eq("id", data.invoiceId);
+
+    if (error) throw error;
+
+    revalidatePath(`/admin/clients/${data.clientId}`);
+    return { success: true, message: "Invoice updated" };
+  } catch (err) {
+    console.error("adminUpdateInvoice error", err);
+    return { success: false, error: err instanceof Error ? err.message : "Failed to update invoice" };
+  }
+}
+
 // Finances Page Actions
 export async function adminGetAllIncome(): Promise<IncomeEntry[]> {
   await requireAdmin();

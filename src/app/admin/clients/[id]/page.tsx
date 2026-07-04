@@ -33,6 +33,7 @@ import {
   adminGetNextInvoiceNumber,
   adminAddInvoice,
   adminUpdateInvoiceStatus,
+  adminUpdateInvoice,
 } from "@/app/actions/admin";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
@@ -87,6 +88,7 @@ export default function ClientDetailPage() {
   const [addJobOpen, setAddJobOpen] = useState(false);
   const [logPaymentOpen, setLogPaymentOpen] = useState(false);
   const [generateInvoiceOpen, setGenerateInvoiceOpen] = useState(false);
+  const [selectedInvoice, setSelectedInvoice] = useState<Invoice | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Load data
@@ -240,7 +242,14 @@ export default function ClientDetailPage() {
         {activeTab === "invoices" && (
           <InvoicesTab
             invoices={invoices}
-            onGenerateInvoice={() => setGenerateInvoiceOpen(true)}
+            onGenerateInvoice={() => {
+              setSelectedInvoice(null);
+              setGenerateInvoiceOpen(true);
+            }}
+            onViewInvoice={(invoice) => {
+              setSelectedInvoice(invoice);
+              setGenerateInvoiceOpen(true);
+            }}
             refresh={loadData}
             clientId={clientId}
           />
@@ -320,7 +329,11 @@ export default function ClientDetailPage() {
           clientId={clientId}
           client={client}
           jobs={jobs}
-          onClose={() => setGenerateInvoiceOpen(false)}
+          existingInvoice={selectedInvoice}
+          onClose={() => {
+            setGenerateInvoiceOpen(false);
+            setSelectedInvoice(null);
+          }}
           refresh={loadData}
         />
       )}
@@ -469,9 +482,11 @@ function IncomeTab({
 function InvoicesTab({
   invoices,
   onGenerateInvoice,
+  onViewInvoice,
 }: {
   invoices: Invoice[];
   onGenerateInvoice: () => void;
+  onViewInvoice: (invoice: Invoice) => void;
   refresh: () => void;
   clientId: string;
 }) {
@@ -496,6 +511,7 @@ function InvoicesTab({
                 <TableHead className="text-xs font-medium text-text-secondary">Due Date</TableHead>
                 <TableHead className="text-xs font-medium text-text-secondary">Total Amount</TableHead>
                 <TableHead className="text-xs font-medium text-text-secondary">Status</TableHead>
+                <TableHead className="text-xs font-medium text-text-secondary w-[60px]"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -513,6 +529,11 @@ function InvoicesTab({
                   </TableCell>
                   <TableCell>
                     <STATUS_BADGE value={invoice.status} styles={INVOICE_STATUS_STYLES} />
+                  </TableCell>
+                  <TableCell>
+                    <Button size="sm" variant="outline" onClick={() => onViewInvoice(invoice)}>
+                      View
+                    </Button>
                   </TableCell>
                 </TableRow>
               ))}
@@ -808,30 +829,45 @@ function GenerateInvoiceDialog({
   clientId,
   client,
   jobs,
+  existingInvoice,
   onClose,
   refresh,
 }: {
   clientId: string;
   client: Client;
   jobs: Job[];
+  existingInvoice: Invoice | null;
   onClose: () => void;
   refresh: () => void;
 }) {
-  const [invoiceNumber, setInvoiceNumber] = useState("");
-  const [invoiceLoading, setInvoiceLoading] = useState(true);
-  const [issueDate, setIssueDate] = useState("");
-  const [dueDate, setDueDate] = useState("");
-  const [currency, setCurrency] = useState<"NGN" | "USD">("NGN");
-  const [bankDetails, setBankDetails] = useState("");
-  const [lineItems, setLineItems] = useState<{ description: string; amount: number }[]>([{ description: "", amount: 0 }]);
-  const [selectedJobId, setSelectedJobId] = useState<string | null>(null);
+  const isEditing = !!existingInvoice;
+
+  const [invoiceNumber, setInvoiceNumber] = useState(existingInvoice?.invoice_number ?? "");
+  const [invoiceLoading, setInvoiceLoading] = useState(!isEditing);
+  const [issueDate, setIssueDate] = useState(existingInvoice?.issue_date ?? "");
+  const [dueDate, setDueDate] = useState(existingInvoice?.due_date ?? "");
+  const [currency, setCurrency] = useState<"NGN" | "USD">((existingInvoice?.currency as "NGN" | "USD") ?? "NGN");
+  const [bankDetails, setBankDetails] = useState(existingInvoice?.bank_details ?? "");
+  const [lineItems, setLineItems] = useState<{ description: string; amount: number }[]>(
+    existingInvoice?.line_items?.length
+      ? existingInvoice.line_items.map((li: { description: string; amount: number }) => ({
+          description: li.description,
+          amount: Number(li.amount),
+        }))
+      : [{ description: "", amount: 0 }]
+  );
+  const [selectedJobId, setSelectedJobId] = useState<string | null>(existingInvoice?.job_id ?? null);
   const [isSaving, setIsSaving] = useState(false);
-  const [savedInvoiceId, setSavedInvoiceId] = useState<string | null>(null);
+  const [savedInvoiceId, setSavedInvoiceId] = useState<string | null>(existingInvoice?.id ?? null);
   const invoicePreviewRef = useRef<HTMLDivElement>(null);
   const [error, setError] = useState<string | null>(null);
 
-  // Initialize invoice number on mount
+  // Initialize invoice number on mount (only for new invoices)
   useEffect(() => {
+    if (isEditing) {
+      setInvoiceLoading(false);
+      return;
+    }
     const init = async () => {
       try {
         const nextNum = await adminGetNextInvoiceNumber();
@@ -883,7 +919,7 @@ function GenerateInvoiceDialog({
     setIsSaving(true);
     setError(null);
     try {
-      const result = await adminAddInvoice({
+      const payload = {
         clientId,
         jobId: selectedJobId,
         invoiceNumber,
@@ -892,18 +928,33 @@ function GenerateInvoiceDialog({
         lineItems,
         totalAmount,
         currency,
-        status: "draft",
+        status: "draft" as const,
         bankDetails: bankDetails || null,
-      });
+      };
 
-      if (result.success) {
-        const newId = result.invoiceId || null;
-        setSavedInvoiceId(newId);
-        refresh();
-        return newId;
+      if (isEditing && savedInvoiceId) {
+        const result = await adminUpdateInvoice({
+          invoiceId: savedInvoiceId,
+          ...payload,
+        });
+        if (result.success) {
+          refresh();
+          return savedInvoiceId;
+        } else {
+          setError(result.error);
+          return null;
+        }
       } else {
-        setError(result.error);
-        return null;
+        const result = await adminAddInvoice(payload);
+        if (result.success) {
+          const newId = result.invoiceId || null;
+          setSavedInvoiceId(newId);
+          refresh();
+          return newId;
+        } else {
+          setError(result.error);
+          return null;
+        }
       }
     } catch (err) {
       console.error(err);
@@ -975,7 +1026,7 @@ function GenerateInvoiceDialog({
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="sm:max-w-7xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Generate Invoice</DialogTitle>
+          <DialogTitle>{isEditing ? "Edit Invoice" : "Generate Invoice"}</DialogTitle>
         </DialogHeader>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
           {/* Left Panel: Invoice Form */}
@@ -1066,7 +1117,7 @@ function GenerateInvoiceDialog({
             </div>
             <div className="flex flex-wrap gap-2 pt-2">
               <Button onClick={handleSaveInvoice} disabled={isSaving}>
-                {isSaving ? "Saving..." : "Save Invoice"}
+                {isSaving ? "Saving..." : isEditing ? "Update Invoice" : "Save Invoice"}
               </Button>
               <Button onClick={handleDownloadPDF} variant="secondary">
                 Download PDF
