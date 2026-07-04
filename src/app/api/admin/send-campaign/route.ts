@@ -30,7 +30,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { brand, subject, from_email, headline, body: emailBody, cta_text, cta_url } = body as {
+    const { brand, subject, from_email, headline, body: emailBody, cta_text, cta_url, recipients } = body as {
       brand: string;
       subject: string;
       from_email: string;
@@ -38,6 +38,7 @@ export async function POST(req: Request) {
       body: string;
       cta_text?: string;
       cta_url?: string;
+      recipients?: { email: string; name?: string }[];
     };
 
     if (!brand || !subject || !from_email || !emailBody) {
@@ -81,11 +82,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ success: true, campaignId: campaign.id, scheduled: true });
     }
 
-    const { data: leads } = await supabase
-      .from("unified_leads")
-      .select("id, email, name")
-      .eq("brand", brand)
-      .eq("subscribed", true);
+    const { data: leads } = recipients
+      ? { data: recipients.map((r, i) => ({ id: `ext-${i}`, email: r.email, name: r.name ?? "" })) }
+      : await supabase
+          .from("unified_leads")
+          .select("id, email, name")
+          .eq("brand", brand)
+          .eq("subscribed", true);
 
     const leadList = leads ?? [];
     let sentCount = 0;

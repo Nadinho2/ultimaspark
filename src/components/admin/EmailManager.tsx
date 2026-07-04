@@ -9,6 +9,7 @@ import {
   listCampaigns,
   getCampaignStats,
   getCampaignSends,
+  getAllStudentEmails,
   type EmailCampaign,
 } from "@/app/actions/agency";
 
@@ -58,6 +59,13 @@ export function EmailManager() {
   const [showSchedule, setShowSchedule] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
 
+  // New: recipient source
+  type RecipientSource = "leads" | "students" | "external";
+  const [recipientSource, setRecipientSource] = useState<RecipientSource>("leads");
+  const [externalEmails, setExternalEmails] = useState("");
+  const [studentCount, setStudentCount] = useState(0);
+  const [studentLoading, setStudentLoading] = useState(false);
+
   const resetForm = () => {
     setSubject("");
     setHeadline("");
@@ -103,6 +111,25 @@ export function EmailManager() {
     setTimeout(() => setNotification(null), 4000);
   };
 
+  const parseExternalEmails = (): string[] => {
+    return externalEmails
+      .split(/[\n,;]+/)
+      .map((e) => e.trim())
+      .filter((e) => e && e.includes("@") && e.includes("."));
+  };
+
+  const loadStudentCount = async () => {
+    setStudentLoading(true);
+    try {
+      const students = await getAllStudentEmails();
+      setStudentCount(students.length);
+    } catch {
+      setStudentCount(0);
+    } finally {
+      setStudentLoading(false);
+    }
+  };
+
   const handleSend = async (mode: "now" | "schedule") => {
     if (!subject.trim() || !body.trim()) {
       notify("error", "Subject and body are required");
@@ -126,6 +153,32 @@ export function EmailManager() {
       }
       payload.scheduled_for = new Date(`${scheduleDate}T${scheduleTime}`).toISOString();
       payload.status = "scheduled";
+    }
+
+    // Handle recipient sources
+    if (recipientSource === "students") {
+      setStudentLoading(true);
+      try {
+        const students = await getAllStudentEmails();
+        if (students.length === 0) {
+          notify("error", "No registered students found");
+          setStudentLoading(false);
+          return;
+        }
+        payload.recipients = students;
+      } catch {
+        notify("error", "Failed to fetch student list");
+        setStudentLoading(false);
+        return;
+      }
+      setStudentLoading(false);
+    } else if (recipientSource === "external") {
+      const parsed = parseExternalEmails();
+      if (parsed.length === 0) {
+        notify("error", "No valid emails found in external list");
+        return;
+      }
+      payload.recipients = parsed.map((email) => ({ email }));
     }
 
     startTransition(async () => {
@@ -235,9 +288,93 @@ export function EmailManager() {
             </div>
           </div>
 
+          {/* ── Recipient Source Selector ── */}
+          <div>
+            <label className="mb-2 block text-xs font-medium text-text-secondary">Recipients</label>
+            <div className="flex gap-1 rounded-lg border border-border bg-bg/50 p-1">
+              {([
+                { key: "leads" as const, label: "Subscribed Leads" },
+                { key: "students" as const, label: "All Students" },
+                { key: "external" as const, label: "External List" },
+              ]).map((opt) => (
+                <button
+                  key={opt.key}
+                  onClick={() => {
+                    setRecipientSource(opt.key);
+                    if (opt.key === "students") loadStudentCount();
+                  }}
+                  className={`flex-1 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                    recipientSource === opt.key
+                      ? "bg-primary text-white shadow-sm"
+                      : "text-text-secondary hover:text-text-primary"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Recipient count line */}
           <p className="text-xs text-text-secondary">
-            Sending to <span className="font-semibold text-primary">{audienceCount}</span> subscribed leads
+            {recipientSource === "leads" && (
+              <>Sending to <span className="font-semibold text-primary">{audienceCount}</span> subscribed leads</>
+            )}
+            {recipientSource === "students" && (
+              studentLoading
+                ? <>Loading student count...</>
+                : <>Sending to <span className="font-semibold text-primary">{studentCount}</span> registered students</>
+            )}
+            {recipientSource === "external" && (
+              <>Sending to <span className="font-semibold text-primary">{parseExternalEmails().length}</span> external recipients</>
+            )}
           </p>
+
+          {/* External emails textarea */}
+          {recipientSource === "external" && (
+            <div>
+              <div className="mb-1 flex items-center justify-between">
+                <label className="text-xs font-medium text-text-secondary">Email List</label>
+                <label className="cursor-pointer text-xs text-primary hover:underline">
+                  Import CSV
+                  <input
+                    type="file"
+                    accept=".csv,.txt"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (!file) return;
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        const text = (reader.result as string)
+                          .split(/[\n\r]+/)
+                          .map((line) => {
+                            // Try to extract email from CSV (first column that looks like email)
+                            const cols = line.split(/[,\t;]/);
+                            for (const col of cols) {
+                              const trimmed = col.trim();
+                              if (trimmed.includes("@") && trimmed.includes(".")) return trimmed;
+                            }
+                            return "";
+                          })
+                          .filter(Boolean)
+                          .join("\n");
+                        setExternalEmails((prev) => (prev ? prev + "\n" + text : text));
+                      };
+                      reader.readAsText(file);
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
+              <Textarea
+                value={externalEmails}
+                onChange={(e) => setExternalEmails(e.target.value)}
+                placeholder="Paste emails here — one per line, or comma-separated&#10;e.g.&#10;user@example.com&#10;another@domain.com"
+                className="min-h-24 text-xs font-mono"
+              />
+            </div>
+          )}
 
           <div className="flex flex-wrap gap-2">
             <Button

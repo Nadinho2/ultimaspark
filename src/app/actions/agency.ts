@@ -372,6 +372,19 @@ export async function getCampaignStats(campaignId: string) {
   }
 }
 
+export async function getAllStudentEmails(): Promise<{ email: string; name: string }[]> {
+  const { clerkClient } = await import("@clerk/nextjs/server");
+  const { listAllClerkUsers } = await import("@/lib/clerk-list-all-users");
+  const client = await clerkClient();
+  const users = await listAllClerkUsers(client);
+  return users
+    .map((u) => ({
+      email: u.emailAddresses?.[0]?.emailAddress ?? "",
+      name: `${u.firstName ?? ""} ${u.lastName ?? ""}`.trim(),
+    }))
+    .filter((u) => u.email);
+}
+
 export async function getCampaignSends(campaignId: string) {
   try {
     const db = await supabase();
