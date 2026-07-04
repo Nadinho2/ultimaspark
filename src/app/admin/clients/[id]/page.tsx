@@ -818,6 +818,7 @@ function GenerateInvoiceDialog({
   refresh: () => void;
 }) {
   const [invoiceNumber, setInvoiceNumber] = useState("");
+  const [invoiceLoading, setInvoiceLoading] = useState(true);
   const [issueDate, setIssueDate] = useState("");
   const [dueDate, setDueDate] = useState("");
   const [currency, setCurrency] = useState<"NGN" | "USD">("NGN");
@@ -837,6 +838,10 @@ function GenerateInvoiceDialog({
         setInvoiceNumber(nextNum);
       } catch (err) {
         console.error(err);
+        // Fallback: generate a timestamp-based number
+        setInvoiceNumber(`US-${Date.now().toString().slice(-6)}`);
+      } finally {
+        setInvoiceLoading(false);
       }
     };
     init();
@@ -917,10 +922,6 @@ function GenerateInvoiceDialog({
     if (!invoicePreviewRef.current) return;
 
     try {
-      // First save if not saved yet
-      const invId = savedInvoiceId || (await doSaveInvoice());
-      if (!invId) return;
-
       const canvas = await html2canvas(invoicePreviewRef.current, {
         scale: 2,
         useCORS: true,
@@ -937,23 +938,20 @@ function GenerateInvoiceDialog({
       const imgWidth = 210;
       const pageHeight = 297;
       const imgHeight = (canvas.height * imgWidth) / canvas.width;
-      let heightLeft = imgHeight;
-      let position = 0;
 
-      pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
-      heightLeft -= pageHeight;
+      pdf.addImage(imgData, "PNG", 0, 0, imgWidth, imgHeight);
+      let heightLeft = imgHeight - pageHeight;
 
-      while (heightLeft >= 0) {
-        position = heightLeft - imgHeight;
+      while (heightLeft > 0) {
         pdf.addPage();
-        pdf.addImage(imgData, "PNG", 0, position, imgWidth, imgHeight);
+        pdf.addImage(imgData, "PNG", 0, -(imgHeight - heightLeft), imgWidth, imgHeight);
         heightLeft -= pageHeight;
       }
 
-      pdf.save(`${invoiceNumber}_${client.name.replace(/\s+/g, "_")}.pdf`);
+      pdf.save(`${invoiceNumber || "invoice"}_${client.name.replace(/\s+/g, "_")}.pdf`);
     } catch (err) {
       console.error(err);
-      setError("Failed to download PDF");
+      setError("Failed to download PDF. Make sure the preview is visible.");
     }
   };
 
@@ -982,9 +980,18 @@ function GenerateInvoiceDialog({
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-4">
           {/* Left Panel: Invoice Form */}
           <div className="space-y-4">
+            {error && (
+              <div className="rounded-md border border-red-500/40 bg-red-500/10 p-3 text-sm text-red-600">
+                {error}
+              </div>
+            )}
             <div>
               <label className="mb-1 block text-xs font-medium text-text-secondary">Invoice Number</label>
-              <Input value={invoiceNumber} onChange={(e) => setInvoiceNumber(e.target.value)} />
+              <Input
+                value={invoiceNumber}
+                onChange={(e) => setInvoiceNumber(e.target.value)}
+                placeholder={invoiceLoading ? "Generating..." : "US-001"}
+              />
             </div>
             <div>
               <label className="mb-1 block text-xs font-medium text-text-secondary">Link to Job</label>
@@ -1057,7 +1064,6 @@ function GenerateInvoiceDialog({
                 placeholder="Enter bank account details..."
               />
             </div>
-            {error && <p className="text-red-500 text-sm">{error}</p>}
             <div className="flex flex-wrap gap-2 pt-2">
               <Button onClick={handleSaveInvoice} disabled={isSaving}>
                 {isSaving ? "Saving..." : "Save Invoice"}
