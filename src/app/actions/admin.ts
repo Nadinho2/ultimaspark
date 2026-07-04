@@ -20,7 +20,15 @@ import {
 import { ADMIN_ROLE_HELP, userHasAdminRole } from "@/lib/admin-role";
 import { normalizeEnrolledCourseSlugs } from "@/lib/course-enrollment";
 import { createClient } from "@/lib/supabase/server";
+import { createSupabaseServiceRoleClient } from "@/lib/supabase/service";
 import type { Client, Job, IncomeEntry, ExpenseEntry, Invoice } from "@/lib/supabase/types";
+
+function supabaseAdmin() {
+  if (process.env.SUPABASE_SERVICE_ROLE_KEY?.trim()) {
+    return createSupabaseServiceRoleClient();
+  }
+  return createClient();
+}
 import { listAllClerkUsers } from "@/lib/clerk-list-all-users";
 
 const resendApiKey = process.env.RESEND_API_KEY;
@@ -1150,7 +1158,7 @@ export async function updateTopicInstructorNotes(
 // Clients and Income Tracker Actions
 export async function adminListClients(): Promise<Client[]> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await supabaseAdmin();
   const { data, error } = await supabase.from("clients").select("*").order("created_at", { ascending: false });
   if (error) throw error;
   return data as Client[];
@@ -1170,7 +1178,7 @@ export async function adminCreateClient(formData: FormData): Promise<AdminResult
 
     if (!name) return { success: false, error: "Client name is required" };
 
-    const supabase = await createClient();
+    const supabase = await supabaseAdmin();
     const { error } = await supabase.from("clients").insert([{
       name,
       business_type: businessType,
@@ -1194,7 +1202,7 @@ export async function adminCreateClient(formData: FormData): Promise<AdminResult
 // Client Detail Actions
 export async function adminGetClient(clientId: string): Promise<Client | null> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await supabaseAdmin();
   const { data, error } = await supabase
     .from("clients")
     .select("*")
@@ -1218,7 +1226,7 @@ export async function adminUpdateClient(clientId: string, formData: FormData): P
 
     if (!name) return { success: false, error: "Client name is required" };
 
-    const supabase = await createClient();
+    const supabase = await supabaseAdmin();
     const { error } = await supabase
       .from("clients")
       .update({
@@ -1246,7 +1254,7 @@ export async function adminUpdateClient(clientId: string, formData: FormData): P
 // Jobs Actions
 export async function adminGetJobs(clientId: string): Promise<Job[]> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await supabaseAdmin();
   const { data, error } = await supabase
     .from("jobs")
     .select("*")
@@ -1274,7 +1282,7 @@ export async function adminAddJob(formData: FormData): Promise<AdminResult> {
       return { success: false, error: "Client ID and job title are required" };
     }
 
-    const supabase = await createClient();
+    const supabase = await supabaseAdmin();
     const { error } = await supabase.from("jobs").insert([{
       client_id: clientId,
       title,
@@ -1300,7 +1308,7 @@ export async function adminAddJob(formData: FormData): Promise<AdminResult> {
 // Income Actions
 export async function adminGetIncomeEntries(clientId: string): Promise<IncomeEntry[]> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await supabaseAdmin();
   const { data, error } = await supabase
     .from("income_entries")
     .select("*")
@@ -1327,7 +1335,7 @@ export async function adminAddIncomeEntry(formData: FormData): Promise<AdminResu
       return { success: false, error: "Client ID, date received, and amount are required" };
     }
 
-    const supabase = await createClient();
+    const supabase = await supabaseAdmin();
     const { error } = await supabase.from("income_entries").insert([{
       client_id: clientId,
       job_id: jobId,
@@ -1352,7 +1360,7 @@ export async function adminAddIncomeEntry(formData: FormData): Promise<AdminResu
 // Invoices Actions
 export async function adminGetInvoices(clientId: string): Promise<Invoice[]> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await supabaseAdmin();
   const { data, error } = await supabase
     .from("invoices")
     .select("*")
@@ -1364,7 +1372,7 @@ export async function adminGetInvoices(clientId: string): Promise<Invoice[]> {
 
 export async function adminGetNextInvoiceNumber(): Promise<string> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await supabaseAdmin();
   const { data, error } = await supabase
     .from("invoices")
     .select("invoice_number")
@@ -1389,7 +1397,7 @@ export async function adminGetNextInvoiceNumber(): Promise<string> {
 export async function adminUpdateInvoiceStatus(invoiceId: string, status: Invoice["status"]): Promise<AdminResult> {
   try {
     await requireAdmin();
-    const supabase = await createClient();
+    const supabase = await supabaseAdmin();
     const { error, data } = await supabase
       .from("invoices")
       .update({ status })
@@ -1423,7 +1431,7 @@ export async function adminAddInvoice(data: {
 }): Promise<AdminResult & { invoiceId?: string }> {
   try {
     await requireAdmin();
-    const supabase = await createClient();
+    const supabase = await supabaseAdmin();
 
     const { data: insertedData, error } = await supabase
       .from("invoices")
@@ -1459,7 +1467,7 @@ export async function adminAddInvoice(data: {
 // Finances Page Actions
 export async function adminGetAllIncome(): Promise<IncomeEntry[]> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await supabaseAdmin();
   const { data, error } = await supabase
     .from("income_entries")
     .select("*, clients(id, name)")
@@ -1470,7 +1478,7 @@ export async function adminGetAllIncome(): Promise<IncomeEntry[]> {
 
 export async function adminGetAllExpenses(): Promise<ExpenseEntry[]> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await supabaseAdmin();
   const { data, error } = await supabase
     .from("expense_entries")
     .select("*")
@@ -1496,7 +1504,7 @@ export async function adminCreateIncomeEntry(formData: FormData): Promise<AdminR
       return { success: false, error: "Date received and a valid amount are required" };
     }
 
-    const supabase = await createClient();
+    const supabase = await supabaseAdmin();
     const { error } = await supabase.from("income_entries").insert([{
       client_id: clientId,
       job_id: jobId,
@@ -1531,7 +1539,7 @@ export async function adminCreateExpenseEntry(formData: FormData): Promise<Admin
       return { success: false, error: "Date, category, and a valid amount are required" };
     }
 
-    const supabase = await createClient();
+    const supabase = await supabaseAdmin();
     const { error } = await supabase.from("expense_entries").insert([{
       date,
       category,
@@ -1550,7 +1558,7 @@ export async function adminCreateExpenseEntry(formData: FormData): Promise<Admin
 
 export async function adminGetAllClientsForDropdown(): Promise<{ id: string; name: string }[]> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await supabaseAdmin();
   const { data, error } = await supabase
     .from("clients")
     .select("id, name")
@@ -1561,7 +1569,7 @@ export async function adminGetAllClientsForDropdown(): Promise<{ id: string; nam
 
 export async function adminGetAllJobsForDropdown(clientId?: string): Promise<{ id: string; title: string }[]> {
   await requireAdmin();
-  const supabase = await createClient();
+  const supabase = await supabaseAdmin();
   let query = supabase.from("jobs").select("id, title").order("title");
   if (clientId) {
     query = query.eq("client_id", clientId);
