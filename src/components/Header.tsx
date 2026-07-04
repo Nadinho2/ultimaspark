@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { UserButton, useUser } from "@clerk/nextjs";
 import { useEffect, useState } from "react";
 import { useTheme } from "next-themes";
@@ -8,6 +9,13 @@ import { Moon, Sun } from "lucide-react";
 import { Logo } from "@/components/Logo";
 
 export function Header() {
+  const pathname = usePathname();
+  
+  // Hide header on agency routes
+  if (pathname.startsWith("/agency")) {
+    return null;
+  }
+
   const { user } = useUser();
   const [open, setOpen] = useState(false);
   const { theme, setTheme, resolvedTheme } = useTheme();

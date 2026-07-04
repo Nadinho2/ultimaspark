@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import { ClerkProvider } from "@clerk/nextjs";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
@@ -30,16 +29,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout(
-  props: Readonly<{
-    children: React.ReactNode;
-  }>,
-) {
-  const { children } = props;
-
-  const heads = await headers();
-  const isAgency = heads.get("x-is-agency-route") === "1";
-
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body
@@ -49,19 +39,13 @@ export default async function RootLayout(
         <ClerkProvider dynamic>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <div className="flex min-h-screen flex-col">
-              {!isAgency && <Header />}
-              <main
-                className={
-                  isAgency
-                    ? "flex-1 bg-gray-900"
-                    : "mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-10 md:px-6"
-                }
-              >
+              <Header />
+              <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-10 md:px-6">
                 {children}
               </main>
-              {!isAgency && <Footer />}
+              <Footer />
             </div>
-            {!isAgency && <FloatingWhatsApp />}
+            <FloatingWhatsApp />
           </ThemeProvider>
         </ClerkProvider>
       </body>

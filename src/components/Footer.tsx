@@ -1,8 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { FooterNewsletterForm } from "./FooterNewsletterForm";
 import { Logo } from "./Logo";
 
 export function Footer() {
+  const pathname = usePathname();
+  
+  // Hide footer on agency routes
+  if (pathname.startsWith("/agency")) {
+    return null;
+  }
   return (
     <footer className="mt-16 border-t border-border bg-surface/60">
       <div className="mx-auto max-w-6xl px-4 py-10 md:px-6">

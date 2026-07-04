@@ -1,11 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 
 const WHATSAPP_URL =
   "https://wa.me/2349126914795?text=Hi%2C%20I%27d%20like%20to%20know%20more%20about%20UltimaSpark";
 
 export function FloatingWhatsApp() {
+  const pathname = usePathname();
+  
+  // Hide floating WhatsApp on agency routes
+  if (pathname.startsWith("/agency")) {
+    return null;
+  }
+
   const [animate, setAnimate] = useState(true);
 
   useEffect(() => {

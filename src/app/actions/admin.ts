@@ -19,6 +19,8 @@ import {
 } from "@/lib/course-store";
 import { ADMIN_ROLE_HELP, userHasAdminRole } from "@/lib/admin-role";
 import { normalizeEnrolledCourseSlugs } from "@/lib/course-enrollment";
+import { createClient } from "@/lib/supabase/server";
+import type { Client, Job, IncomeEntry, ExpenseEntry, Invoice } from "@/lib/supabase/types";
 import { listAllClerkUsers } from "@/lib/clerk-list-all-users";
 
 const resendApiKey = process.env.RESEND_API_KEY;
@@ -1143,6 +1145,430 @@ export async function updateTopicInstructorNotes(
       error: persistErrorMessage(err, "Failed to save instructor notes"),
     };
   }
+}
+
+// Clients and Income Tracker Actions
+export async function adminListClients(): Promise<Client[]> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("clients").select("*").order("created_at", { ascending: false });
+  if (error) throw error;
+  return data as Client[];
+}
+
+export async function adminCreateClient(formData: FormData): Promise<AdminResult> {
+  try {
+    await requireAdmin();
+    const name = (formData.get("name") as string | null)?.trim();
+    const businessType = (formData.get("businessType") as string | null)?.trim() || null;
+    const country = (formData.get("country") as string | null)?.trim() || null;
+    const whatsapp = (formData.get("whatsapp") as string | null)?.trim() || null;
+    const email = (formData.get("email") as string | null)?.trim() || null;
+    const acquisitionSource = (formData.get("acquisitionSource") as Client["acquisition_source"]) || null;
+    const status = (formData.get("status") as Client["status"]) || "active";
+    const notes = (formData.get("notes") as string | null)?.trim() || null;
+
+    if (!name) return { success: false, error: "Client name is required" };
+
+    const supabase = await createClient();
+    const { error } = await supabase.from("clients").insert([{
+      name,
+      business_type: businessType,
+      country,
+      whatsapp,
+      email,
+      acquisition_source: acquisitionSource,
+      status,
+      notes,
+    }]);
+
+    if (error) throw error;
+    revalidatePath("/admin/clients");
+    return { success: true, message: "Client created" };
+  } catch (err) {
+    console.error("adminCreateClient error", err);
+    return { success: false, error: persistErrorMessage(err, "Failed to create client") };
+  }
+}
+
+// Client Detail Actions
+export async function adminGetClient(clientId: string): Promise<Client | null> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .select("*")
+    .eq("id", clientId)
+    .single();
+  if (error && error.code !== "PGRST116") throw error;
+  return data as Client | null;
+}
+
+export async function adminUpdateClient(clientId: string, formData: FormData): Promise<AdminResult> {
+  try {
+    await requireAdmin();
+    const name = (formData.get("name") as string | null)?.trim();
+    const businessType = (formData.get("businessType") as string | null)?.trim() || null;
+    const country = (formData.get("country") as string | null)?.trim() || null;
+    const whatsapp = (formData.get("whatsapp") as string | null)?.trim() || null;
+    const email = (formData.get("email") as string | null)?.trim() || null;
+    const acquisitionSource = (formData.get("acquisitionSource") as Client["acquisition_source"]) || null;
+    const status = (formData.get("status") as Client["status"]) || "active";
+    const notes = (formData.get("notes") as string | null)?.trim() || null;
+
+    if (!name) return { success: false, error: "Client name is required" };
+
+    const supabase = await createClient();
+    const { error } = await supabase
+      .from("clients")
+      .update({
+        name,
+        business_type: businessType,
+        country,
+        whatsapp,
+        email,
+        acquisition_source: acquisitionSource,
+        status,
+        notes,
+      })
+      .eq("id", clientId);
+
+    if (error) throw error;
+    revalidatePath(`/admin/clients/${clientId}`);
+    revalidatePath("/admin/clients");
+    return { success: true, message: "Client updated" };
+  } catch (err) {
+    console.error("adminUpdateClient error", err);
+    return { success: false, error: persistErrorMessage(err, "Failed to update client") };
+  }
+}
+
+// Jobs Actions
+export async function adminGetJobs(clientId: string): Promise<Job[]> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("jobs")
+    .select("*")
+    .eq("client_id", clientId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data as Job[];
+}
+
+export async function adminAddJob(formData: FormData): Promise<AdminResult> {
+  try {
+    await requireAdmin();
+    const clientId = (formData.get("clientId") as string)?.trim();
+    const title = (formData.get("title") as string)?.trim();
+    const description = (formData.get("description") as string | null)?.trim() || null;
+    const stackUsed = (formData.get("stackUsed") as string | null)?.trim() || null;
+    const startDate = (formData.get("startDate") as string | null) || null;
+    const endDate = (formData.get("endDate") as string | null) || null;
+    const amount = Number(formData.get("amount") || 0);
+    const currency = (formData.get("currency") as Job["currency"]) || "NGN";
+    const paymentStatus = (formData.get("paymentStatus") as Job["payment_status"]) || "pending";
+    const paymentType = (formData.get("paymentType") as Job["payment_type"]) || null;
+
+    if (!clientId || !title) {
+      return { success: false, error: "Client ID and job title are required" };
+    }
+
+    const supabase = await createClient();
+    const { error } = await supabase.from("jobs").insert([{
+      client_id: clientId,
+      title,
+      description,
+      stack_used: stackUsed,
+      start_date: startDate,
+      end_date: endDate,
+      amount,
+      currency,
+      payment_status: paymentStatus,
+      payment_type: paymentType,
+    }]);
+
+    if (error) throw error;
+    revalidatePath(`/admin/clients/${clientId}`);
+    return { success: true, message: "Job added" };
+  } catch (err) {
+    console.error("adminAddJob error", err);
+    return { success: false, error: persistErrorMessage(err, "Failed to add job") };
+  }
+}
+
+// Income Actions
+export async function adminGetIncomeEntries(clientId: string): Promise<IncomeEntry[]> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("income_entries")
+    .select("*")
+    .eq("client_id", clientId)
+    .order("date_received", { ascending: false });
+  if (error) throw error;
+  return data as IncomeEntry[];
+}
+
+export async function adminAddIncomeEntry(formData: FormData): Promise<AdminResult> {
+  try {
+    await requireAdmin();
+    const clientId = (formData.get("clientId") as string)?.trim();
+    const jobId = (formData.get("jobId") as string)?.trim() || null;
+    const dateReceived = (formData.get("dateReceived") as string)?.trim();
+    const amount = Number(formData.get("amount") || 0);
+    const currency = (formData.get("currency") as IncomeEntry["currency"]) || "NGN";
+    const paymentMethod = (formData.get("paymentMethod") as IncomeEntry["payment_method"]) || null;
+    const paymentType = (formData.get("paymentType") as IncomeEntry["payment_type"]) || null;
+    const status = (formData.get("status") as IncomeEntry["status"]) || "pending";
+    const notes = (formData.get("notes") as string | null)?.trim() || null;
+
+    if (!clientId || !dateReceived || isNaN(amount)) {
+      return { success: false, error: "Client ID, date received, and amount are required" };
+    }
+
+    const supabase = await createClient();
+    const { error } = await supabase.from("income_entries").insert([{
+      client_id: clientId,
+      job_id: jobId,
+      date_received: dateReceived,
+      amount,
+      currency,
+      payment_method: paymentMethod,
+      payment_type: paymentType,
+      status,
+      notes,
+    }]);
+
+    if (error) throw error;
+    revalidatePath(`/admin/clients/${clientId}`);
+    return { success: true, message: "Payment logged" };
+  } catch (err) {
+    console.error("adminAddIncomeEntry error", err);
+    return { success: false, error: persistErrorMessage(err, "Failed to log payment") };
+  }
+}
+
+// Invoices Actions
+export async function adminGetInvoices(clientId: string): Promise<Invoice[]> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("invoices")
+    .select("*")
+    .eq("client_id", clientId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return data as Invoice[];
+}
+
+export async function adminGetNextInvoiceNumber(): Promise<string> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("invoices")
+    .select("invoice_number")
+    .order("invoice_number", { ascending: false })
+    .limit(1);
+  
+  if (error) throw error;
+  
+  let nextNumber = 1;
+  
+  if (data && data.length > 0) {
+    const lastInvoice = data[0];
+    const match = lastInvoice.invoice_number.match(/US-(\d+)/);
+    if (match && match[1]) {
+      nextNumber = parseInt(match[1], 10) + 1;
+    }
+  }
+  
+  return `US-${nextNumber.toString().padStart(3, '0')}`;
+}
+
+export async function adminUpdateInvoiceStatus(invoiceId: string, status: Invoice["status"]): Promise<AdminResult> {
+  try {
+    await requireAdmin();
+    const supabase = await createClient();
+    const { error, data } = await supabase
+      .from("invoices")
+      .update({ status })
+      .eq("id", invoiceId)
+      .select("client_id");
+    
+    if (error) throw error;
+    
+    if (data && data.length > 0) {
+      revalidatePath(`/admin/clients/${data[0].client_id}`);
+    }
+    
+    return { success: true, message: "Invoice status updated" };
+  } catch (err) {
+    console.error("adminUpdateInvoiceStatus error", err);
+    return { success: false, error: persistErrorMessage(err, "Failed to update invoice status") };
+  }
+}
+
+export async function adminAddInvoice(data: {
+  clientId: string;
+  jobId?: string | null;
+  invoiceNumber: string;
+  issueDate?: string | null;
+  dueDate?: string | null;
+  lineItems: { description: string; amount: number }[];
+  totalAmount: number;
+  currency: Invoice["currency"];
+  status?: Invoice["status"];
+  bankDetails?: string | null;
+}): Promise<AdminResult & { invoiceId?: string }> {
+  try {
+    await requireAdmin();
+    const supabase = await createClient();
+
+    const { data: insertedData, error } = await supabase
+      .from("invoices")
+      .insert([{
+        client_id: data.clientId,
+        job_id: data.jobId || null,
+        invoice_number: data.invoiceNumber,
+        issue_date: data.issueDate || null,
+        due_date: data.dueDate || null,
+        line_items: data.lineItems,
+        total_amount: data.totalAmount,
+        currency: data.currency,
+        status: data.status || "draft",
+        bank_details: data.bankDetails || null,
+      }])
+      .select("id");
+
+    if (error) throw error;
+
+    revalidatePath(`/admin/clients/${data.clientId}`);
+
+    return { 
+      success: true, 
+      message: "Invoice added", 
+      invoiceId: insertedData?.[0]?.id 
+    };
+  } catch (err) {
+    console.error("adminAddInvoice error", err);
+    return { success: false, error: persistErrorMessage(err, "Failed to add invoice") };
+  }
+}
+
+// Finances Page Actions
+export async function adminGetAllIncome(): Promise<IncomeEntry[]> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("income_entries")
+    .select("*, clients(id, name)")
+    .order("date_received", { ascending: false });
+  if (error) throw error;
+  return data as IncomeEntry[];
+}
+
+export async function adminGetAllExpenses(): Promise<ExpenseEntry[]> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("expense_entries")
+    .select("*")
+    .order("date", { ascending: false });
+  if (error) throw error;
+  return data as ExpenseEntry[];
+}
+
+export async function adminCreateIncomeEntry(formData: FormData): Promise<AdminResult> {
+  try {
+    await requireAdmin();
+    const clientId = (formData.get("clientId") as string)?.trim() || null;
+    const jobId = (formData.get("jobId") as string)?.trim() || null;
+    const dateReceived = (formData.get("dateReceived") as string)?.trim();
+    const amount = Number(formData.get("amount") || 0);
+    const currency = (formData.get("currency") as IncomeEntry["currency"]) || "NGN";
+    const paymentMethod = (formData.get("paymentMethod") as IncomeEntry["payment_method"]) || null;
+    const paymentType = (formData.get("paymentType") as IncomeEntry["payment_type"]) || null;
+    const status = (formData.get("status") as IncomeEntry["status"]) || "received";
+    const notes = (formData.get("notes") as string | null)?.trim() || null;
+
+    if (!dateReceived || isNaN(amount) || amount <= 0) {
+      return { success: false, error: "Date received and a valid amount are required" };
+    }
+
+    const supabase = await createClient();
+    const { error } = await supabase.from("income_entries").insert([{
+      client_id: clientId,
+      job_id: jobId,
+      date_received: dateReceived,
+      amount,
+      currency,
+      payment_method: paymentMethod,
+      payment_type: paymentType,
+      status,
+      notes,
+    }]);
+
+    if (error) throw error;
+    revalidatePath("/admin/finances");
+    if (clientId) revalidatePath(`/admin/clients/${clientId}`);
+    return { success: true, message: "Income entry logged" };
+  } catch (err) {
+    console.error("adminCreateIncomeEntry error", err);
+    return { success: false, error: persistErrorMessage(err, "Failed to log income") };
+  }
+}
+
+export async function adminCreateExpenseEntry(formData: FormData): Promise<AdminResult> {
+  try {
+    await requireAdmin();
+    const date = (formData.get("date") as string)?.trim();
+    const category = (formData.get("category") as ExpenseEntry["category"])?.trim();
+    const amount = Number(formData.get("amount") || 0);
+    const description = (formData.get("description") as string | null)?.trim() || null;
+
+    if (!date || !category || isNaN(amount) || amount <= 0) {
+      return { success: false, error: "Date, category, and a valid amount are required" };
+    }
+
+    const supabase = await createClient();
+    const { error } = await supabase.from("expense_entries").insert([{
+      date,
+      category,
+      amount,
+      description,
+    }]);
+
+    if (error) throw error;
+    revalidatePath("/admin/finances");
+    return { success: true, message: "Expense entry logged" };
+  } catch (err) {
+    console.error("adminCreateExpenseEntry error", err);
+    return { success: false, error: persistErrorMessage(err, "Failed to log expense") };
+  }
+}
+
+export async function adminGetAllClientsForDropdown(): Promise<{ id: string; name: string }[]> {
+  await requireAdmin();
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("clients")
+    .select("id, name")
+    .order("name");
+  if (error) throw error;
+  return data;
+}
+
+export async function adminGetAllJobsForDropdown(clientId?: string): Promise<{ id: string; title: string }[]> {
+  await requireAdmin();
+  const supabase = await createClient();
+  let query = supabase.from("jobs").select("id, title").order("title");
+  if (clientId) {
+    query = query.eq("client_id", clientId);
+  }
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
 }
 
 
