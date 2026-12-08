@@ -8,6 +8,7 @@ const isPublicRoute = createRouteMatcher([
   "/n8n-automation",
   "/start",
   "/about(.*)",
+  "/coaches",
   "/privacy-policy(.*)",
   "/our-goals(.*)",
   "/testimonials(.*)",

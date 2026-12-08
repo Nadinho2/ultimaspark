@@ -10,12 +10,13 @@ import { ACADEMY_WHATSAPP_MESSAGE, whatsappHref } from "@/lib/site";
 
 const NAV = [
   { href: "/courses", label: "Courses" },
-  { href: "/#coaches", label: "Coaches" },
+  { href: "/coaches", label: "Coaches" },
   { href: "/#ebook", label: "Ebook" },
 ];
 
 function navIsCurrent(pathname: string, href: string) {
   if (href === "/courses") return pathname === "/courses" || pathname.startsWith("/courses/");
+  if (href === "/coaches") return pathname === "/coaches";
   return false;
 }
 

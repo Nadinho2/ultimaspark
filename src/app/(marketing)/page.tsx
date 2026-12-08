@@ -1,11 +1,9 @@
 import Link from "next/link";
 import { CourseBrowser } from "@/components/CourseBrowser";
 import { EbookSection } from "@/components/EbookSection";
-import { PlaceholderNote } from "@/components/PlaceholderNote";
 import Testimonials from "@/components/Testimonials";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { featuredCourses, getPublishedCourses } from "@/lib/catalogue";
-import { getCoaches } from "@/lib/coaches";
 import { ACADEMY_WHATSAPP_MESSAGE, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -24,7 +22,7 @@ const STEPS = [
 ];
 
 export default async function HomePage() {
-  const [courses, coaches] = await Promise.all([getPublishedCourses(), getCoaches()]);
+  const courses = await getPublishedCourses();
   const featured = featuredCourses(courses);
 
   return (
@@ -78,50 +76,6 @@ export default async function HomePage() {
             </li>
           ))}
         </ol>
-      </section>
-
-      <section id="coaches" className="scroll-mt-24">
-        <h2 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">Meet the coaches</h2>
-        <p className="mt-2 max-w-2xl text-sm text-text-secondary">
-          Each course lists its coach. Photos and bios appear when they are saved.
-        </p>
-        {coaches.length === 0 ? (
-          <div className="mt-4">
-            <PlaceholderNote>No coaches are saved yet. Add them in Admin, then attach one to each course.</PlaceholderNote>
-          </div>
-        ) : (
-          <ul className="mt-4 grid gap-4 md:grid-cols-2">
-            {coaches.map((coach) => (
-              <li key={coach.id} className="rounded-2xl border border-border bg-surface p-4">
-                <div className="flex gap-4">
-                  {coach.photoUrl ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={coach.photoUrl} alt="" className="h-20 w-20 rounded-xl object-cover" />
-                  ) : (
-                    <div
-                      className="flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border-2 border-dashed border-[#0f766e] bg-[#f0fdfa] text-center text-[10px] font-semibold text-[#134e4a]"
-                      role="img"
-                      aria-label={`Photo placeholder for ${coach.name}`}
-                    >
-                      Photo
-                    </div>
-                  )}
-                  <div>
-                    <h3 className="font-bold text-text-primary">{coach.name}</h3>
-                    {coach.role ? <p className="text-sm font-semibold text-spark-ink">{coach.role}</p> : null}
-                    {coach.bio ? (
-                      <p className="mt-2 text-sm leading-relaxed text-text-secondary">{coach.bio}</p>
-                    ) : (
-                      <div className="mt-2">
-                        <PlaceholderNote>Bio for {coach.name} is not written yet.</PlaceholderNote>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
       </section>
 
       <Testimonials />

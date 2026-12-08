@@ -33,7 +33,7 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/#coaches" className="hover:text-spark-ink">
+                <Link href="/coaches" className="hover:text-spark-ink">
                   Coaches
                 </Link>
               </li>
