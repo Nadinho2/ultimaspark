@@ -1,13 +1,18 @@
 import { toBachsAmount } from "@/lib/bachs-signature";
 
+/** Bachs docs call this BACHS_API_KEY. The app also accepts BACHS_SECRET_KEY. */
+export function bachsSecretKey() {
+  return process.env.BACHS_SECRET_KEY?.trim() || process.env.BACHS_API_KEY?.trim() || "";
+}
+
 export function isBachsConfigured() {
-  return Boolean(process.env.BACHS_SECRET_KEY?.trim());
+  return Boolean(bachsSecretKey());
 }
 
 export function bachsApiBaseUrl() {
   const configured = process.env.BACHS_API_BASE_URL?.trim();
   if (configured) return configured.replace(/\/$/, "");
-  const key = process.env.BACHS_SECRET_KEY ?? "";
+  const key = bachsSecretKey();
   if (key.startsWith("sk_live_")) return "https://api.bachs.io";
   return "https://sandbox-api.bachs.io";
 }
@@ -58,7 +63,7 @@ export async function createBachsCheckout(input: {
   cancelUrl: string;
   metadata: Record<string, string>;
 }): Promise<{ ok: true; session: CheckoutSessionResult } | { ok: false; status: number; message: string }> {
-  const key = process.env.BACHS_SECRET_KEY?.trim();
+  const key = bachsSecretKey();
   if (!key) return { ok: false, status: 0, message: "Bachs is not configured." };
 
   const response = await fetch(`${bachsApiBaseUrl()}/v1/checkout-sessions`, {
@@ -94,7 +99,7 @@ export async function createBachsCheckout(input: {
 }
 
 export async function retrieveBachsCheckout(checkoutId: string): Promise<CheckoutSessionResult | null> {
-  const key = process.env.BACHS_SECRET_KEY?.trim();
+  const key = bachsSecretKey();
   if (!key || !checkoutId) return null;
   const response = await fetch(`${bachsApiBaseUrl()}/v1/checkout-sessions/${encodeURIComponent(checkoutId)}`, {
     headers: { Authorization: `Bearer ${key}`, Accept: "application/json" },

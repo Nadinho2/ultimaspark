@@ -18,7 +18,7 @@ Set these in `.env.local` and in Vercel → Settings → Environment Variables (
 
 | Name | Value |
 | --- | --- |
-| `BACHS_SECRET_KEY` | `sk_sandbox_...` while testing, `sk_live_...` when you go live |
+| `BACHS_SECRET_KEY` | `sk_sandbox_...` while testing, `sk_live_...` when you go live. `BACHS_API_KEY` is accepted as the same value. |
 | `BACHS_WEBHOOK_SECRET` | The signing secret from the webhook endpoint |
 | `BACHS_API_BASE_URL` | `https://sandbox-api.bachs.io` for sandbox. Use `https://api.bachs.io` for live. If you omit it, a `sk_live_` key uses production and any other key uses the sandbox. |
 | `NEXT_PUBLIC_SITE_URL` | The public site URL, used for the success and cancel redirects. Example: `https://www.ultimaspark.com` |
@@ -49,11 +49,11 @@ If the columns are missing, the public pages still read the JSON on each course.
 
 Admin → Subscription videos → open the course → **Public catalogue**:
 
-- Tick **Self-paced**, **Group cohort**, or **One-on-one**
-- Enter that option's price in naira
+- Enter that option's price in naira. A saved price shows a pay button as soon as the Bachs key is set.
+- Untick **Self-paced**, **Group cohort**, or **One-on-one** to hide that button.
 - Save public page
 
-A group cohort also needs at least one cohort name on the course, because the learner picks it before paying. Leave a switch off, or the price blank, and that card stays hidden. Do not invent a price in code.
+A group cohort also needs at least one cohort name on the course, because the learner picks it before paying. Leave the price blank and that card stays hidden. Do not invent a price in code.
 
 ## 5. Webhook
 
