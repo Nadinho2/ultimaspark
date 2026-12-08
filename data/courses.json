@@ -236,7 +236,23 @@
           ]
         }
       }
-    }
+    },
+    "summary": "A more technical class about AI automation workflows.",
+    "category": "Automation",
+    "level": "",
+    "duration": "6 weeks",
+    "format": "",
+    "schedule": "",
+    "priceGroupNgn": null,
+    "priceOneOnOneNgn": null,
+    "coverImageUrl": "",
+    "featured": false,
+    "displayOrder": 10,
+    "published": true,
+    "coachId": "",
+    "audience": "",
+    "outcomes": [],
+    "faq": []
   },
   {
     "slug": "vibe-coding",
@@ -464,6 +480,35 @@
     "cohorts": [
       "apr",
       "mar"
+    ],
+    "summary": "Build websites and apps with AI, even if you have never written code.",
+    "category": "Coding",
+    "level": "Beginner",
+    "duration": "6 weeks",
+    "format": "Live class",
+    "schedule": "",
+    "priceGroupNgn": 50000,
+    "priceOneOnOneNgn": 350000,
+    "coverImageUrl": "",
+    "featured": true,
+    "displayOrder": 1,
+    "published": true,
+    "coachId": "nadinho",
+    "audience": "Beginners in Nigeria who have not coded before and want to build a website or a small app with AI.",
+    "outcomes": [
+      "Build a simple website you can open on your phone.",
+      "Build a small app that does one job.",
+      "Read what the AI wrote and change it when it is wrong."
+    ],
+    "faq": [
+      {
+        "q": "Do I need to know how to code?",
+        "a": "No. This class is for beginners."
+      },
+      {
+        "q": "How do I join?",
+        "a": "Chat on WhatsApp. Nadinho sends the payment steps and the next class date."
+      }
     ]
   },
   {
@@ -567,6 +612,35 @@
           ]
         }
       }
-    }
+    },
+    "summary": "Connect your apps so repeated business tasks run without copying and pasting.",
+    "category": "Automation",
+    "level": "",
+    "duration": "6 weeks",
+    "format": "",
+    "schedule": "",
+    "priceGroupNgn": null,
+    "priceOneOnOneNgn": null,
+    "coverImageUrl": "",
+    "featured": true,
+    "displayOrder": 2,
+    "published": true,
+    "coachId": "chibz",
+    "audience": "People who want to automate business tasks, such as forms, alerts, and follow-ups. This is not the beginner coding class.",
+    "outcomes": [
+      "Send a form response into a spreadsheet.",
+      "Send a WhatsApp or email alert when something happens.",
+      "Put an AI step inside an n8n workflow."
+    ],
+    "faq": [
+      {
+        "q": "Is this the beginner coding class?",
+        "a": "No. Vibe Coding is the beginner class for building websites and apps. This course is n8n Automation, coached by Chibz Chibueze."
+      },
+      {
+        "q": "How much is it?",
+        "a": "A price is not saved for this course yet. Ask on WhatsApp."
+      }
+    ]
   }
 ]

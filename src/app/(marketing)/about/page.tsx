@@ -1,38 +1,55 @@
 import Link from "next/link";
-import { TutorSection } from "@/components/TutorSection";
+import { getCoaches } from "@/lib/coaches";
+import { ACADEMY_WHATSAPP_MESSAGE, pageMetadata } from "@/lib/site";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { PRICES, WHATSAPP_MESSAGES, pageMetadata } from "@/lib/site";
+import { PlaceholderNote } from "@/components/PlaceholderNote";
 
 export const metadata = pageMetadata({
-  title: "About the tutor",
+  title: "About",
   description:
-    "Meet Nadinho, the vibe coding tutor behind UltimaSpark Academy in Imo State, Nigeria. Beginners learn to build websites and apps with AI.",
+    "UltimaSpark Academy teaches practical tech and AI skills with live coaches, for learners in Nigeria.",
   path: "/about",
 });
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const coaches = await getCoaches();
+
   return (
     <div className="space-y-8">
-      <TutorSection variant="full" />
-      <section className="space-y-3">
-        <h2 className="text-xl font-bold text-text-primary">How a class works</h2>
-        <p className="max-w-2xl text-sm leading-relaxed text-text-secondary sm:text-base">
-          You message on WhatsApp, pick the group at {PRICES.group.label} or one-on-one at {PRICES.oneOnOne.label}, and build a website or a small app with AI. You do not need a coding background. Lesson videos in the student dashboard open after a seat is confirmed.
+      <section>
+        <p className="text-sm font-semibold text-spark-ink">About</p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
+          An academy, not one class
+        </h1>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-text-secondary">
+          UltimaSpark Academy runs live courses for learners in Nigeria. Each course has its own coach, price, and outline. You join by chatting on WhatsApp.
         </p>
-        <p className="max-w-2xl text-sm leading-relaxed text-text-secondary sm:text-base">
-          UltimaSpark Agency, which builds systems for businesses, is separate. It is linked in the footer and is not the class.
-        </p>
-        <div className="flex flex-col gap-2 sm:flex-row">
-          <WhatsAppButton message={WHATSAPP_MESSAGES.enrol} className="w-full sm:w-auto">
-            Enrol on WhatsApp
-          </WhatsAppButton>
-          <Link
-            href="/courses/vibe-coding"
-            className="inline-flex items-center justify-center rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-text-primary"
-          >
-            Vibe Coding class
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <Link href="/courses" className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">
+            Browse courses
           </Link>
+          <WhatsAppButton message={ACADEMY_WHATSAPP_MESSAGE} className="w-full sm:w-auto">
+            Chat with us on WhatsApp
+          </WhatsAppButton>
         </div>
+      </section>
+      <section>
+        <h2 className="text-2xl font-bold text-text-primary">Coaches</h2>
+        <ul className="mt-4 space-y-4">
+          {coaches.map((coach) => (
+            <li key={coach.id} className="rounded-2xl border border-border bg-surface p-4">
+              <h3 className="font-bold text-text-primary">{coach.name}</h3>
+              {coach.role ? <p className="text-sm font-semibold text-spark-ink">{coach.role}</p> : null}
+              {coach.bio ? (
+                <p className="mt-2 text-sm leading-relaxed text-text-secondary">{coach.bio}</p>
+              ) : (
+                <div className="mt-2">
+                  <PlaceholderNote>Bio for {coach.name} is not written yet.</PlaceholderNote>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );

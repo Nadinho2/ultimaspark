@@ -6,26 +6,16 @@ import { useState, type ReactNode } from "react";
 import { useTheme } from "next-themes";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
-import { WHATSAPP_MESSAGES, whatsappHref } from "@/lib/site";
+import { ACADEMY_WHATSAPP_MESSAGE, whatsappHref } from "@/lib/site";
 
 const NAV = [
-  { href: "/courses/vibe-coding", label: "Vibe Coding" },
-  { href: "/n8n-automation", label: "n8n Automation" },
-  { href: "/#pricing", label: "Pricing" },
-  { href: "/about", label: "About" },
+  { href: "/courses", label: "Courses" },
+  { href: "/#coaches", label: "Coaches" },
   { href: "/#ebook", label: "Ebook" },
 ];
 
-function isN8nPath(pathname: string) {
-  return pathname === "/n8n-automation" || pathname === "/courses/n8n";
-}
-
 function navIsCurrent(pathname: string, href: string) {
-  if (href === "/about") return pathname === "/about" || pathname.startsWith("/about/");
-  if (href === "/courses/vibe-coding") {
-    return pathname === "/courses/vibe-coding" || pathname === "/vibe-coding";
-  }
-  if (href === "/n8n-automation") return isN8nPath(pathname);
+  if (href === "/courses") return pathname === "/courses" || pathname.startsWith("/courses/");
   return false;
 }
 
@@ -42,9 +32,8 @@ export function Header({
 
   if (pathname.startsWith("/agency")) return null;
 
-  const onN8n = isN8nPath(pathname);
-  const enrolHref = whatsappHref(onN8n ? WHATSAPP_MESSAGES.n8n : WHATSAPP_MESSAGES.enrol);
-  const enrolLabel = onN8n ? "Ask about n8n" : "Enrol on WhatsApp";
+  const enrolHref = whatsappHref(ACADEMY_WHATSAPP_MESSAGE);
+  const enrolLabel = "Chat on WhatsApp";
   const returnPath = !pathname || pathname === "/" ? "/courses/vibe-coding" : pathname;
   const signInHref = `/sign-in?redirect_url=${encodeURIComponent(returnPath)}`;
 

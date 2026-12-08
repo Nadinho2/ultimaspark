@@ -20,6 +20,7 @@ import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 
 const TABLE = "UltimaSparkAcademyCourse";
+const COACHES = "UltimaSparkAcademyCoach";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -62,3 +63,56 @@ for (const c of courses) {
 }
 
 console.log(`Seeded ${ok} course(s) into ${TABLE}.`);
+
+let columnWarning = false;
+for (const c of courses) {
+  const { error } = await supabase.from(TABLE).update({
+    summary: c.summary || null,
+    category: c.category || null,
+    level: c.level || null,
+    duration: c.duration || null,
+    format: c.format || null,
+    schedule: c.schedule || null,
+    price_group_ngn: c.priceGroupNgn ?? null,
+    price_one_on_one_ngn: c.priceOneOnOneNgn ?? null,
+    cover_image_url: c.coverImageUrl || null,
+    featured: c.featured === true,
+    display_order: typeof c.displayOrder === "number" ? c.displayOrder : 100,
+    published: c.published !== false,
+    coach_id: c.coachId || null,
+    faq: c.faq ?? [],
+    audience: c.audience || null,
+    outcomes: c.outcomes ?? [],
+  }).eq("slug", c.slug);
+  if (error) {
+    columnWarning = true;
+    console.warn(`Catalogue columns not updated for ${c.slug}: ${error.message}`);
+    break;
+  }
+}
+if (columnWarning) {
+  console.warn("Run supabase/migrations/20261208120000_course_marketing_and_coaches.sql, then seed again.");
+}
+
+const coachesPath = join(__dirname, "..", "data", "coaches.json");
+const coaches = JSON.parse(await readFile(coachesPath, "utf8"));
+for (const coach of coaches) {
+  const { error } = await supabase.from(COACHES).upsert(
+    {
+      id: coach.id,
+      name: coach.name,
+      role: coach.role || null,
+      bio: coach.bio || null,
+      photo_url: coach.photoUrl || null,
+      socials: coach.socials ?? [],
+      updated_at: now,
+    },
+    { onConflict: "id" },
+  );
+  if (error) {
+    console.warn(`Coach ${coach.id} not saved: ${error.message}`);
+    console.warn("Run the catalogue migration, then seed again. Course JSON was still saved.");
+    break;
+  }
+  console.log(`Seeded coach ${coach.id}.`);
+}

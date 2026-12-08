@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "UltimaSpark Academy — learn to build websites and apps with AI";
+export const alt = "UltimaSpark Academy — practical tech and AI skills with live coaches";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -32,40 +32,14 @@ export default function OpenGraphImage() {
               maxWidth: 980,
             }}
           >
-            Learn to build websites and apps with AI
+            Practical tech and AI skills with live coaches
           </div>
           <div style={{ marginTop: 20, fontSize: 28, color: "#4b5563" }}>
-            Beginner vibe coding in Nigeria. No coding background needed.
+            Courses for learners in Nigeria. Join on WhatsApp.
           </div>
         </div>
-        <div style={{ display: "flex", gap: 16 }}>
-          <div
-            style={{
-              display: "flex",
-              background: "#047857",
-              color: "white",
-              borderRadius: 999,
-              padding: "14px 22px",
-              fontSize: 26,
-              fontWeight: 700,
-            }}
-          >
-            Group NGN 50,000
-          </div>
-          <div
-            style={{
-              display: "flex",
-              background: "white",
-              color: "#111827",
-              borderRadius: 999,
-              padding: "14px 22px",
-              fontSize: 26,
-              fontWeight: 700,
-              border: "2px solid #d1d5db",
-            }}
-          >
-            One-on-one NGN 350,000
-          </div>
+        <div style={{ display: "flex", fontSize: 24, fontWeight: 700, color: "#047857" }}>
+          ultimaspark.com
         </div>
       </div>
     ),

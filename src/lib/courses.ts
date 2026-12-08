@@ -1,4 +1,4 @@
-import { readCourses as readCoursesFromStore } from "@/lib/course-store";
+import { overlayMarketingColumns, readCourses as readCoursesFromStore } from "@/lib/course-store";
 
 /** Per-topic quiz on the learner dashboard (optional; falls back to generic template). */
 export type TopicQuizConfig = {
@@ -30,11 +30,31 @@ export type CourseVideo = {
   youtubeId: string;
 };
 
+export type CourseFaqItem = { q: string; a: string };
+
+/** Optional public-page fields. Missing values stay hidden or show a placeholder. */
 export type Course = {
   slug: string;
   title: string;
   description: string;
   weeks: number;
+  summary?: string;
+  category?: string;
+  level?: string;
+  duration?: string;
+  format?: string;
+  schedule?: string;
+  priceGroupNgn?: number | null;
+  priceOneOnOneNgn?: number | null;
+  coverImageUrl?: string;
+  featured?: boolean;
+  displayOrder?: number;
+  /** Undefined means published, so older records stay visible. */
+  published?: boolean;
+  coachId?: string;
+  audience?: string;
+  outcomes?: string[];
+  faq?: CourseFaqItem[];
   cohorts?: string[];
   cohortLiveVideos?: Record<
     string,
@@ -49,7 +69,8 @@ export type Course = {
 
 export async function getCourses(): Promise<Course[]> {
   try {
-    return await readCoursesFromStore();
+    const courses = await readCoursesFromStore();
+    return await overlayMarketingColumns(courses);
   } catch {
     return [];
   }

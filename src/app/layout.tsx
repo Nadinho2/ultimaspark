@@ -15,12 +15,12 @@ const geistMono = Geist_Mono({
 });
 
 const description =
-  "Nigerian beginners learn to build websites and apps with AI at UltimaSpark Academy. No coding background needed. Group cohort ₦50,000 or one-on-one ₦350,000. Enrol on WhatsApp.";
+  "UltimaSpark Academy teaches practical tech and AI skills with live coaches, for learners in Nigeria. Browse courses and join on WhatsApp.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "UltimaSpark Academy — Vibe coding for beginners in Nigeria",
+    default: "UltimaSpark Academy",
     template: "%s • UltimaSpark Academy",
   },
   description,
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     locale: "en_NG",
     url: SITE_URL,
     siteName: "UltimaSpark Academy",
-    title: "UltimaSpark Academy — Vibe coding for beginners in Nigeria",
+    title: "UltimaSpark Academy",
     description,
     images: [
       {
@@ -45,7 +45,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@Nadinhocrypto",
     creator: "@Nadinhocrypto",
-    title: "UltimaSpark Academy — Vibe coding for beginners in Nigeria",
+    title: "UltimaSpark Academy",
     description,
     images: ["/opengraph-image"],
   },
