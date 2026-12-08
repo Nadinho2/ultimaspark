@@ -15,8 +15,11 @@ export type CatalogueCourse = {
   schedule: string;
   priceGroupNgn: number | null;
   priceOneOnOneNgn: number | null;
+  groupEnabled: boolean;
+  oneOnOneEnabled: boolean;
   selfPacedEnabled: boolean;
   priceSelfPacedNgn: number | null;
+  cohorts: string[];
   startingPriceLabel: string;
   coverImageUrl: string;
   featured: boolean;
@@ -85,8 +88,11 @@ export function toCatalogueCourse(course: Course, coaches: Coach[]): CatalogueCo
     schedule: text(course.schedule),
     priceGroupNgn: group,
     priceOneOnOneNgn: one,
+    groupEnabled: course.groupEnabled === true && group !== null,
+    oneOnOneEnabled: course.oneOnOneEnabled === true && one !== null,
     selfPacedEnabled: course.selfPacedEnabled === true && selfPaced !== null,
     priceSelfPacedNgn: selfPaced,
+    cohorts: (course.cohorts ?? []).filter((id) => id.trim().length > 0),
     startingPriceLabel: startingPriceLabel(group, one, selfPaced),
     coverImageUrl: text(course.coverImageUrl),
     featured: course.featured === true,

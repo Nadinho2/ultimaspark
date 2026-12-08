@@ -60,6 +60,8 @@ const MARKETING_COLUMNS = [
   "outcomes",
   "self_paced_enabled",
   "price_self_paced_ngn",
+  "group_enabled",
+  "one_on_one_enabled",
 ] as const;
 
 function marketingColumnMissing(message: string) {
@@ -93,6 +95,8 @@ async function syncMarketingColumns(courses: Course[]): Promise<void> {
           outcomes: course.outcomes ?? [],
           self_paced_enabled: course.selfPacedEnabled === true,
           price_self_paced_ngn: course.priceSelfPacedNgn ?? null,
+          group_enabled: course.groupEnabled === true,
+          one_on_one_enabled: course.oneOnOneEnabled === true,
         })
         .eq("slug", course.slug);
       if (error) {
@@ -152,6 +156,8 @@ export async function overlayMarketingColumns(courses: Course[]): Promise<Course
       if (typeof row.published === "boolean") next.published = row.published;
       if (typeof row.self_paced_enabled === "boolean") next.selfPacedEnabled = row.self_paced_enabled;
       if (selfPrice !== null) next.priceSelfPacedNgn = selfPrice;
+      if (typeof row.group_enabled === "boolean") next.groupEnabled = row.group_enabled;
+      if (typeof row.one_on_one_enabled === "boolean") next.oneOnOneEnabled = row.one_on_one_enabled;
       if (Array.isArray(row.faq)) next.faq = row.faq as Course["faq"];
       if (Array.isArray(row.outcomes)) next.outcomes = row.outcomes.filter((item) => typeof item === "string");
       return next;

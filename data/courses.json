@@ -254,7 +254,9 @@
     "outcomes": [],
     "faq": [],
     "selfPacedEnabled": false,
-    "priceSelfPacedNgn": null
+    "priceSelfPacedNgn": null,
+    "groupEnabled": false,
+    "oneOnOneEnabled": false
   },
   {
     "slug": "vibe-coding",
@@ -513,7 +515,9 @@
       }
     ],
     "selfPacedEnabled": false,
-    "priceSelfPacedNgn": null
+    "priceSelfPacedNgn": null,
+    "groupEnabled": false,
+    "oneOnOneEnabled": false
   },
   {
     "slug": "n8n",
@@ -647,6 +651,8 @@
       }
     ],
     "selfPacedEnabled": false,
-    "priceSelfPacedNgn": null
+    "priceSelfPacedNgn": null,
+    "groupEnabled": false,
+    "oneOnOneEnabled": false
   }
 ]

@@ -1,3 +1,4 @@
+import type { LearningType } from "@/lib/learning-offers";
 import { createSupabaseServiceRoleClient, isSupabaseCoursesConfigured } from "@/lib/supabase/service";
 
 export const PAYMENTS_TABLE = "payments";
@@ -15,6 +16,8 @@ export type PaymentRow = {
   amount_ngn: number;
   currency: string;
   status: PaymentStatus;
+  learning_type: LearningType;
+  preferred_cohort: string | null;
   created_at: string;
   paid_at: string | null;
   checkoutUrl: string | null;
@@ -22,13 +25,15 @@ export type PaymentRow = {
 
 export class PaymentsUnavailableError extends Error {
   constructor() {
-    super("The payments table is not available. Run supabase/migrations/20261208140000_self_paced_payments.sql.");
+    super(
+      "The payments table is not ready. Run supabase/migrations/20261208140000_self_paced_payments.sql and supabase/migrations/20261208150000_learning_type_payments.sql.",
+    );
     this.name = "PaymentsUnavailableError";
   }
 }
 
 function missing(message: string) {
-  return /relation|does not exist|schema cache|PGRST205|Could not find the table/i.test(message);
+  return /relation|does not exist|schema cache|PGRST204|PGRST205|Could not find the table|could not find the .* column/i.test(message);
 }
 
 function asRow(value: unknown): PaymentRow | null {
@@ -47,6 +52,8 @@ function asRow(value: unknown): PaymentRow | null {
     amount_ngn: amount,
     currency: typeof row.currency === "string" ? row.currency : "NGN",
     status: (row.status as PaymentStatus) ?? "pending",
+    learning_type: row.learning_type === "cohort" || row.learning_type === "one_on_one" ? row.learning_type : "self_paced",
+    preferred_cohort: typeof row.preferred_cohort === "string" ? row.preferred_cohort : null,
     created_at: String(row.created_at),
     paid_at: typeof row.paid_at === "string" ? row.paid_at : null,
     checkoutUrl: checkoutUrlFrom(row.raw_event),
@@ -70,6 +77,8 @@ export async function insertPayment(input: {
   email: string | null;
   courseSlug: string;
   amountNgn: number;
+  learningType: LearningType;
+  preferredCohort: string | null;
 }): Promise<PaymentRow> {
   const supabase = client();
   const { data, error } = await supabase
@@ -82,6 +91,8 @@ export async function insertPayment(input: {
       course_slug: input.courseSlug,
       amount_ngn: input.amountNgn,
       currency: "NGN",
+      learning_type: input.learningType,
+      preferred_cohort: input.preferredCohort,
       status: "pending",
     })
     .select("*")
@@ -125,17 +136,22 @@ export async function getPaymentByCheckoutId(checkoutId: string): Promise<Paymen
   return asRow(data);
 }
 
-export async function latestPaymentForUserCourse(clerkUserId: string, courseSlug: string): Promise<PaymentRow | null> {
+export async function latestPaymentForUserCourse(
+  clerkUserId: string,
+  courseSlug: string,
+  learningType?: LearningType,
+): Promise<PaymentRow | null> {
   try {
     const supabase = client();
-    const { data, error } = await supabase
+    let query = supabase
       .from(PAYMENTS_TABLE)
       .select("*")
       .eq("clerk_user_id", clerkUserId)
       .eq("course_slug", courseSlug)
       .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .limit(1);
+    if (learningType) query = query.eq("learning_type", learningType);
+    const { data, error } = await query.maybeSingle();
     if (error) {
       if (missing(error.message)) return null;
       return null;
@@ -158,11 +174,12 @@ export async function markPayment(
   if (error) throw new Error(error.message);
 }
 
-export async function listPayments(status?: string): Promise<PaymentRow[]> {
+export async function listPayments(filters?: { status?: string; learningType?: string }): Promise<PaymentRow[]> {
   try {
     const supabase = client();
     let query = supabase.from(PAYMENTS_TABLE).select("*").order("created_at", { ascending: false }).limit(200);
-    if (status && status !== "all") query = query.eq("status", status);
+    if (filters?.status && filters.status !== "all") query = query.eq("status", filters.status);
+    if (filters?.learningType && filters.learningType !== "all") query = query.eq("learning_type", filters.learningType);
     const { data, error } = await query;
     if (error) {
       if (missing(error.message)) throw new PaymentsUnavailableError();

@@ -1,8 +1,8 @@
-# Self-paced checkout with Bachs
+# Course checkout with Bachs
 
-Learners can buy a self-paced course and get access as soon as Bachs confirms the payment. Live classes still use WhatsApp. Bachs is not Paystack.
+A learner can pay for self-paced, a group cohort, or one-on-one and get access as soon as Bachs confirms the payment. A small WhatsApp link stays on the course page for questions. Bachs is not Paystack.
 
-The site builds and runs with no Bachs keys. **Start now** stays hidden until `BACHS_SECRET_KEY` is set and the course has self-paced turned on with a price.
+The site builds and runs with no Bachs keys. Every pay button stays hidden until `BACHS_SECRET_KEY` is set, and that option is switched on with a price. WhatsApp is the only join path until then.
 
 ## 1. Sandbox keys
 
@@ -31,7 +31,11 @@ In Supabase → SQL Editor, run:
 
 `supabase/migrations/20261208140000_self_paced_payments.sql`
 
-That adds `payments` and the course columns `self_paced_enabled` and `price_self_paced_ngn`.
+Then:
+
+`supabase/migrations/20261208150000_learning_type_payments.sql`
+
+The first file adds `payments` and the self-paced course columns. The second adds `learning_type` and `preferred_cohort` on payments, plus `group_enabled` and `one_on_one_enabled` on each course. Group and one-on-one prices already live in `price_group_ngn` and `price_one_on_one_ngn`.
 
 Then:
 
@@ -45,11 +49,11 @@ If the columns are missing, the public pages still read the JSON on each course.
 
 Admin → Subscription videos → open the course → **Public catalogue**:
 
-- Tick **Self-paced checkout (Start now)**
-- Enter the self-paced price in naira
+- Tick **Self-paced**, **Group cohort**, or **One-on-one**
+- Enter that option's price in naira
 - Save public page
 
-Leave the price blank and the button stays hidden. Do not invent a price in code.
+A group cohort also needs at least one cohort name on the course, because the learner picks it before paying. Leave a switch off, or the price blank, and that card stays hidden. Do not invent a price in code.
 
 ## 5. Webhook
 
@@ -64,14 +68,20 @@ Subscribe at least to:
 - `collection.failed`
 - `checkout.expired`
 
-Bachs signs each delivery with `X-Bachs-Signature-V2`. The app checks HMAC-SHA256 of `{timestamp}.{raw body}` and rejects deliveries older than five minutes. It also loads the checkout from the API and only grants access when that session is `completed` and the amount is the naira amount stored on the payment.
+Bachs signs each delivery with `X-Bachs-Signature-V2`. The app checks HMAC-SHA256 of `{timestamp}.{raw body}` and rejects deliveries older than five minutes. It also loads the checkout from the API and only grants access when that session is `completed` and the amount matches the price stored for that option.
 
-Access is permanent. The course slug is added to Clerk `publicMetadata.enrolledCourses`, with `enrollmentTypes[slug] = "subscription"` and `enrollmentDates[slug]` set to the payment time.
+What gets written on the Clerk user:
+
+- Self-paced: `enrollmentTypes[slug] = "subscription"`. Access does not expire.
+- Group cohort: `enrollmentTypes[slug] = "cohort"` and `cohortAssignments[slug]` is the cohort they picked. They then appear under Admin → Cohort.
+- One-on-one: `enrollmentTypes[slug] = "one_on_one"`. The dashboard shows the same lessons as self-paced and says the coach will schedule sessions. Admin → Payments marks a paid one-on-one row as needing scheduling.
+
+`enrollmentDates[slug]` is the payment time, and the course slug is added to `enrolledCourses`.
 
 ## 6. Test in the sandbox
 
 1. Use the sandbox key and sandbox base URL.
-2. Sign in as a learner, open a course with self-paced enabled, and choose **Start now**.
+2. Sign in as a learner, open a course with an option switched on, and choose **Start now** or **Pay and enrol**. For a group cohort, pick a cohort first.
 3. Pay with a sandbox card or bank transfer.
 4. Bachs sends the learner to `/checkout/success?checkout_id=...`. That page waits until the payment row is `paid`, then opens the dashboard.
 5. Admin → Payments lists the row.
@@ -87,4 +97,4 @@ A local machine cannot receive the webhook unless you forward it (Bachs CLI: `ba
 
 ## Refunds
 
-The course page shows a refund-policy placeholder. Replace that text with the real rules before taking payments. The placeholder is in the self-paced card on the course page.
+The public refund page is `/refund-policy`. The wording lives in `src/lib/refund-policy.ts` so it can be changed in one place. The current text is a default for Nadinho to review. Each pay card links to that page.

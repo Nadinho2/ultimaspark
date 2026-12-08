@@ -15,6 +15,8 @@ create table if not exists public.payments (
   course_slug text not null,
   amount_ngn numeric not null,
   currency text not null default 'NGN',
+  learning_type text not null default 'self_paced' check (learning_type in ('self_paced', 'cohort', 'one_on_one')),
+  preferred_cohort text,
   status text not null default 'pending' check (status in ('pending', 'paid', 'failed', 'expired')),
   raw_event jsonb,
   created_at timestamptz not null default now(),

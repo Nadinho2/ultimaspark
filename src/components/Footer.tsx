@@ -59,8 +59,18 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/terms" className="hover:text-spark-ink">
+                  Terms
+                </Link>
+              </li>
+              <li>
                 <Link href="/privacy-policy" className="hover:text-spark-ink">
                   Privacy policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/refund-policy" className="hover:text-spark-ink">
+                  Refund policy
                 </Link>
               </li>
               <li>

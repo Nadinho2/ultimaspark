@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { confirmingPaymentCopy, isLearningType, paidPaymentCopy } from "@/lib/learning-offers";
 
 export function CheckoutStatus({ checkoutId }: { checkoutId: string }) {
   const router = useRouter();
@@ -13,21 +14,32 @@ export function CheckoutStatus({ checkoutId }: { checkoutId: string }) {
       return;
     }
     let stopped = false;
+    let redirected = false;
     const tick = async () => {
       const response = await fetch(`/api/checkout/status?checkout_id=${encodeURIComponent(checkoutId)}`, {
         cache: "no-store",
       });
-      const body = (await response.json().catch(() => null)) as { status?: string } | null;
+      const body = (await response.json().catch(() => null)) as {
+        status?: string;
+        learningType?: string;
+        cohort?: string | null;
+      } | null;
       if (stopped) return;
+      const learningType = body?.learningType && isLearningType(body.learningType) ? body.learningType : "self_paced";
+      const copy = confirmingPaymentCopy(learningType, body?.cohort ?? null);
       if (body?.status === "paid") {
-        router.push("/dashboard");
+        setNote(paidPaymentCopy(learningType, body?.cohort ?? null));
+        if (!redirected) {
+          redirected = true;
+          window.setTimeout(() => router.push("/dashboard"), 1200);
+        }
         return;
       }
       if (body?.status === "failed" || body?.status === "expired") {
         setNote("This payment was not completed. You can go back to the course and try again.");
         return;
       }
-      setNote("Confirming your payment. This page updates when Bachs confirms it.");
+      setNote(copy);
     };
     void tick();
     const timer = setInterval(() => void tick(), 3000);

@@ -24,5 +24,10 @@ export async function GET(request: Request) {
     }).catch(() => null);
   }
   const latest = await getPaymentByCheckoutId(checkoutId).catch(() => payment);
-  return Response.json({ status: latest?.status ?? payment.status });
+  const row = latest ?? payment;
+  return Response.json({
+    status: row.status,
+    learningType: row.learning_type,
+    cohort: row.preferred_cohort,
+  });
 }

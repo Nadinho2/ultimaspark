@@ -1,6 +1,6 @@
 import { decideFulfilment } from "@/lib/bachs-signature";
 import { retrieveBachsCheckout } from "@/lib/bachs";
-import { grantSelfPacedAccess } from "@/lib/grant-course-access";
+import { grantCourseAccess } from "@/lib/grant-course-access";
 import { getPaymentByCheckoutId, getPaymentByReference, markPayment, type PaymentRow } from "@/lib/payments";
 
 export type FulfilInput = {
@@ -70,6 +70,11 @@ export async function fulfilPayment(input: FulfilInput): Promise<FulfilResult> {
   if (!confirmed) return "unverified";
 
   await markPayment(payment.reference, "paid", input.raw);
-  await grantSelfPacedAccess(payment.clerk_user_id, payment.course_slug);
+  await grantCourseAccess(
+    payment.clerk_user_id,
+    payment.course_slug,
+    payment.learning_type,
+    payment.preferred_cohort,
+  );
   return "granted";
 }

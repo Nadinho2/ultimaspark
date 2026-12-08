@@ -110,6 +110,22 @@ if (selfPacedWarning) {
   console.warn("Run supabase/migrations/20261208140000_self_paced_payments.sql, then seed again.");
 }
 
+let offerWarning = false;
+for (const c of courses) {
+  const { error } = await supabase.from(TABLE).update({
+    group_enabled: c.groupEnabled === true,
+    one_on_one_enabled: c.oneOnOneEnabled === true,
+  }).eq("slug", c.slug);
+  if (error) {
+    offerWarning = true;
+    console.warn(`Group and one-on-one switches not updated for ${c.slug}: ${error.message}`);
+    break;
+  }
+}
+if (offerWarning) {
+  console.warn("Run supabase/migrations/20261208150000_learning_type_payments.sql, then seed again.");
+}
+
 const coachesPath = join(__dirname, "..", "data", "coaches.json");
 const coaches = JSON.parse(await readFile(coachesPath, "utf8"));
 for (const coach of coaches) {
