@@ -18,6 +18,10 @@ export function Header() {
 
   const { user } = useUser();
   const [open, setOpen] = useState(false);
+  const authReturnPath =
+    !pathname || pathname === "/" || pathname.startsWith("/sign-")
+      ? "/courses"
+      : pathname;
   const { theme, setTheme, resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
 
@@ -37,27 +41,18 @@ export function Header() {
         </Link>
 
         <nav className="hidden items-center gap-6 text-sm font-medium text-text-secondary md:flex">
-          <Link href="/" className="transition-colors hover:text-spark">
-            Home
-          </Link>
           <Link href="/courses" className="transition-colors hover:text-spark">
             Courses
           </Link>
-          <Link href="/about" className="transition-colors hover:text-spark">
-            About Us
-          </Link>
-          <Link
-            href="/our-goals"
-            className="transition-colors hover:text-spark"
-          >
-            Our Goals
+          <Link href="/#how-it-works" className="transition-colors hover:text-spark">
+            How it works
           </Link>
           {user && (
             <Link
               href="/dashboard"
               className="transition-colors hover:text-spark"
             >
-              Dashboard
+              My learning
             </Link>
           )}
         </nav>
@@ -93,14 +88,14 @@ export function Header() {
           ) : (
             <>
               <Link
-                href="/sign-in"
-                className="hidden rounded-full border border-border bg-bg px-4 py-1.5 text-sm font-medium text-text-primary shadow-sm transition hover:border-spark hover:text-spark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spark focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:inline-flex"
+                href={`/sign-in?redirect_url=${encodeURIComponent(authReturnPath)}`}
+                className="hidden rounded-full border border-border bg-bg px-4 py-1.5 text-sm font-medium text-text-primary shadow-sm transition hover:border-spark hover:text-spark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spark focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:inline-flex"
               >
                 Sign in
               </Link>
               <Link
-                href="/sign-up"
-                className="hidden rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-spark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spark focus-visible:ring-offset-2 focus-visible:ring-offset-bg md:inline-flex"
+                href={`/sign-up?redirect_url=${encodeURIComponent(authReturnPath)}`}
+                className="inline-flex rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-spark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spark focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
               >
                 Sign up
               </Link>
@@ -123,13 +118,6 @@ export function Header() {
         <div className="border-t border-white/5 bg-surface/95 px-4 pb-4 pt-2 text-sm text-text-secondary md:hidden">
           <nav className="flex flex-col gap-2">
             <Link
-              href="/"
-              className="py-1 transition-colors hover:text-spark"
-              onClick={() => setOpen(false)}
-            >
-              Home
-            </Link>
-            <Link
               href="/courses"
               className="py-1 transition-colors hover:text-spark"
               onClick={() => setOpen(false)}
@@ -137,18 +125,11 @@ export function Header() {
               Courses
             </Link>
             <Link
-              href="/about"
+              href="/#how-it-works"
               className="py-1 transition-colors hover:text-spark"
               onClick={() => setOpen(false)}
             >
-              About Us
-            </Link>
-            <Link
-              href="/our-goals"
-              className="py-1 transition-colors hover:text-spark"
-              onClick={() => setOpen(false)}
-            >
-              Our Goals
+              How it works
             </Link>
             {user && (
               <Link
@@ -156,26 +137,19 @@ export function Header() {
                 className="py-1 transition-colors hover:text-spark"
                 onClick={() => setOpen(false)}
               >
-                Dashboard
+                My learning
               </Link>
             )}
           </nav>
 
           {!user && (
-            <div className="mt-3 flex gap-2">
+            <div className="mt-3">
               <Link
-                href="/sign-in"
-                className="flex-1 rounded-full border border-primary/30 bg-bg px-4 py-1.5 text-center text-sm font-medium text-text-primary shadow-sm transition hover:border-spark hover:text-spark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spark focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                href={`/sign-in?redirect_url=${encodeURIComponent(authReturnPath)}`}
+                className="block rounded-full border border-primary/30 bg-bg px-4 py-1.5 text-center text-sm font-medium text-text-primary shadow-sm transition hover:border-spark hover:text-spark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spark focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
                 onClick={() => setOpen(false)}
               >
                 Sign in
-              </Link>
-              <Link
-                href="/sign-up"
-                className="flex-1 rounded-full bg-primary px-4 py-1.5 text-center text-sm font-medium text-white shadow-sm transition hover:bg-spark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spark focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-                onClick={() => setOpen(false)}
-              >
-                Sign up
               </Link>
             </div>
           )}

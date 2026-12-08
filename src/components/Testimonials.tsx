@@ -29,7 +29,7 @@ export default async function Testimonials() {
 
   if (error || testimonials.length === 0) {
     return (
-      <section className="mx-auto max-w-6xl px-4">
+      <section>
         <h2 className="text-center text-4xl font-bold text-primary">
           What Our Students Say
         </h2>
@@ -52,7 +52,7 @@ export default async function Testimonials() {
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4">
+    <section>
       <h2 className="mb-12 text-center text-4xl font-bold text-primary">
         What Our Students Say
       </h2>
@@ -64,7 +64,7 @@ export default async function Testimonials() {
 
           return (
             <Card
-              key={t.id}
+              key={`${t.name}-${t.created_at}`}
               className="border-border bg-surface p-6 shadow-sm transition-all hover:shadow-md"
             >
               <CardHeader className="p-0">

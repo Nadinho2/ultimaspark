@@ -55,16 +55,16 @@ export async function getCourses(): Promise<Course[]> {
   }
 }
 
-/** Legacy slugs still in `courses.json` / redirect routes; hidden from marketing pages. */
-export const HIDDEN_FROM_MARKETING_SLUGS = new Set([
-  "ai-automation",
-  "vibe-coding",
-]);
-
-/** Courses shown on Home and /courses (excludes legacy hardcoded tracks). */
+/** Courses shown on Home and /courses. Legacy /ai-automation and /vibe-coding routes redirect here. */
 export async function getMarketingCourses(): Promise<Course[]> {
   const courses = await getCourses();
-  return courses.filter((c) => !HIDDEN_FROM_MARKETING_SLUGS.has(c.slug));
+  return courses.filter(
+    (course) =>
+      course.slug.trim().length > 0 &&
+      course.title.trim().length > 0 &&
+      course.description.trim().length > 0 &&
+      course.weeks > 0,
+  );
 }
 
 export async function getCoursesBySlug(): Promise<Record<string, Course>> {

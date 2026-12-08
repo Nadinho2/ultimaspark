@@ -21,8 +21,7 @@ export function Footer() {
               <Logo />
             </Link>
             <p className="max-w-sm text-sm text-text-secondary">
-              Builder-first cohorts for AI automation, vibe coding, and modern creation.
-              Learn by shipping real projects.
+              Practical courses you can take on your own schedule, or live with a class.
             </p>
           </div>
 
@@ -35,6 +34,16 @@ export function Footer() {
                 <li>
                   <Link href="/courses" className="transition-colors hover:text-spark">
                     Courses
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/#how-it-works" className="transition-colors hover:text-spark">
+                    How it works
+                  </Link>
+                </li>
+                <li>
+                  <Link href="/agency" className="transition-colors hover:text-spark">
+                    For businesses
                   </Link>
                 </li>
               </ul>

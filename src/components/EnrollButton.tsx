@@ -2,20 +2,27 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useTransition, useState } from "react";
+import { useState, useTransition } from "react";
 import { cn } from "@/lib/utils";
 import type { CourseEnrollmentSnapshot } from "@/lib/course-enrollment";
+import { formatCohortLabel } from "@/lib/course-public";
 import { requestEnrollment } from "@/app/actions/pendingEnrollment";
+
+type EnrollmentType = "subscription" | "cohort";
 
 type EnrollButtonProps = {
   courseSlug: string;
+  courseTitle: string;
   enrollment: CourseEnrollmentSnapshot;
+  cohorts?: string[];
   className?: string;
 };
 
 export function EnrollButton({
   courseSlug,
+  courseTitle,
   enrollment,
+  cohorts = [],
   className,
 }: EnrollButtonProps) {
   const router = useRouter();
@@ -23,19 +30,16 @@ export function EnrollButton({
   const [isPending, startTransition] = useTransition();
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [enrollmentType, setEnrollmentType] = useState<"subscription" | "cohort">(
-    "subscription",
-  );
-  const [preferredCohort, setPreferredCohort] = useState("");
+  const [enrollmentType, setEnrollmentType] = useState<EnrollmentType>("subscription");
+  const [preferredCohort, setPreferredCohort] = useState(cohorts[0] ?? "");
 
   const { isSignedIn, isEnrolled, isPendingApproval } = enrollment;
+  const returnPath = pathname || `/courses/${courseSlug}`;
+  const redirectQuery = `redirect_url=${encodeURIComponent(returnPath)}`;
 
-  const handleClick = () => {
+  const handleSubmit = () => {
     if (!isSignedIn) {
-      const returnPath = pathname || "/";
-      router.push(
-        `/sign-in?redirect_url=${encodeURIComponent(returnPath)}`,
-      );
+      router.push(`/sign-up?${redirectQuery}`);
       return;
     }
 
@@ -48,7 +52,7 @@ export function EnrollButton({
       const formData = new FormData();
       formData.append("courseSlug", courseSlug);
       formData.append("enrollmentType", enrollmentType);
-      if (preferredCohort.trim()) {
+      if (enrollmentType === "cohort" && preferredCohort.trim()) {
         formData.append("preferredCohort", preferredCohort.trim());
       }
 
@@ -57,7 +61,7 @@ export function EnrollButton({
       if (result.success) {
         setMessage(
           result.message ??
-            "Request submitted – pending admin approval. Check email for updates.",
+            "Request sent. We will email you when your seat is confirmed.",
         );
         router.refresh();
       } else {
@@ -66,84 +70,149 @@ export function EnrollButton({
     });
   };
 
-  const label = isPending ? "Submitting..." : "Request Enrollment";
+  if (isEnrolled) {
+    return (
+      <div className="space-y-3">
+        <p className="text-sm font-semibold text-growth">You are enrolled in {courseTitle}.</p>
+        <Link
+          href="/dashboard"
+          className="inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary/90"
+        >
+          Go to your lessons
+        </Link>
+      </div>
+    );
+  }
+
+  if (isPendingApproval) {
+    return (
+      <div className="rounded-xl border border-spark/40 bg-spark/10 p-4">
+        <p className="text-sm font-semibold text-text-primary">Request pending</p>
+        <p className="mt-1 text-sm text-text-secondary">
+          We have your request for {courseTitle}. Lessons open after the team
+          confirms your seat.
+        </p>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-2">
-      {isEnrolled && (
-        <div className="flex flex-wrap items-center gap-3">
-          <span
-            className="inline-flex items-center rounded-full border border-growth/50 bg-growth/15 px-4 py-2 text-xs font-bold uppercase tracking-wide text-growth"
-            aria-label="You are enrolled in this course"
-          >
-            Enrolled
-          </span>
-          <Link
-            href="/dashboard"
-            className="inline-flex items-center justify-center rounded-xl border-2 border-primary bg-primary px-6 py-3 text-sm font-bold uppercase tracking-wide text-white shadow-sm transition hover:bg-primary/90 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spark focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-          >
-            View course videos
+    <div className={cn("space-y-4", className)}>
+      <fieldset className="space-y-2">
+        <legend className="text-sm font-semibold text-text-primary">
+          How do you want to learn?
+        </legend>
+        <FormatOption
+          name="enrollment-type"
+          checked={enrollmentType === "subscription"}
+          title="Self-paced"
+          body="Lesson library in your dashboard. The next week opens when you finish the current one."
+          onSelect={() => setEnrollmentType("subscription")}
+        />
+        <FormatOption
+          name="enrollment-type"
+          checked={enrollmentType === "cohort"}
+          title="Live class"
+          body="A cohort with live sessions. Recordings are added to each topic after class."
+          onSelect={() => {
+            setEnrollmentType("cohort");
+            setPreferredCohort((current) => current || cohorts[0] || "");
+          }}
+        />
+      </fieldset>
+
+      {enrollmentType === "cohort" && (
+        <div className="space-y-2">
+          <p className="text-sm font-semibold text-text-primary">Choose a class</p>
+          {cohorts.length > 0 ? (
+            <div className="space-y-2">
+              {cohorts.map((id) => (
+                <label
+                  key={id}
+                  className="flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-bg px-3 py-2 text-sm text-text-primary"
+                >
+                  <input
+                    type="radio"
+                    name="preferred-cohort"
+                    value={id}
+                    checked={preferredCohort === id}
+                    onChange={() => setPreferredCohort(id)}
+                    className="accent-primary"
+                  />
+                  {formatCohortLabel(id)}
+                </label>
+              ))}
+            </div>
+          ) : (
+            <p className="text-sm text-text-secondary">
+              No dated class is listed yet. Request a live seat and we will place
+              you in the next cohort.
+            </p>
+          )}
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={handleSubmit}
+        disabled={isPending}
+        className="inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white transition hover:bg-primary/90 disabled:opacity-70"
+      >
+        {isPending
+          ? "Sending request..."
+          : isSignedIn
+            ? "Request my seat"
+            : "Sign up to request a seat"}
+      </button>
+
+      {!isSignedIn && (
+        <p className="text-center text-sm text-text-secondary">
+          Already have an account?{" "}
+          <Link href={`/sign-in?${redirectQuery}`} className="font-semibold text-primary hover:text-spark">
+            Sign in
           </Link>
-        </div>
+        </p>
       )}
-      {!isEnrolled && !isPendingApproval && (
-        <div className="max-w-xs space-y-1">
-          <label className="block text-xs font-medium text-text-secondary">
-            Enrollment type
-          </label>
-          <select
-            value={enrollmentType}
-            onChange={(e) =>
-              setEnrollmentType(
-                e.target.value === "cohort" ? "cohort" : "subscription",
-              )
-            }
-            className="h-9 w-full rounded-md border border-border bg-surface px-2 text-xs text-text-primary outline-none focus:border-spark"
-          >
-            <option value="subscription">
-              Subscription (full pre-recorded library)
-            </option>
-            <option value="cohort">
-              Cohort (live session recordings only)
-            </option>
-          </select>
-          {enrollmentType === "cohort" && (
-            <input
-              value={preferredCohort}
-              onChange={(e) => setPreferredCohort(e.target.value)}
-              placeholder="Preferred cohort (optional, e.g. ai-automation-apr-2026)"
-              className="mt-2 h-9 w-full rounded-md border border-border bg-surface px-2 text-xs text-text-primary outline-none focus:border-spark"
-            />
-          )}
-        </div>
-      )}
-      {!isEnrolled && !isPendingApproval && (
-        <button
-          type="button"
-          onClick={handleClick}
-          disabled={isPending}
-          className={cn(
-            "inline-flex items-center justify-center rounded-xl bg-primary px-8 py-4 text-sm font-bold text-white shadow-sm transition hover:bg-primary/90 disabled:opacity-70",
-            className,
-          )}
-        >
-          {label}
-        </button>
-      )}
-      {isPendingApproval && (
-        <span
-          className="inline-flex items-center rounded-full border border-spark/50 bg-spark/15 px-4 py-2 text-xs font-bold uppercase tracking-wide text-spark"
-          aria-label="Enrollment pending approval"
-        >
-          {label}
-        </span>
-      )}
-      {message && !isEnrolled && (
-        <p className="text-xs text-growth">{message}</p>
-      )}
-      {error && (
-        <p className="text-xs text-spark">{error}</p>
-      )}
+
+      {message && <p className="text-sm text-growth">{message}</p>}
+      {error && <p className="text-sm text-spark">{error}</p>}
     </div>
+  );
+}
+
+function FormatOption({
+  name,
+  checked,
+  title,
+  body,
+  onSelect,
+}: {
+  name: string;
+  checked: boolean;
+  title: string;
+  body: string;
+  onSelect: () => void;
+}) {
+  return (
+    <label
+      className={cn(
+        "block cursor-pointer rounded-xl border px-3 py-3",
+        checked ? "border-primary bg-primary/5" : "border-border bg-bg",
+      )}
+    >
+      <span className="flex items-start gap-3">
+        <input
+          type="radio"
+          name={name}
+          checked={checked}
+          onChange={onSelect}
+          className="mt-1 accent-primary"
+        />
+        <span>
+          <span className="block text-sm font-semibold text-text-primary">{title}</span>
+          <span className="mt-1 block text-sm leading-relaxed text-text-secondary">{body}</span>
+        </span>
+      </span>
+    </label>
   );
 }

@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s • UltimaSpark Academy",
   },
   description:
-    "UltimaSpark Academy is a modern learning studio for AI automation, vibe coding, and builder-first cohorts. Ship real projects in focused 6-week programs.",
+    "UltimaSpark Academy courses in AI automation and software building. Learn self-paced, or join a live class.",
   icons: {
     icon: "/icon.svg",
   },
