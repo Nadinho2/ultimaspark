@@ -5,7 +5,7 @@ import { PricingCards } from "@/components/PricingCards";
 import Testimonials from "@/components/Testimonials";
 import { TutorSection } from "@/components/TutorSection";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { PRICES, WHATSAPP_MESSAGES, pageMetadata } from "@/lib/site";
+import { COACHES, PRICES, WHATSAPP_MESSAGES, pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
   title: "Vibe coding for beginners",
@@ -73,6 +73,49 @@ export default function HomePage() {
           >
             See what you&apos;ll build
           </Link>
+        </div>
+      </section>
+
+      <section aria-label="Courses" className="scroll-mt-24">
+        <h2 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+          Two classes
+        </h2>
+        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary sm:text-base">
+          Vibe Coding is for beginners. n8n Automation is a separate class, with its own coach.
+        </p>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          <article className="flex flex-col rounded-2xl border-2 border-primary bg-surface p-4">
+            <p className="text-sm font-semibold text-spark-ink">For beginners</p>
+            <h3 className="mt-1 text-xl font-bold text-text-primary">Vibe Coding</h3>
+            <p className="mt-2 text-sm text-text-secondary">Coach: {COACHES.nadinho.name}</p>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-text-secondary">
+              Build websites and apps with AI. No coding background needed.
+            </p>
+            <p className="mt-3 text-sm font-semibold text-text-primary">
+              {PRICES.group.label} group · {PRICES.oneOnOne.label} one-on-one
+            </p>
+            <Link
+              href="/courses/vibe-coding"
+              className="mt-4 inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white"
+            >
+              See the Vibe Coding class
+            </Link>
+          </article>
+          <article className="flex flex-col rounded-2xl border border-border bg-surface p-4">
+            <p className="text-sm font-semibold text-spark-ink">For business tasks</p>
+            <h3 className="mt-1 text-xl font-bold text-text-primary">n8n Automation</h3>
+            <p className="mt-2 text-sm text-text-secondary">Coach: {COACHES.chibz.name}</p>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-text-secondary">
+              Connect your apps so forms, alerts, and follow-ups run without copying and pasting. Not the beginner coding class.
+            </p>
+            <p className="mt-3 text-sm font-semibold text-text-primary">Price not published yet</p>
+            <Link
+              href="/n8n-automation"
+              className="mt-4 inline-flex items-center justify-center rounded-lg border border-border px-4 py-2.5 text-sm font-semibold text-text-primary"
+            >
+              See the n8n class
+            </Link>
+          </article>
         </div>
       </section>
 

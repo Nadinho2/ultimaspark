@@ -6,6 +6,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const staticPaths = [
     "/",
     "/courses",
+    "/n8n-automation",
     "/about",
     "/privacy-policy",
     "/start",
@@ -21,7 +22,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [...staticPaths, ...coursePaths].map((path) => ({
     url: path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`,
     lastModified: now,
-    changeFrequency: path === "/" || path.includes("vibe-coding") ? "weekly" : "monthly",
-    priority: path === "/" ? 1 : path.includes("vibe-coding") ? 0.9 : 0.6,
+    changeFrequency:
+      path === "/" || path.includes("vibe-coding") || path.includes("n8n") ? "weekly" : "monthly",
+    priority: path === "/" ? 1 : path.includes("vibe-coding") || path.includes("n8n") ? 0.9 : 0.6,
   }));
 }

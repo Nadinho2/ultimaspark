@@ -27,6 +27,51 @@ export const EBOOK = {
 
 export const TUTOR_PHOTO_FILE = "tutor-nadinho.jpg";
 
+export type CourseCoach = {
+  id: string;
+  name: string;
+  role: string;
+  photoFile: string;
+  /** Facts already given. Do not pad this with a guessed biography. */
+  facts: string;
+  bioNote: string;
+};
+
+export const COACHES = {
+  nadinho: {
+    id: "nadinho",
+    name: "Nadinho",
+    role: "Vibe coding tutor",
+    photoFile: TUTOR_PHOTO_FILE,
+    facts:
+      "Nadinho is a vibe coder and coding tutor in Imo State, Nigeria. He teaches beginners to build websites and apps with AI.",
+    bioNote:
+      "Replace this with your own bio: how you learned, who you like teaching, and what a class with you feels like. Do not leave this note on the live site.",
+  },
+  chibz: {
+    id: "chibz",
+    name: "Chibz Chibueze",
+    role: "n8n Automation coach",
+    photoFile: "coach-chibz.jpg",
+    facts:
+      "Chibz Chibueze coaches the n8n Automation class at UltimaSpark Academy. That class is for people who want to automate business tasks. It is not the beginner vibe coding class, which Nadinho teaches.",
+    bioNote:
+      "Write a short bio for Chibz Chibueze: how he uses n8n, who he teaches, and what a class with him is like. Add his photo as public/coach-chibz.jpg. Do not leave this note on the live site.",
+  },
+} as const satisfies Record<string, CourseCoach>;
+
+/** Which coach a public course should credit. Unknown courses fall back to Nadinho. */
+const COURSE_COACH_ID: Record<string, keyof typeof COACHES> = {
+  "vibe-coding": "nadinho",
+  n8n: "chibz",
+  "ai-automation": "nadinho",
+};
+
+export function coachForCourse(slug: string): CourseCoach {
+  const id = COURSE_COACH_ID[slug] ?? "nadinho";
+  return COACHES[id];
+}
+
 export const PRICES = {
   group: {
     label: "₦50,000",

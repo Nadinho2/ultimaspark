@@ -79,12 +79,16 @@ export function publicLead(course: Pick<Course, "slug" | "title" | "description"
 
   if (course.slug === "n8n") {
     return {
-      eyebrow: "Separate from vibe coding",
+      eyebrow: "Automate business tasks",
       summary:
-        "n8n joins your apps so a task can run without you copying and pasting. A form can add a row to a sheet, for example. This is not the beginner vibe coding class. If you have never coded and you want to build a website or an app, start with Vibe Coding.",
-      outcomes: [],
+        "n8n joins your apps so a task can run without you copying and pasting. Chibz Chibueze coaches this class. It is not the beginner vibe coding class. If you have never coded and you want to build a website or an app, start with Vibe Coding.",
+      outcomes: [
+        "Send a form response into a spreadsheet without copying it by hand.",
+        "Send a WhatsApp or email alert when something happens, such as a new enquiry.",
+        "Put an AI step inside an n8n workflow, such as drafting a reply or sorting a message.",
+      ],
       syllabusNote:
-        "Weeks already saved in the course record are listed below. A week still named “Week 3”, or a week with no lessons, is marked for you to fill in. No lessons were invented to complete the outline.",
+        "Weeks already saved in the course record are listed below. A week still named “Week 3”, or a week with no lessons, is marked for Nadinho to fill in. No lessons were invented to complete the outline.",
     };
   }
 

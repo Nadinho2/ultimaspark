@@ -10,16 +10,22 @@ import { WHATSAPP_MESSAGES, whatsappHref } from "@/lib/site";
 
 const NAV = [
   { href: "/courses/vibe-coding", label: "Vibe Coding" },
+  { href: "/n8n-automation", label: "n8n Automation" },
   { href: "/#pricing", label: "Pricing" },
   { href: "/about", label: "About" },
   { href: "/#ebook", label: "Ebook" },
 ];
+
+function isN8nPath(pathname: string) {
+  return pathname === "/n8n-automation" || pathname === "/courses/n8n";
+}
 
 function navIsCurrent(pathname: string, href: string) {
   if (href === "/about") return pathname === "/about" || pathname.startsWith("/about/");
   if (href === "/courses/vibe-coding") {
     return pathname === "/courses/vibe-coding" || pathname === "/vibe-coding";
   }
+  if (href === "/n8n-automation") return isN8nPath(pathname);
   return false;
 }
 
@@ -36,7 +42,9 @@ export function Header({
 
   if (pathname.startsWith("/agency")) return null;
 
-  const enrolHref = whatsappHref(WHATSAPP_MESSAGES.enrol);
+  const onN8n = isN8nPath(pathname);
+  const enrolHref = whatsappHref(onN8n ? WHATSAPP_MESSAGES.n8n : WHATSAPP_MESSAGES.enrol);
+  const enrolLabel = onN8n ? "Ask about n8n" : "Enrol on WhatsApp";
   const returnPath = !pathname || pathname === "/" ? "/courses/vibe-coding" : pathname;
   const signInHref = `/sign-in?redirect_url=${encodeURIComponent(returnPath)}`;
 
@@ -47,7 +55,7 @@ export function Header({
           <Logo id="header" />
         </Link>
 
-        <nav className="hidden flex-1 items-center justify-center gap-6 text-sm font-medium text-text-secondary lg:flex">
+        <nav className="hidden flex-1 items-center justify-center gap-4 text-sm font-medium text-text-secondary xl:gap-5 lg:flex">
           {NAV.map((item) => {
             const current = navIsCurrent(pathname, item.href);
             return (
@@ -70,7 +78,7 @@ export function Header({
             rel="noopener noreferrer"
             className="hidden rounded-full bg-[#075E54] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#064e45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#075E54] focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:inline-flex"
           >
-            Enrol on WhatsApp
+            {enrolLabel}
           </a>
 
           <button
@@ -121,7 +129,7 @@ export function Header({
           rel="noopener noreferrer"
           className="flex w-full items-center justify-center rounded-xl bg-[#075E54] px-4 py-2.5 text-sm font-semibold text-white"
         >
-          Enrol on WhatsApp
+          {enrolLabel}
         </a>
       </div>
 

@@ -1,11 +1,12 @@
 import Link from "next/link";
+import { CourseOutline } from "@/components/CourseOutline";
 import { PlaceholderNote } from "@/components/PlaceholderNote";
 import { PricingCards } from "@/components/PricingCards";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import type { CourseEnrollmentSnapshot } from "@/lib/course-enrollment";
 import { outlineWeeks, publicLead } from "@/lib/course-outline";
 import type { Course } from "@/lib/courses";
-import { courseWhatsAppMessage, PRICES } from "@/lib/site";
+import { coachForCourse, courseWhatsAppMessage, PRICES, WHATSAPP_MESSAGES } from "@/lib/site";
 
 type Props = {
   course: Course;
@@ -17,6 +18,8 @@ export function CoursePageTemplate({ course, enrollment }: Props) {
   const weeks = outlineWeeks(course);
   const message = courseWhatsAppMessage(course);
   const isVibe = course.slug === "vibe-coding";
+  const isN8n = course.slug === "n8n";
+  const coach = coachForCourse(course.slug);
   const savedDescription = course.description?.trim() ?? "";
 
   return (
@@ -27,17 +30,18 @@ export function CoursePageTemplate({ course, enrollment }: Props) {
           {course.title}
         </h1>
         <p className="max-w-2xl text-base leading-relaxed text-text-secondary">{lead.summary}</p>
+        <p className="text-sm font-semibold text-text-primary">Coach: {coach.name}</p>
         {isVibe ? (
           <p className="text-sm font-semibold text-text-primary">
             {PRICES.group.label} group · {PRICES.oneOnOne.label} one-on-one
           </p>
         ) : (
           <p className="text-sm text-text-secondary">
-            New to coding? The beginner class is{" "}
+            New to coding and want to build a website or an app? That class is{" "}
             <Link href="/courses/vibe-coding" className="font-semibold text-primary hover:text-spark-ink">
               Vibe Coding
             </Link>
-            .
+            , with Nadinho.
           </p>
         )}
       </header>
@@ -49,14 +53,30 @@ export function CoursePageTemplate({ course, enrollment }: Props) {
             heading="Enrol in Vibe Coding"
             intro="Pick the group or one-on-one. Each button opens WhatsApp with a message for that option."
           />
+        ) : isN8n ? (
+          <div className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-sm">
+            <h2 className="text-lg font-bold text-text-primary">Join n8n Automation</h2>
+            <p className="text-sm leading-relaxed text-text-secondary">
+              {coach.name} is the coach. The price is not saved on the site yet, so this page does not reuse the Vibe Coding prices.
+            </p>
+            <PlaceholderNote>
+              Add the n8n Automation price (group, one-on-one, or a single fee). Leave this note until the number is real.
+            </PlaceholderNote>
+            <WhatsAppButton message={WHATSAPP_MESSAGES.n8n} className="w-full">
+              Ask about n8n on WhatsApp
+            </WhatsAppButton>
+            <Link href="/n8n-automation" className="block text-center text-sm font-semibold text-primary hover:text-spark-ink">
+              Full n8n class page
+            </Link>
+          </div>
         ) : (
           <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
             <h2 className="text-lg font-bold text-text-primary">Ask about this class</h2>
             <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-              This is the {course.title} class. The WhatsApp message names this course, not Vibe Coding.
+              This is the {course.title} class, coached by {coach.name}. The WhatsApp message names this course.
             </p>
             <WhatsAppButton message={message} className="mt-4 w-full">
-              {course.slug === "n8n" ? "Ask about n8n on WhatsApp" : "Ask on WhatsApp"}
+              Ask on WhatsApp
             </WhatsAppButton>
           </div>
         )}
@@ -124,59 +144,7 @@ export function CoursePageTemplate({ course, enrollment }: Props) {
           </section>
         ) : null}
 
-        <section>
-          <h2 className="text-lg font-bold text-text-primary">Class outline</h2>
-          <p className="mt-2 text-sm leading-relaxed text-text-secondary">{lead.syllabusNote}</p>
-          <ol className="mt-4 space-y-3">
-            {weeks.map((week) => {
-              if (week.status === "empty") {
-                return (
-                  <li key={week.index}>
-                    <h3 className="text-sm font-semibold text-text-primary">Week {week.index}</h3>
-                    <div className="mt-2">
-                      <PlaceholderNote>
-                        Week {week.index} has no lessons in the course record. Add a plain-English title and the real lessons in the course admin. This page will not invent them.
-                      </PlaceholderNote>
-                    </div>
-                  </li>
-                );
-              }
-
-              return (
-                <li key={week.index} className="rounded-xl border border-border bg-surface px-4 py-3">
-                  <h3 className="text-sm font-semibold text-text-primary">
-                    Week {week.index}
-                    {week.status === "ready" ? `: ${week.title}` : ""}
-                  </h3>
-                  {week.status === "placeholder-title" ? (
-                    <div className="mt-2">
-                      <PlaceholderNote>
-                        This week is still titled “{week.title}”. Rename it in plain English. The lessons below are already saved — nothing new was added.
-                      </PlaceholderNote>
-                    </div>
-                  ) : null}
-                  {week.summary && week.summary.toLowerCase() !== week.title.toLowerCase() ? (
-                    <p className="mt-2 text-sm leading-relaxed text-text-secondary">{week.summary}</p>
-                  ) : null}
-                  <ul className="mt-2 space-y-2">
-                    {week.topics.map((topic) => (
-                      <li key={topic.id}>
-                        <p className="text-sm font-medium text-text-primary">{topic.title}</p>
-                        {topic.subtopics.length > 0 ? (
-                          <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-text-secondary">
-                            {topic.subtopics.map((subtopic, subIndex) => (
-                              <li key={`${topic.id}-${subIndex}`}>{subtopic}</li>
-                            ))}
-                          </ul>
-                        ) : null}
-                      </li>
-                    ))}
-                  </ul>
-                </li>
-              );
-            })}
-          </ol>
-        </section>
+        <CourseOutline weeks={weeks} note={lead.syllabusNote} title="Class outline" />
       </div>
     </article>
   );
