@@ -2,128 +2,100 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FooterNewsletterForm } from "./FooterNewsletterForm";
-import { Logo } from "./Logo";
+import { FooterNewsletterForm } from "@/components/FooterNewsletterForm";
+import { Logo } from "@/components/Logo";
+import { SocialLinks } from "@/components/SocialLinks";
 
 export function Footer() {
   const pathname = usePathname();
-  
-  // Hide footer on agency routes
-  if (pathname.startsWith("/agency")) {
-    return null;
-  }
+  if (pathname.startsWith("/agency")) return null;
+
   return (
-    <footer className="mt-16 border-t border-border bg-surface/60">
-      <div className="mx-auto max-w-6xl px-4 py-10 md:px-6">
-        <div className="grid gap-8 md:grid-cols-3">
-          <div className="space-y-3">
-            <Link href="/" className="inline-flex items-center gap-2">
-              <Logo />
+    <footer className="mt-8 border-t border-border bg-surface/80">
+      <div className="mx-auto max-w-6xl px-4 py-8 pr-20 md:py-10 md:pl-6 min-[1400px]:px-6">
+        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
+          <div className="space-y-3 lg:col-span-1">
+            <Link href="/" className="inline-flex">
+              <Logo id="footer" />
             </Link>
-            <p className="max-w-sm text-sm text-text-secondary">
-              Practical courses you can take on your own schedule, or live with a class.
+            <p className="max-w-xs text-sm leading-relaxed text-text-secondary">
+              Beginner vibe coding classes in Imo State, Nigeria. Learn to build websites and apps with AI.
             </p>
+            <SocialLinks />
           </div>
 
-          <div className="grid gap-8 sm:grid-cols-2 md:grid-cols-2">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                Learn
-              </p>
-              <ul className="space-y-1 text-sm text-text-secondary">
-                <li>
-                  <Link href="/courses" className="transition-colors hover:text-spark">
-                    Courses
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/#how-it-works" className="transition-colors hover:text-spark">
-                    How it works
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/agency" className="transition-colors hover:text-spark">
-                    For businesses
-                  </Link>
-                </li>
-              </ul>
-            </div>
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Learn</p>
+            <ul className="space-y-1.5 text-sm text-text-secondary">
+              <li>
+                <Link href="/courses/vibe-coding" className="hover:text-spark-ink">
+                  Vibe Coding
+                </Link>
+              </li>
+              <li>
+                <Link href="/n8n-automation" className="hover:text-spark-ink">
+                  n8n Automation
+                </Link>
+              </li>
+              <li>
+                <Link href="/#pricing" className="hover:text-spark-ink">
+                  Pricing
+                </Link>
+              </li>
+              <li>
+                <Link href="/#ebook" className="hover:text-spark-ink">
+                  Ebook
+                </Link>
+              </li>
+              <li>
+                <Link href="/courses" className="hover:text-spark-ink">
+                  All courses
+                </Link>
+              </li>
+              <li>
+                <Link href="/about" className="hover:text-spark-ink">
+                  About the tutor
+                </Link>
+              </li>
+            </ul>
+          </div>
 
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-                Company
-              </p>
-              <ul className="space-y-1 text-sm text-text-secondary">
-                <li>
-                  <Link href="/about" className="transition-colors hover:text-spark">
-                    About Us
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/our-goals"
-                    className="transition-colors hover:text-spark"
-                  >
-                    Our Goals
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/privacy-policy"
-                    className="transition-colors hover:text-spark"
-                  >
-                    Privacy Policy
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/testimonials/submit"
-                    className="transition-colors hover:text-spark"
-                  >
-                    Submit Testimonial
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/dashboard"
-                    className="transition-colors hover:text-spark"
-                  >
-                    Dashboard
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/settings"
-                    className="transition-colors hover:text-spark"
-                  >
-                    Settings
-                  </Link>
-                </li>
-              </ul>
-            </div>
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Also</p>
+            <ul className="space-y-1.5 text-sm text-text-secondary">
+              <li>
+                <Link href="/agency" className="font-medium text-text-primary hover:text-spark-ink">
+                  UltimaSpark Agency
+                </Link>
+              </li>
+              <li>
+                <Link href="/privacy-policy" className="hover:text-spark-ink">
+                  Privacy policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/testimonials/submit" className="hover:text-spark-ink">
+                  Share a student story
+                </Link>
+              </li>
+            </ul>
           </div>
 
           <div className="space-y-3">
             <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">
-              Stay in the loop
+              Email updates
             </p>
             <p className="text-sm text-text-secondary">
-              New cohorts, templates, and recordings — shipped regularly.
+              New class dates and short notes.
             </p>
             <FooterNewsletterForm />
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-border pt-6 text-xs text-text-secondary sm:flex-row sm:items-center sm:justify-between">
-          <p>
-            © {new Date().getFullYear()} UltimaSpark Academy. All rights reserved.
-          </p>
-          <p className="text-text-secondary sm:text-right">
-            Warm minimal • soft spark accents
-          </p>
-        </div>
+        <p className="mt-8 border-t border-border pt-4 text-xs text-text-secondary">
+          © {new Date().getFullYear()} UltimaSpark Academy. All rights reserved.
+        </p>
       </div>
     </footer>
   );
 }
-

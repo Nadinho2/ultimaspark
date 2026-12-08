@@ -10,6 +10,7 @@
   --color-surface: var(--app-surface);
   --color-primary: var(--app-primary);
   --color-spark: var(--app-spark);
+  --color-spark-ink: var(--app-spark-ink);
   --color-accent: var(--app-spark);
   --color-growth: var(--app-growth);
   --color-text-primary: var(--app-text-primary);
@@ -67,6 +68,8 @@ body {
   --app-text-secondary: #4b5563;
   --app-primary: #047857;
   --app-spark: #00C9B1;
+  /* Small labels on light backgrounds. #0f766e is about 5.5:1 on white. */
+  --app-spark-ink: #0f766e;
   --app-growth: #059669;
   --app-border: #d1d5db;
 }
@@ -78,6 +81,7 @@ body {
   --app-text-secondary: #9ca3af;
   --app-primary: #34d399;
   --app-spark: #00C9B1;
+  --app-spark-ink: #5eead4;
   --app-growth: #10b981;
   --app-border: #374151;
 }
@@ -160,6 +164,18 @@ body {
   }
   html {
     @apply font-sans;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-fab {
+    animation: none !important;
   }
 }
 

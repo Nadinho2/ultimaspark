@@ -29,7 +29,7 @@ export function TopicQuiz({ courseSlug, topicId, content, passed: initialPassed 
 
   return (
     <div className="mt-3 rounded-lg border border-border bg-bg/50 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-spark">
+      <p className="text-xs font-semibold uppercase tracking-wide text-spark-ink">
         Topic check-in
       </p>
       <p className="mt-2 text-sm text-text-primary">{content.question}</p>
@@ -55,7 +55,7 @@ export function TopicQuiz({ courseSlug, topicId, content, passed: initialPassed 
         ))}
       </div>
       {error && (
-        <p className="mt-2 text-xs text-spark" role="alert">
+        <p className="mt-2 text-xs text-spark-ink" role="alert">
           {error}
         </p>
       )}

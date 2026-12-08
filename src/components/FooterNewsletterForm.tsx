@@ -19,7 +19,7 @@ function SubmitButton() {
   return (
     <button
       type="submit"
-      className="h-10 rounded-lg bg-spark px-4 text-sm font-semibold text-text-primary transition hover:bg-spark/90 disabled:opacity-70"
+        className="h-10 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90 disabled:opacity-70"
       disabled={pending}
     >
       {pending ? "Subscribing..." : "Subscribe"}
@@ -49,7 +49,7 @@ export function FooterNewsletterForm() {
         <p className="text-xs text-growth">{state.message}</p>
       )}
       {state.error && (
-        <p className="text-xs text-spark">{state.error}</p>
+        <p className="text-xs text-spark-ink">{state.error}</p>
       )}
     </div>
   );

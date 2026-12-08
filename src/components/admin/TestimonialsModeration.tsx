@@ -21,7 +21,7 @@ function Stars({ value }: { value: number | null }) {
   const full = "★".repeat(v);
   const empty = "☆".repeat(5 - v);
   return (
-    <span className="font-mono text-xs text-spark" aria-label={`${v} stars`}>
+    <span className="font-mono text-xs text-spark-ink" aria-label={`${v} stars`}>
       {full}
       <span className="text-text-secondary">{empty}</span>
     </span>
@@ -54,7 +54,7 @@ function StatusBadge({ status }: { status: Testimonial["status"] | null | undefi
     );
   }
   return (
-    <span className={`${base} border-spark/30 bg-spark/10 text-spark`}>
+    <span className={`${base} border-spark/30 bg-spark/10 text-spark-ink`}>
       Pending
     </span>
   );
@@ -131,7 +131,7 @@ export function TestimonialsModeration({ testimonials }: Props) {
               className={
                 filter === k
                   ? "rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white"
-                  : "rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-text-secondary hover:border-spark hover:text-spark"
+                  : "rounded-full border border-border bg-surface px-3 py-1 text-xs font-semibold text-text-secondary hover:border-spark hover:text-spark-ink"
               }
             >
               {k[0]!.toUpperCase() + k.slice(1)}
@@ -150,7 +150,7 @@ export function TestimonialsModeration({ testimonials }: Props) {
       )}
       {error && (
         <div className="rounded-lg border border-spark/30 bg-spark/10 p-3 text-sm text-text-primary">
-          <span className="font-semibold text-spark">Error:</span> {error}
+          <span className="font-semibold text-spark-ink">Error:</span> {error}
         </div>
       )}
 

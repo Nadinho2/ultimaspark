@@ -9,6 +9,7 @@ const config: Config = {
         surface: "var(--app-surface)",
         primary: "var(--app-primary)",
         spark: "var(--app-spark)",
+        "spark-ink": "var(--app-spark-ink)",
         // Back-compat for components already using accent
         accent: "var(--app-spark)",
         growth: "var(--app-growth)",
