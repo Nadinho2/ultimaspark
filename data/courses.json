@@ -252,7 +252,11 @@
     "coachId": "",
     "audience": "",
     "outcomes": [],
-    "faq": []
+    "faq": [],
+    "selfPacedEnabled": false,
+    "priceSelfPacedNgn": null,
+    "groupEnabled": false,
+    "oneOnOneEnabled": false
   },
   {
     "slug": "vibe-coding",
@@ -509,7 +513,11 @@
         "q": "How do I join?",
         "a": "Chat on WhatsApp. Nadinho sends the payment steps and the next class date."
       }
-    ]
+    ],
+    "selfPacedEnabled": false,
+    "priceSelfPacedNgn": null,
+    "groupEnabled": false,
+    "oneOnOneEnabled": false
   },
   {
     "slug": "n8n",
@@ -641,6 +649,10 @@
         "q": "How much is it?",
         "a": "A price is not saved for this course yet. Ask on WhatsApp."
       }
-    ]
+    ],
+    "selfPacedEnabled": false,
+    "priceSelfPacedNgn": null,
+    "groupEnabled": false,
+    "oneOnOneEnabled": false
   }
 ]

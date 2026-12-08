@@ -26,6 +26,10 @@ export function CoursePublicEditor({
   const [schedule, setSchedule] = useState(course.schedule ?? "");
   const [priceGroup, setPriceGroup] = useState(course.priceGroupNgn ? String(course.priceGroupNgn) : "");
   const [priceOne, setPriceOne] = useState(course.priceOneOnOneNgn ? String(course.priceOneOnOneNgn) : "");
+  const [groupOn, setGroupOn] = useState(course.groupEnabled === true);
+  const [oneOn, setOneOn] = useState(course.oneOnOneEnabled === true);
+  const [selfPaced, setSelfPaced] = useState(course.selfPacedEnabled === true);
+  const [priceSelf, setPriceSelf] = useState(course.priceSelfPacedNgn ? String(course.priceSelfPacedNgn) : "");
   const [cover, setCover] = useState(course.coverImageUrl ?? "");
   const [featured, setFeatured] = useState(course.featured === true);
   const [published, setPublished] = useState(course.published !== false);
@@ -53,6 +57,10 @@ export function CoursePublicEditor({
     fd.append("schedule", schedule);
     fd.append("priceGroupNgn", priceGroup);
     fd.append("priceOneOnOneNgn", priceOne);
+    fd.append("priceSelfPacedNgn", priceSelf);
+    if (selfPaced) fd.append("selfPacedEnabled", "on");
+    if (groupOn) fd.append("groupEnabled", "on");
+    if (oneOn) fd.append("oneOnOneEnabled", "on");
     fd.append("coverImageUrl", cover);
     fd.append("displayOrder", order);
     fd.append("coachId", coachId);
@@ -85,7 +93,20 @@ export function CoursePublicEditor({
       </div>
       <Input value={schedule} onChange={(e) => setSchedule(e.target.value)} placeholder="Schedule" className="bg-surface text-sm" />
       <div className="grid gap-2 sm:grid-cols-2">
+        <label className="flex items-center gap-2 text-sm text-text-primary">
+          <input type="checkbox" checked={selfPaced} onChange={(e) => setSelfPaced(e.target.checked)} />
+          Self-paced
+        </label>
+        <Input value={priceSelf} onChange={(e) => setPriceSelf(e.target.value)} placeholder="Self-paced price in naira" inputMode="numeric" className="bg-surface text-sm" />
+        <label className="flex items-center gap-2 text-sm text-text-primary">
+          <input type="checkbox" checked={groupOn} onChange={(e) => setGroupOn(e.target.checked)} />
+          Group cohort
+        </label>
         <Input value={priceGroup} onChange={(e) => setPriceGroup(e.target.value)} placeholder="Group price in naira" inputMode="numeric" className="bg-surface text-sm" />
+        <label className="flex items-center gap-2 text-sm text-text-primary">
+          <input type="checkbox" checked={oneOn} onChange={(e) => setOneOn(e.target.checked)} />
+          One-on-one
+        </label>
         <Input value={priceOne} onChange={(e) => setPriceOne(e.target.value)} placeholder="One-on-one price in naira" inputMode="numeric" className="bg-surface text-sm" />
       </div>
       <Input value={cover} onChange={(e) => setCover(e.target.value)} placeholder="Cover image URL (optional)" className="bg-surface text-sm" />

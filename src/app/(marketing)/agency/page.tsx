@@ -959,6 +959,13 @@ export default function AgencyPage() {
         <p className="text-xs text-gray-500">
           &copy; 2025 UltimaSpark &middot; AI Automation for Sellers
         </p>
+        <p className="mt-2 text-xs text-gray-500">
+          <a href="/terms" className="underline">Terms</a>
+          {" · "}
+          <a href="/privacy-policy" className="underline">Privacy</a>
+          {" · "}
+          <a href="/refund-policy" className="underline">Refunds</a>
+        </p>
       </footer>
 
       {/* FLOATING WHATSAPP — fixed bottom-right */}

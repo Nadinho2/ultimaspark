@@ -3,7 +3,7 @@ import { getPublishedCourses } from "@/lib/catalogue";
 import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticPaths = ["/", "/courses", "/coaches", "/about", "/privacy-policy", "/start", "/agency", "/agency/services", "/agency/portfolio"];
+  const staticPaths = ["/", "/courses", "/coaches", "/about", "/privacy-policy", "/terms", "/refund-policy", "/start", "/agency", "/agency/services", "/agency/portfolio"];
   const courses = await getPublishedCourses();
   const now = new Date();
   return [

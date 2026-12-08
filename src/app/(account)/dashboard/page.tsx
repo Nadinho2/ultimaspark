@@ -69,7 +69,7 @@ export default async function DashboardPage() {
 
   const enrollmentTypes =
     (user.publicMetadata.enrollmentTypes as
-      | Record<string, "subscription" | "cohort">
+      | Record<string, "subscription" | "cohort" | "one_on_one">
       | undefined) ?? {};
   const cohortAssignments =
     (user.publicMetadata.cohortAssignments as Record<string, string> | undefined) ?? {};
@@ -97,9 +97,10 @@ export default async function DashboardPage() {
 
   const hasAnyCourses = baseCourseConfigs.length > 0;
 
-  const subscriptionCourses = baseCourseConfigs.filter(
-    (c) => (enrollmentTypes[c.slug] ?? "subscription") === "subscription",
-  );
+  const subscriptionCourses = baseCourseConfigs.filter((c) => {
+    const kind = enrollmentTypes[c.slug] ?? "subscription";
+    return kind === "subscription" || kind === "one_on_one";
+  });
   const cohortCourses = baseCourseConfigs.filter(
     (c) => enrollmentTypes[c.slug] === "cohort",
   );
@@ -232,6 +233,11 @@ export default async function DashboardPage() {
                           <h4 className="text-xl font-semibold text-primary">
                             {course.title} Library
                           </h4>
+                          {enrollmentTypes[course.slug] === "one_on_one" ? (
+                            <p className="mt-2 text-sm text-text-secondary">
+                              These are the same lessons as the self-paced course. Your coach will contact you to schedule your sessions.
+                            </p>
+                          ) : null}
                           <div className="mt-2 space-y-1">
                             <p className="text-xs font-medium uppercase tracking-wide text-growth">
                               Progress: {percent}% complete

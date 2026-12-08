@@ -46,6 +46,11 @@ export type Course = {
   schedule?: string;
   priceGroupNgn?: number | null;
   priceOneOnOneNgn?: number | null;
+  /** Paid checkout switches. Absent or false hides that pay card. */
+  groupEnabled?: boolean;
+  oneOnOneEnabled?: boolean;
+  selfPacedEnabled?: boolean;
+  priceSelfPacedNgn?: number | null;
   coverImageUrl?: string;
   featured?: boolean;
   displayOrder?: number;

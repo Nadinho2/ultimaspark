@@ -1,10 +1,12 @@
 import Link from "next/link";
+import { startCourseCheckout } from "@/app/actions/checkout";
 import { CourseOutline } from "@/components/CourseOutline";
 import { PlaceholderNote } from "@/components/PlaceholderNote";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import type { CatalogueCourse } from "@/lib/catalogue";
 import type { CourseEnrollmentSnapshot } from "@/lib/course-enrollment";
-import { courseEnquiryMessage, formatNaira } from "@/lib/site";
+import type { LearningType } from "@/lib/learning-offers";
+import { courseEnquiryMessage, formatNaira, whatsappHref } from "@/lib/site";
 
 function Detail({ label, value }: { label: string; value: string }) {
   if (!value) return null;
@@ -16,19 +18,66 @@ function Detail({ label, value }: { label: string; value: string }) {
   );
 }
 
+function Agreement() {
+  return (
+    <p className="mt-2 text-xs leading-relaxed text-text-secondary">
+      By paying you agree to our{" "}
+      <Link href="/terms" className="font-semibold text-text-primary underline-offset-4 hover:underline">
+        Terms
+      </Link>{" "}
+      and{" "}
+      <Link href="/refund-policy" className="font-semibold text-text-primary underline-offset-4 hover:underline">
+        Refund Policy
+      </Link>
+      .
+    </p>
+  );
+}
+
 export function CoursePageTemplate({
   course,
   enrollment,
+  bachsReady,
+  pendingTypes,
 }: {
   course: CatalogueCourse;
   enrollment: CourseEnrollmentSnapshot;
+  bachsReady: boolean;
+  pendingTypes: LearningType[];
 }) {
   const message = courseEnquiryMessage(course.title);
-  const hasPrice = course.priceGroupNgn !== null || course.priceOneOnOneNgn !== null;
+  const offers: { type: LearningType; title: string; body: string; price: number; button: string }[] = [];
+  if (bachsReady && course.selfPacedEnabled && course.priceSelfPacedNgn !== null) {
+    offers.push({
+      type: "self_paced",
+      title: "Self-paced",
+      body: "Lessons open as soon as payment is confirmed. Access does not expire.",
+      price: course.priceSelfPacedNgn,
+      button: "Start now",
+    });
+  }
+  if (bachsReady && course.groupEnabled && course.priceGroupNgn !== null) {
+    offers.push({
+      type: "cohort",
+      title: "Group cohort",
+      body: "Live class with other learners. Pick a cohort, then pay.",
+      price: course.priceGroupNgn,
+      button: "Pay and enrol",
+    });
+  }
+  if (bachsReady && course.oneOnOneEnabled && course.priceOneOnOneNgn !== null) {
+    offers.push({
+      type: "one_on_one",
+      title: "One-on-one",
+      body: "The same lessons, plus sessions your coach schedules with you.",
+      price: course.priceOneOnOneNgn,
+      button: "Pay and enrol",
+    });
+  }
 
   return (
     <article className="space-y-10">
-      <header className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+      <header>
         <div>
           <p className="text-sm font-semibold text-spark-ink">
             {[course.category, course.level].filter(Boolean).join(" · ") || "UltimaSpark Academy"}
@@ -51,50 +100,89 @@ export function CoursePageTemplate({
             ) : null}
           </div>
         </div>
-        <aside className="rounded-2xl border border-border bg-surface p-4 shadow-sm lg:sticky lg:top-24">
-          <h2 className="text-lg font-bold text-text-primary">Join this class</h2>
-          {hasPrice ? (
-            <ul className="mt-3 space-y-2 text-sm text-text-secondary">
-              {course.priceGroupNgn !== null ? (
-                <li>
-                  <span className="font-semibold text-text-primary">Group: </span>
-                  {formatNaira(course.priceGroupNgn)} per student
-                </li>
-              ) : null}
-              {course.priceOneOnOneNgn !== null ? (
-                <li>
-                  <span className="font-semibold text-text-primary">One-on-one: </span>
-                  {formatNaira(course.priceOneOnOneNgn)}
-                </li>
-              ) : null}
-            </ul>
-          ) : (
-            <div className="mt-3">
-              <PlaceholderNote>
-                No price is saved for this course. Ask on WhatsApp. Do not guess a fee.
-              </PlaceholderNote>
-            </div>
-          )}
-          <WhatsAppButton message={message} className="mt-4 w-full">
-            {hasPrice ? "Enrol on WhatsApp" : "Ask about this course"}
-          </WhatsAppButton>
-          {enrollment.isEnrolled ? (
-            <Link
-              href="/dashboard"
-              className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-border px-4 py-3 text-sm font-semibold text-text-primary"
-            >
-              Go to your lessons
-            </Link>
-          ) : (
-            <p className="mt-3 text-center text-sm text-text-secondary">
-              Already a student?{" "}
-              <Link href="/sign-in" className="font-semibold text-text-primary underline-offset-4 hover:underline">
-                Sign in
-              </Link>
-            </p>
-          )}
-        </aside>
       </header>
+
+      {enrollment.isEnrolled ? (
+        <div className="rounded-2xl border border-primary/30 bg-surface p-4 sm:max-w-md">
+          <p className="text-sm font-semibold text-text-primary">You already have this course.</p>
+          <Link href="/dashboard" className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white">
+            Go to your lessons
+          </Link>
+        </div>
+      ) : offers.length > 0 ? (
+        <div className="space-y-3">
+          <div className={`grid gap-4 ${offers.length > 1 ? "md:grid-cols-2" : ""} ${offers.length > 2 ? "xl:grid-cols-3" : ""}`}>
+            {offers.map((offer) => {
+              const pending = pendingTypes.includes(offer.type);
+              const needsCohort = offer.type === "cohort";
+              const canPickCohort = !needsCohort || course.cohorts.length > 0;
+              return (
+                <div key={offer.type} className="rounded-2xl border-2 border-primary bg-surface p-4">
+                  <h2 className="text-lg font-bold text-text-primary">{offer.title}</h2>
+                  <p className="mt-1 text-sm text-text-secondary">{offer.body}</p>
+                  <p className="mt-3 text-3xl font-bold text-text-primary">{formatNaira(offer.price)}</p>
+                  {pending ? (
+                    <p className="mt-3 rounded-lg border border-dashed border-[#0f766e] bg-[#f0fdfa] px-3 py-2 text-sm text-[#134e4a]">
+                      Payment pending. If you already paid, it can take a moment to open your lessons.
+                    </p>
+                  ) : canPickCohort ? (
+                    <form action={startCourseCheckout} className="mt-3 space-y-2">
+                      <input type="hidden" name="courseSlug" value={course.slug} />
+                      <input type="hidden" name="learningType" value={offer.type} />
+                      {needsCohort ? (
+                        <label className="block text-sm text-text-primary">
+                          Cohort
+                          <select name="cohort" required className="mt-1 h-10 w-full rounded-lg border border-border bg-surface px-2">
+                            <option value="">Choose a cohort</option>
+                            {course.cohorts.map((id) => (
+                              <option key={id} value={id}>
+                                {id}
+                              </option>
+                            ))}
+                          </select>
+                        </label>
+                      ) : null}
+                      <button type="submit" className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">
+                        {offer.button}
+                      </button>
+                      {!enrollment.isSignedIn ? (
+                        <p className="text-center text-sm text-text-secondary">
+                          You will sign in or{" "}
+                          <Link href={`/sign-up?redirect_url=${encodeURIComponent(`/courses/${course.slug}`)}`} className="font-semibold text-text-primary underline-offset-4 hover:underline">
+                            create an account
+                          </Link>{" "}
+                          before payment.
+                        </p>
+                      ) : null}
+                      <Agreement />
+                    </form>
+                  ) : (
+                    <p className="mt-3 text-sm text-text-secondary">Cohort dates are not listed yet. Ask on WhatsApp.</p>
+                  )}
+                  <p className="mt-3 text-sm">
+                    <Link href="/refund-policy" className="font-semibold text-text-primary underline-offset-4 hover:underline">
+                      Refund policy
+                    </Link>
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-sm text-text-secondary">
+            <a href={whatsappHref(message)} className="font-semibold text-text-primary underline-offset-4 hover:underline">
+              Questions? Chat on WhatsApp
+            </a>
+          </p>
+        </div>
+      ) : (
+        <div className="rounded-2xl border border-border bg-surface p-4 sm:max-w-md">
+          <h2 className="text-lg font-bold text-text-primary">Join this class</h2>
+          <p className="mt-1 text-sm text-text-secondary">Online payment is not open for this course yet. Ask on WhatsApp.</p>
+          <WhatsAppButton message={message} className="mt-3 w-full">
+            Chat on WhatsApp
+          </WhatsAppButton>
+        </div>
+      )}
 
       <section>
         <h2 className="text-2xl font-bold text-text-primary">Who it is for</h2>
@@ -178,6 +266,12 @@ export function CoursePageTemplate({
       <section id="pricing">
         <h2 className="text-2xl font-bold text-text-primary">Pricing and schedule</h2>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {course.priceSelfPacedNgn !== null ? (
+            <article className="rounded-2xl border border-border bg-surface p-4">
+              <h3 className="font-bold text-text-primary">Self-paced</h3>
+              <p className="mt-2 text-3xl font-bold">{formatNaira(course.priceSelfPacedNgn)}</p>
+            </article>
+          ) : null}
           {course.priceGroupNgn !== null ? (
             <article className="rounded-2xl border border-border bg-surface p-4">
               <h3 className="font-bold text-text-primary">Group</h3>
@@ -192,7 +286,7 @@ export function CoursePageTemplate({
             </article>
           ) : null}
         </div>
-        {!hasPrice ? (
+        {course.priceGroupNgn === null && course.priceOneOnOneNgn === null && course.priceSelfPacedNgn === null ? (
           <div className="mt-3">
             <PlaceholderNote>Add a group price, a one-on-one price, or both. Leave a price blank if that option is not offered.</PlaceholderNote>
           </div>

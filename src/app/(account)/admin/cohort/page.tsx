@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { adminListUsers } from "@/app/actions/admin";
 import { CoursesSection } from "@/components/admin/CoursesSection";
 import {
   Card,
@@ -12,9 +13,44 @@ export const metadata = {
   title: "Cohort videos",
 };
 
-export default function AdminCohortPage() {
+export default async function AdminCohortPage() {
+  let learners: { id: string; name: string; email: string; course: string; cohort: string }[] = [];
+  try {
+    const users = await adminListUsers();
+    learners = users.flatMap((user) =>
+      user.enrolledCourses
+        .filter((slug) => user.enrollmentTypes[slug] === "cohort")
+        .map((slug) => ({
+          id: `${user.id}-${slug}`,
+          name: user.name ?? "Learner",
+          email: user.email ?? "",
+          course: slug,
+          cohort: user.cohortAssignments[slug] ?? "",
+        })),
+    );
+  } catch {
+    learners = [];
+  }
+
   return (
     <div className="space-y-6">
+      <section className="rounded-xl border border-border bg-surface p-4">
+        <h2 className="text-lg font-semibold text-primary">Learners in a cohort</h2>
+        <p className="mt-1 text-sm text-text-secondary">
+          Someone who pays for a group cohort is listed here, on the course and cohort they chose.
+        </p>
+        {learners.length === 0 ? (
+          <p className="mt-3 text-sm text-text-secondary">No cohort learners yet.</p>
+        ) : (
+          <ul className="mt-3 space-y-2 text-sm">
+            {learners.map((learner) => (
+              <li key={learner.id} className="text-text-primary">
+                {learner.name} · {learner.email} · {learner.course} · {learner.cohort || "cohort not set"}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
       <header>
         <h2 className="text-xl font-semibold text-primary sm:text-2xl">
           Cohort videos

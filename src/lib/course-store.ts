@@ -58,6 +58,10 @@ const MARKETING_COLUMNS = [
   "faq",
   "audience",
   "outcomes",
+  "self_paced_enabled",
+  "price_self_paced_ngn",
+  "group_enabled",
+  "one_on_one_enabled",
 ] as const;
 
 function marketingColumnMissing(message: string) {
@@ -89,6 +93,10 @@ async function syncMarketingColumns(courses: Course[]): Promise<void> {
           faq: course.faq ?? [],
           audience: course.audience?.trim() || null,
           outcomes: course.outcomes ?? [],
+          self_paced_enabled: course.selfPacedEnabled === true,
+          price_self_paced_ngn: course.priceSelfPacedNgn ?? null,
+          group_enabled: course.groupEnabled === true,
+          one_on_one_enabled: course.oneOnOneEnabled === true,
         })
         .eq("slug", course.slug);
       if (error) {
@@ -99,6 +107,12 @@ async function syncMarketingColumns(courses: Course[]): Promise<void> {
   } catch (error) {
     console.error("syncMarketingColumns", error);
   }
+}
+
+function readStoredMoney(value: unknown): number | null {
+  if (typeof value === "number" && Number.isFinite(value)) return value;
+  if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
+  return null;
 }
 
 function assignText(course: Course, key: keyof Course, value: unknown) {
@@ -132,11 +146,18 @@ export async function overlayMarketingColumns(courses: Course[]): Promise<Course
       assignText(next, "coverImageUrl", row.cover_image_url);
       assignText(next, "coachId", row.coach_id);
       assignText(next, "audience", row.audience);
-      if (typeof row.price_group_ngn === "number") next.priceGroupNgn = row.price_group_ngn;
-      if (typeof row.price_one_on_one_ngn === "number") next.priceOneOnOneNgn = row.price_one_on_one_ngn;
+      const groupPrice = readStoredMoney(row.price_group_ngn);
+      const onePrice = readStoredMoney(row.price_one_on_one_ngn);
+      const selfPrice = readStoredMoney(row.price_self_paced_ngn);
+      if (groupPrice !== null) next.priceGroupNgn = groupPrice;
+      if (onePrice !== null) next.priceOneOnOneNgn = onePrice;
       if (typeof row.featured === "boolean") next.featured = row.featured;
       if (typeof row.display_order === "number") next.displayOrder = row.display_order;
       if (typeof row.published === "boolean") next.published = row.published;
+      if (typeof row.self_paced_enabled === "boolean") next.selfPacedEnabled = row.self_paced_enabled;
+      if (selfPrice !== null) next.priceSelfPacedNgn = selfPrice;
+      if (typeof row.group_enabled === "boolean") next.groupEnabled = row.group_enabled;
+      if (typeof row.one_on_one_enabled === "boolean") next.oneOnOneEnabled = row.one_on_one_enabled;
       if (Array.isArray(row.faq)) next.faq = row.faq as Course["faq"];
       if (Array.isArray(row.outcomes)) next.outcomes = row.outcomes.filter((item) => typeof item === "string");
       return next;

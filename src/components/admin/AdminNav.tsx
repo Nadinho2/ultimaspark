@@ -30,6 +30,11 @@ const links: { href: string; label: string; match: (path: string) => boolean }[]
       match: (p) => p === "/admin/clients" || p.startsWith("/admin/clients/"),
     },
     {
+      href: "/admin/payments",
+      label: "Payments",
+      match: (p) => p === "/admin/payments" || p.startsWith("/admin/payments/"),
+    },
+    {
       href: "/admin/coaches",
       label: "Coaches",
       match: (p) => p === "/admin/coaches" || p.startsWith("/admin/coaches/"),

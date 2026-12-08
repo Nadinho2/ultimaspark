@@ -197,12 +197,12 @@ export async function adminListUsers() {
     email: string | null;
     role: string | null;
     enrolledCourses: string[];
-    enrollmentTypes: Record<string, "subscription" | "cohort">;
+    enrollmentTypes: Record<string, "subscription" | "cohort" | "one_on_one">;
     cohortAssignments: Record<string, string>;
     pendingEnrollments: {
       courseSlug: string;
       requestedAt: string;
-      enrollmentType?: "subscription" | "cohort";
+      enrollmentType?: "subscription" | "cohort" | "one_on_one";
     }[];
     progressSummary: Record<string, { completedTopics: number; completedWeeks: number }>;
   };
@@ -229,12 +229,12 @@ export async function adminListUsers() {
             courseSlug: string;
             requestedAt: string;
             message?: string;
-            enrollmentType?: "subscription" | "cohort";
+            enrollmentType?: "subscription" | "cohort" | "one_on_one";
           }[]
         | undefined) ?? [];
     const enrollmentTypes =
       (u.publicMetadata.enrollmentTypes as
-        | Record<string, "subscription" | "cohort">
+        | Record<string, "subscription" | "cohort" | "one_on_one">
         | undefined) ?? {};
     const cohortAssignments =
       (u.publicMetadata.cohortAssignments as Record<string, string> | undefined) ?? {};
@@ -297,7 +297,7 @@ export async function removeCourseFromUser(
 
     const enrollmentTypes = {
       ...((user.publicMetadata.enrollmentTypes as
-        | Record<string, "subscription" | "cohort">
+        | Record<string, "subscription" | "cohort" | "one_on_one">
         | undefined) ?? {}),
     };
     delete enrollmentTypes[courseSlug];
@@ -496,6 +496,10 @@ export async function updateCourse(formData: FormData): Promise<AdminResult> {
       next.schedule = readText("schedule");
       next.priceGroupNgn = readMoney("priceGroupNgn");
       next.priceOneOnOneNgn = readMoney("priceOneOnOneNgn");
+      next.priceSelfPacedNgn = readMoney("priceSelfPacedNgn");
+      next.selfPacedEnabled = formData.get("selfPacedEnabled") === "on";
+      next.groupEnabled = formData.get("groupEnabled") === "on";
+      next.oneOnOneEnabled = formData.get("oneOnOneEnabled") === "on";
       next.coverImageUrl = readText("coverImageUrl");
       next.displayOrder = Number(readText("displayOrder")) || 100;
       next.coachId = readText("coachId");
@@ -544,7 +548,7 @@ export async function deleteCourse(slug: string): Promise<AdminResult> {
 
       const enrollmentTypes = {
         ...((u.publicMetadata.enrollmentTypes as
-          | Record<string, "subscription" | "cohort">
+          | Record<string, "subscription" | "cohort" | "one_on_one">
           | undefined) ?? {}),
       };
       delete enrollmentTypes[slug];
@@ -790,7 +794,7 @@ export async function addLiveSessionVideo(formData: FormData): Promise<AdminResu
         (u.publicMetadata.enrolledCourses as string[] | undefined) ?? [];
       const enrollmentTypes =
         (u.publicMetadata.enrollmentTypes as
-          | Record<string, "subscription" | "cohort">
+          | Record<string, "subscription" | "cohort" | "one_on_one">
           | undefined) ?? {};
       const cohortAssignments =
         (u.publicMetadata.cohortAssignments as Record<string, string> | undefined) ?? {};
