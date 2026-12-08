@@ -1,55 +1,51 @@
 import Link from "next/link";
 import type { Course } from "@/lib/courses";
-import { countCourseTopics, courseCohorts, courseWeekCount } from "@/lib/course-public";
+import { outlineWeeks, publicLead } from "@/lib/course-outline";
+import { PRICES } from "@/lib/site";
 
 export function CourseCatalog({ courses }: { courses: Course[] }) {
   if (courses.length === 0) {
     return (
-      <p className="rounded-xl border border-dashed border-border bg-surface px-5 py-8 text-sm text-text-secondary">
-        Courses are being prepared. Check back soon, or create an account and we
-        will email you when a class opens.
+      <p className="rounded-xl border border-dashed border-border bg-surface px-4 py-6 text-sm text-text-secondary">
+        Courses are being prepared. Message the academy on WhatsApp and we will tell you when a class opens.
       </p>
     );
   }
 
+  const ordered = [...courses].sort((a, b) => {
+    if (a.slug === "vibe-coding") return -1;
+    if (b.slug === "vibe-coding") return 1;
+    return a.title.localeCompare(b.title);
+  });
+
   return (
-    <div className="grid gap-5 md:grid-cols-2">
-      {courses.map((course) => {
-        const topics = countCourseTopics(course);
-        const weeks = courseWeekCount(course);
-        const liveClasses = courseCohorts(course).length;
+    <div className="grid gap-4 md:grid-cols-2">
+      {ordered.map((course) => {
+        const lead = publicLead(course);
+        const weeks = outlineWeeks(course);
+        const written = weeks.filter((week) => week.status !== "empty").length;
+        const empty = weeks.length - written;
+        const isVibe = course.slug === "vibe-coding";
 
         return (
           <article
             key={course.slug}
-            className="flex flex-col rounded-2xl border border-border bg-surface p-6 shadow-sm"
+            className="flex flex-col rounded-2xl border border-border bg-surface p-4 shadow-sm sm:p-5"
           >
-            <div className="flex flex-wrap gap-2">
-              <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary">
-                Self-paced
-              </span>
-              <span className="rounded-full bg-spark/10 px-2.5 py-1 text-xs font-medium text-spark">
-                {liveClasses > 0
-                  ? `${liveClasses} live ${liveClasses === 1 ? "class" : "classes"}`
-                  : "Live class on request"}
-              </span>
-            </div>
-            <h2 className="mt-4 text-xl font-semibold text-text-primary">
-              {course.title}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-              {course.description}
+            <p className="text-sm font-semibold text-spark-ink">{lead.eyebrow}</p>
+            <h2 className="mt-2 text-xl font-semibold text-text-primary">{course.title}</h2>
+            <p className="mt-2 flex-1 text-sm leading-relaxed text-text-secondary">{lead.summary}</p>
+            <p className="mt-3 text-sm text-text-secondary">
+              {isVibe
+                ? `${PRICES.group.label} group · ${PRICES.oneOnOne.label} one-on-one`
+                : `${written} written ${written === 1 ? "week" : "weeks"}${empty > 0 ? ` · ${empty} still empty` : ""}`}
             </p>
-            <p className="mt-4 text-sm text-text-secondary">
-              {weeks} weeks
-              {topics > 0 ? ` · ${topics} lessons` : ""}
-            </p>
-            <div className="mt-5">
+            <div className="mt-4">
               <Link
-                href={`/courses/${course.slug}`}
+                href={isVibe ? "/courses/vibe-coding#pricing" : `/courses/${course.slug}`}
                 className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary/90"
               >
-                View course
+                {isVibe ? "See prices and enrol" : "View course"}
               </Link>
             </div>
           </article>

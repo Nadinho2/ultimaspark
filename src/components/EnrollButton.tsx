@@ -168,14 +168,14 @@ export function EnrollButton({
       {!isSignedIn && (
         <p className="text-center text-sm text-text-secondary">
           Already have an account?{" "}
-          <Link href={`/sign-in?${redirectQuery}`} className="font-semibold text-primary hover:text-spark">
+          <Link href={`/sign-in?${redirectQuery}`} className="font-semibold text-primary hover:text-spark-ink">
             Sign in
           </Link>
         </p>
       )}
 
       {message && <p className="text-sm text-growth">{message}</p>}
-      {error && <p className="text-sm text-spark">{error}</p>}
+      {error && <p className="text-sm text-spark-ink">{error}</p>}
     </div>
   );
 }

@@ -272,7 +272,7 @@ export function CoursesSection({
     <div className="space-y-4 overflow-x-hidden">
       {actionError && (
         <div
-          className="rounded-lg border border-spark/40 bg-spark/10 px-3 py-2 text-sm text-spark"
+          className="rounded-lg border border-spark/40 bg-spark/10 px-3 py-2 text-sm text-spark-ink"
           role="alert"
         >
           {actionError}
@@ -1205,7 +1205,7 @@ export function CoursesSection({
                         type="button"
                         size="xs"
                         variant="outline"
-                        className="border-spark/50 text-spark hover:bg-spark/10"
+                        className="border-spark/50 text-spark-ink hover:bg-spark/10"
                         disabled={
                           mutationKey === `cohortCreate-${c.slug}` ||
                           !newCohortId.trim()
@@ -1337,7 +1337,7 @@ function TopicVideoAdminRow({
 
   return (
     <div className="flex flex-col gap-2 border-b border-primary/10 pb-3">
-      <span className="text-xs font-semibold uppercase tracking-wide text-spark">
+      <span className="text-xs font-semibold uppercase tracking-wide text-spark-ink">
         Topic video
       </span>
       <span className="text-sm text-text-primary">{topicTitle}</span>

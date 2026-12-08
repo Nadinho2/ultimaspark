@@ -1,10 +1,7 @@
 import type { Metadata } from "next";
-import { ClerkProvider } from "@clerk/nextjs";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
-import { ThemeProvider } from "@/components/ThemeProvider";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -17,13 +14,41 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const description =
+  "Nigerian beginners learn to build websites and apps with AI at UltimaSpark Academy. No coding background needed. Group cohort ₦50,000 or one-on-one ₦350,000. Enrol on WhatsApp.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: {
-    default: "UltimaSpark Academy",
+    default: "UltimaSpark Academy — Vibe coding for beginners in Nigeria",
     template: "%s • UltimaSpark Academy",
   },
-  description:
-    "UltimaSpark Academy courses in AI automation and software building. Learn self-paced, or join a live class.",
+  description,
+  applicationName: "UltimaSpark Academy",
+  openGraph: {
+    type: "website",
+    locale: "en_NG",
+    url: SITE_URL,
+    siteName: "UltimaSpark Academy",
+    title: "UltimaSpark Academy — Vibe coding for beginners in Nigeria",
+    description,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: "UltimaSpark Academy — learn to build websites and apps with AI",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    site: "@Nadinhocrypto",
+    creator: "@Nadinhocrypto",
+    title: "UltimaSpark Academy — Vibe coding for beginners in Nigeria",
+    description,
+    images: ["/opengraph-image"],
+  },
   icons: {
     icon: "/icon.svg",
   },
@@ -35,19 +60,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-bg text-text-primary`}
       >
-        {/* `dynamic` avoids static prerender issues with Next.js 15+ where auth UI never hydrates (blank pages). */}
-        <ClerkProvider dynamic>
-          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-            <div className="flex min-h-screen flex-col">
-              <Header />
-              <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-12 pt-10 md:px-6">
-                {children}
-              </main>
-              <Footer />
-            </div>
-            <FloatingWhatsApp />
-          </ThemeProvider>
-        </ClerkProvider>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );

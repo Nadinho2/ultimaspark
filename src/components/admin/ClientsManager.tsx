@@ -131,7 +131,7 @@ export function ClientsManager() {
           }`}
         >
           {notification.type === "error" && (
-            <span className="font-semibold text-spark">Error: </span>
+            <span className="font-semibold text-spark-ink">Error: </span>
           )}
           {notification.msg}
         </div>
@@ -895,7 +895,7 @@ function AddClientDialog({
           </div>
         </div>
         {error && (
-          <p className="text-xs text-spark">
+          <p className="text-xs text-spark-ink">
             <span className="font-semibold">Error:</span> {error}
           </p>
         )}

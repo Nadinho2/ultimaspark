@@ -232,7 +232,7 @@ export function EmailManager() {
           }`}
         >
           {notification.type === "error" && (
-            <span className="font-semibold text-spark">Error: </span>
+            <span className="font-semibold text-spark-ink">Error: </span>
           )}
           {notification.msg}
         </div>
@@ -250,7 +250,7 @@ export function EmailManager() {
             className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
               brand === b
                 ? "bg-primary text-white shadow-sm"
-                : "border border-border bg-surface text-text-secondary hover:border-spark hover:text-spark"
+                : "border border-border bg-surface text-text-secondary hover:border-spark hover:text-spark-ink"
             }`}
           >
             {b === "agency" ? "Agency Campaigns" : "Academy Campaigns"}

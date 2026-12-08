@@ -18,7 +18,11 @@ const isPublicRoute = createRouteMatcher([
 
 const isDashboardRoute = createRouteMatcher(["/dashboard(.*)"]);
 
-export default clerkMiddleware(async (auth, req) => {
+const clerkConfigured = Boolean(
+  process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY,
+);
+
+const clerkHandler = clerkMiddleware(async (auth, req) => {
   const session = await auth();
   if (isPublicRoute(req)) {
     return;
@@ -28,6 +32,14 @@ export default clerkMiddleware(async (auth, req) => {
     return session.redirectToSignIn();
   }
 });
+
+// Production always uses Clerk, so a missing key fails closed.
+// Local `next dev` without keys can still render public pages.
+export default clerkConfigured || process.env.NODE_ENV === "production"
+  ? clerkHandler
+  : function devWithoutClerk() {
+      return;
+    };
 
 export const config = {
   matcher: [

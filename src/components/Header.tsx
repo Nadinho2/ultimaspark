@@ -2,160 +2,159 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { UserButton, useUser } from "@clerk/nextjs";
-import { useEffect, useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useTheme } from "next-themes";
-import { Moon, Sun } from "lucide-react";
+import { Menu, Moon, Sun, X } from "lucide-react";
 import { Logo } from "@/components/Logo";
+import { WHATSAPP_MESSAGES, whatsappHref } from "@/lib/site";
 
-export function Header() {
-  const pathname = usePathname();
-  
-  // Hide header on agency routes
-  if (pathname.startsWith("/agency")) {
-    return null;
+const NAV = [
+  { href: "/courses/vibe-coding", label: "Vibe Coding" },
+  { href: "/#pricing", label: "Pricing" },
+  { href: "/about", label: "About" },
+  { href: "/#ebook", label: "Ebook" },
+];
+
+function navIsCurrent(pathname: string, href: string) {
+  if (href === "/about") return pathname === "/about" || pathname.startsWith("/about/");
+  if (href === "/courses/vibe-coding") {
+    return pathname === "/courses/vibe-coding" || pathname === "/vibe-coding";
   }
+  return false;
+}
 
-  const { user } = useUser();
+export function Header({
+  signedIn,
+  accountSlot,
+}: {
+  signedIn: boolean;
+  accountSlot?: ReactNode;
+}) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const authReturnPath =
-    !pathname || pathname === "/" || pathname.startsWith("/sign-")
-      ? "/courses"
-      : pathname;
-  const { theme, setTheme, resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const { theme, setTheme } = useTheme();
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  if (pathname.startsWith("/agency")) return null;
+
+  const enrolHref = whatsappHref(WHATSAPP_MESSAGES.enrol);
+  const returnPath = !pathname || pathname === "/" ? "/courses/vibe-coding" : pathname;
+  const signInHref = `/sign-in?redirect_url=${encodeURIComponent(returnPath)}`;
 
   return (
-    <header className="sticky top-0 z-20 border-b border-border bg-surface/95 text-text-primary backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 md:px-6">
-        <Link
-          href="/"
-          className="flex items-center gap-1 md:gap-2"
-          aria-label="UltimaSpark Academy home"
-        >
-          <Logo />
+    <header className="sticky top-0 z-30 border-b border-border bg-surface/95 text-text-primary backdrop-blur">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 md:px-6">
+        <Link href="/" aria-label="UltimaSpark Academy home" className="min-w-0 shrink">
+          <Logo id="header" />
         </Link>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium text-text-secondary md:flex">
-          <Link href="/courses" className="transition-colors hover:text-spark">
-            Courses
-          </Link>
-          <Link href="/#how-it-works" className="transition-colors hover:text-spark">
-            How it works
-          </Link>
-          {user && (
-            <Link
-              href="/dashboard"
-              className="transition-colors hover:text-spark"
-            >
-              My learning
-            </Link>
-          )}
+        <nav className="hidden flex-1 items-center justify-center gap-6 text-sm font-medium text-text-secondary lg:flex">
+          {NAV.map((item) => {
+            const current = navIsCurrent(pathname, item.href);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={current ? "page" : undefined}
+                className={current ? "text-spark-ink" : "transition-colors hover:text-spark-ink"}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="ml-auto flex items-center gap-2 lg:ml-0">
+          <a
+            href={enrolHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="hidden rounded-full bg-[#075E54] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#064e45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#075E54] focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:inline-flex"
+          >
+            Enrol on WhatsApp
+          </a>
+
           <button
             type="button"
             onClick={() => {
               const current = theme ?? "system";
-              const next =
-                current === "light" ? "dark" : current === "dark" ? "system" : "light";
+              const next = current === "light" ? "dark" : current === "dark" ? "system" : "light";
               setTheme(next);
             }}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg text-text-primary transition hover:bg-surface hover:text-spark"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-bg text-text-primary transition hover:text-spark-ink"
             aria-label="Toggle theme"
           >
-            {mounted && resolvedTheme === "dark" ? (
-              <Sun className="h-4 w-4" />
-            ) : (
-              <Moon className="h-4 w-4" />
-            )}
+            <Sun className="hidden h-4 w-4 dark:block" />
+            <Moon className="h-4 w-4 dark:hidden" />
           </button>
 
-          {user ? (
-            <UserButton
-              appearance={{
-                elements: {
-                  userButtonPopoverCard:
-                    "bg-surface border border-primary/20 text-text-primary",
-                },
-              }}
-            />
+          {accountSlot ? (
+            accountSlot
+          ) : signedIn ? (
+            <Link href="/dashboard" className="hidden text-sm font-medium text-text-secondary hover:text-spark-ink sm:inline">
+              My learning
+            </Link>
           ) : (
-            <>
-              <Link
-                href={`/sign-in?redirect_url=${encodeURIComponent(authReturnPath)}`}
-                className="hidden rounded-full border border-border bg-bg px-4 py-1.5 text-sm font-medium text-text-primary shadow-sm transition hover:border-spark hover:text-spark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spark focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:inline-flex"
-              >
-                Sign in
-              </Link>
-              <Link
-                href={`/sign-up?redirect_url=${encodeURIComponent(authReturnPath)}`}
-                className="inline-flex rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-white shadow-sm transition hover:bg-spark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spark focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-              >
-                Sign up
-              </Link>
-            </>
+            <Link
+              href={signInHref}
+              className="hidden text-sm text-text-secondary underline-offset-4 hover:text-spark-ink hover:underline sm:inline"
+            >
+              Sign in
+            </Link>
           )}
 
           <button
             type="button"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-primary/15 bg-bg text-text-secondary transition hover:bg-surface hover:text-spark md:hidden"
-            onClick={() => setOpen((prev) => !prev)}
-            aria-label="Toggle navigation"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-md border border-border bg-bg text-text-secondary lg:hidden"
+            onClick={() => setOpen((value) => !value)}
+            aria-expanded={open}
+            aria-label={open ? "Close navigation" : "Open navigation"}
           >
-            <span className="block h-0.5 w-4 bg-current" />
-            <span className="mt-1 block h-0.5 w-4 bg-current" />
+            {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
           </button>
         </div>
       </div>
 
-      {open && (
-        <div className="border-t border-white/5 bg-surface/95 px-4 pb-4 pt-2 text-sm text-text-secondary md:hidden">
-          <nav className="flex flex-col gap-2">
-            <Link
-              href="/courses"
-              className="py-1 transition-colors hover:text-spark"
-              onClick={() => setOpen(false)}
-            >
-              Courses
-            </Link>
-            <Link
-              href="/#how-it-works"
-              className="py-1 transition-colors hover:text-spark"
-              onClick={() => setOpen(false)}
-            >
-              How it works
-            </Link>
-            {user && (
-              <Link
-                href="/dashboard"
-                className="py-1 transition-colors hover:text-spark"
-                onClick={() => setOpen(false)}
-              >
-                My learning
-              </Link>
-            )}
-          </nav>
+      <div className="px-4 pb-2.5 sm:hidden">
+        <a
+          href={enrolHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex w-full items-center justify-center rounded-xl bg-[#075E54] px-4 py-2.5 text-sm font-semibold text-white"
+        >
+          Enrol on WhatsApp
+        </a>
+      </div>
 
-          {!user && (
-            <div className="mt-3">
-              <Link
-                href={`/sign-in?redirect_url=${encodeURIComponent(authReturnPath)}`}
-                className="block rounded-full border border-primary/30 bg-bg px-4 py-1.5 text-center text-sm font-medium text-text-primary shadow-sm transition hover:border-spark hover:text-spark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-spark focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-                onClick={() => setOpen(false)}
-              >
-                Sign in
-              </Link>
-            </div>
-          )}
-        </div>
-      )}
+      {open ? (
+        <nav className="border-t border-border px-4 py-3 text-sm lg:hidden">
+          <ul className="flex flex-col gap-2">
+            {NAV.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="block py-1 font-medium text-text-secondary hover:text-spark-ink"
+                  onClick={() => setOpen(false)}
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+            {signedIn ? (
+              <li>
+                <Link href="/dashboard" className="block py-1 text-text-secondary" onClick={() => setOpen(false)}>
+                  My learning
+                </Link>
+              </li>
+            ) : (
+              <li>
+                <Link href={signInHref} className="block py-1 text-text-secondary" onClick={() => setOpen(false)}>
+                  Sign in
+                </Link>
+              </li>
+            )}
+          </ul>
+        </nav>
+      ) : null}
     </header>
   );
 }
-

@@ -39,7 +39,7 @@ export function TopicNotes({ courseSlug, noteKey, initialNote }: Props) {
 
   return (
     <div className="mt-3 rounded-lg border border-border bg-bg/50 p-3">
-      <p className="text-xs font-semibold uppercase tracking-wide text-spark">
+      <p className="text-xs font-semibold uppercase tracking-wide text-spark-ink">
         Your notes
       </p>
       <p className="mt-1 text-[11px] text-text-secondary">
