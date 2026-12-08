@@ -4,6 +4,7 @@ import { PlaceholderNote } from "@/components/PlaceholderNote";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import type { CatalogueCourse } from "@/lib/catalogue";
 import type { CourseEnrollmentSnapshot } from "@/lib/course-enrollment";
+import { startSelfPacedCheckout } from "@/app/actions/checkout";
 import { courseEnquiryMessage, formatNaira } from "@/lib/site";
 
 function Detail({ label, value }: { label: string; value: string }) {
@@ -19,16 +20,22 @@ function Detail({ label, value }: { label: string; value: string }) {
 export function CoursePageTemplate({
   course,
   enrollment,
+  bachsReady,
+  paymentPending,
 }: {
   course: CatalogueCourse;
   enrollment: CourseEnrollmentSnapshot;
+  bachsReady: boolean;
+  paymentPending: boolean;
 }) {
   const message = courseEnquiryMessage(course.title);
   const hasPrice = course.priceGroupNgn !== null || course.priceOneOnOneNgn !== null;
+  const showSelfPaced = course.selfPacedEnabled && course.priceSelfPacedNgn !== null && bachsReady;
+  const returnPath = `/courses/${course.slug}?start=1`;
 
   return (
     <article className="space-y-10">
-      <header className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+      <header>
         <div>
           <p className="text-sm font-semibold text-spark-ink">
             {[course.category, course.level].filter(Boolean).join(" · ") || "UltimaSpark Academy"}
@@ -51,50 +58,73 @@ export function CoursePageTemplate({
             ) : null}
           </div>
         </div>
-        <aside className="rounded-2xl border border-border bg-surface p-4 shadow-sm lg:sticky lg:top-24">
-          <h2 className="text-lg font-bold text-text-primary">Join this class</h2>
-          {hasPrice ? (
-            <ul className="mt-3 space-y-2 text-sm text-text-secondary">
-              {course.priceGroupNgn !== null ? (
-                <li>
-                  <span className="font-semibold text-text-primary">Group: </span>
-                  {formatNaira(course.priceGroupNgn)} per student
-                </li>
-              ) : null}
-              {course.priceOneOnOneNgn !== null ? (
-                <li>
-                  <span className="font-semibold text-text-primary">One-on-one: </span>
-                  {formatNaira(course.priceOneOnOneNgn)}
-                </li>
-              ) : null}
-            </ul>
-          ) : (
-            <div className="mt-3">
-              <PlaceholderNote>
-                No price is saved for this course. Ask on WhatsApp. Do not guess a fee.
-              </PlaceholderNote>
-            </div>
-          )}
-          <WhatsAppButton message={message} className="mt-4 w-full">
-            {hasPrice ? "Enrol on WhatsApp" : "Ask about this course"}
-          </WhatsAppButton>
-          {enrollment.isEnrolled ? (
-            <Link
-              href="/dashboard"
-              className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-border px-4 py-3 text-sm font-semibold text-text-primary"
-            >
-              Go to your lessons
-            </Link>
-          ) : (
-            <p className="mt-3 text-center text-sm text-text-secondary">
-              Already a student?{" "}
-              <Link href="/sign-in" className="font-semibold text-text-primary underline-offset-4 hover:underline">
-                Sign in
-              </Link>
-            </p>
-          )}
-        </aside>
       </header>
+
+      {enrollment.isEnrolled ? (
+        <div className="rounded-2xl border border-primary/30 bg-surface p-4 sm:max-w-md">
+          <p className="text-sm font-semibold text-text-primary">You already have this course.</p>
+          <Link href="/dashboard" className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white">
+            Go to your lessons
+          </Link>
+        </div>
+      ) : (
+        <div className={`grid gap-4 ${showSelfPaced ? "md:grid-cols-2" : ""}`}>
+          {showSelfPaced && course.priceSelfPacedNgn !== null ? (
+            <div className="rounded-2xl border-2 border-primary bg-surface p-4">
+              <h2 className="text-lg font-bold text-text-primary">Self-paced</h2>
+              <p className="mt-1 text-sm text-text-secondary">Lessons open as soon as payment is confirmed. Access does not expire.</p>
+              <p className="mt-3 text-3xl font-bold text-text-primary">{formatNaira(course.priceSelfPacedNgn)}</p>
+              {paymentPending ? (
+                <p className="mt-3 rounded-lg border border-dashed border-[#0f766e] bg-[#f0fdfa] px-3 py-2 text-sm text-[#134e4a]">
+                  Payment pending. If you already paid, it can take a moment to open your lessons.
+                </p>
+              ) : enrollment.isSignedIn ? (
+                <form action={startSelfPacedCheckout} className="mt-3">
+                  <input type="hidden" name="courseSlug" value={course.slug} />
+                  <button type="submit" className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">
+                    Start now
+                  </button>
+                </form>
+              ) : (
+                <div className="mt-3 space-y-2">
+                  <Link
+                    href={`/sign-in?redirect_url=${encodeURIComponent(returnPath)}`}
+                    className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white"
+                  >
+                    Start now
+                  </Link>
+                  <p className="text-center text-sm text-text-secondary">
+                    New here?{" "}
+                    <Link href={`/sign-up?redirect_url=${encodeURIComponent(returnPath)}`} className="font-semibold text-text-primary underline-offset-4 hover:underline">
+                      Create an account
+                    </Link>
+                  </p>
+                </div>
+              )}
+              <div className="mt-3">
+                <PlaceholderNote>
+                  Refund policy placeholder. Nadinho: replace this with the real refund rules before taking payments.
+                </PlaceholderNote>
+              </div>
+            </div>
+          ) : null}
+          <div className="rounded-2xl border border-border bg-surface p-4">
+            <h2 className="text-lg font-bold text-text-primary">Live class</h2>
+            <p className="mt-1 text-sm text-text-secondary">Learn with the coach. Price and dates are confirmed on WhatsApp.</p>
+            {hasPrice ? (
+              <ul className="mt-3 space-y-1 text-sm text-text-secondary">
+                {course.priceGroupNgn !== null ? <li>Group: {formatNaira(course.priceGroupNgn)}</li> : null}
+                {course.priceOneOnOneNgn !== null ? <li>One-on-one: {formatNaira(course.priceOneOnOneNgn)}</li> : null}
+              </ul>
+            ) : (
+              <p className="mt-3 text-sm font-semibold text-text-primary">Ask for price</p>
+            )}
+            <WhatsAppButton message={message} className="mt-3 w-full">
+              Chat on WhatsApp
+            </WhatsAppButton>
+          </div>
+        </div>
+      )}
 
       <section>
         <h2 className="text-2xl font-bold text-text-primary">Who it is for</h2>

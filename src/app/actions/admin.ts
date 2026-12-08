@@ -496,6 +496,8 @@ export async function updateCourse(formData: FormData): Promise<AdminResult> {
       next.schedule = readText("schedule");
       next.priceGroupNgn = readMoney("priceGroupNgn");
       next.priceOneOnOneNgn = readMoney("priceOneOnOneNgn");
+      next.priceSelfPacedNgn = readMoney("priceSelfPacedNgn");
+      next.selfPacedEnabled = formData.get("selfPacedEnabled") === "on";
       next.coverImageUrl = readText("coverImageUrl");
       next.displayOrder = Number(readText("displayOrder")) || 100;
       next.coachId = readText("coachId");

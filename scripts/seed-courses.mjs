@@ -94,6 +94,22 @@ if (columnWarning) {
   console.warn("Run supabase/migrations/20261208120000_course_marketing_and_coaches.sql, then seed again.");
 }
 
+let selfPacedWarning = false;
+for (const c of courses) {
+  const { error } = await supabase.from(TABLE).update({
+    self_paced_enabled: c.selfPacedEnabled === true,
+    price_self_paced_ngn: c.priceSelfPacedNgn ?? null,
+  }).eq("slug", c.slug);
+  if (error) {
+    selfPacedWarning = true;
+    console.warn(`Self-paced columns not updated for ${c.slug}: ${error.message}`);
+    break;
+  }
+}
+if (selfPacedWarning) {
+  console.warn("Run supabase/migrations/20261208140000_self_paced_payments.sql, then seed again.");
+}
+
 const coachesPath = join(__dirname, "..", "data", "coaches.json");
 const coaches = JSON.parse(await readFile(coachesPath, "utf8"));
 for (const coach of coaches) {

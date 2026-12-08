@@ -46,6 +46,9 @@ export type Course = {
   schedule?: string;
   priceGroupNgn?: number | null;
   priceOneOnOneNgn?: number | null;
+  /** Self-paced checkout. Absent or false hides the Start now option. */
+  selfPacedEnabled?: boolean;
+  priceSelfPacedNgn?: number | null;
   coverImageUrl?: string;
   featured?: boolean;
   displayOrder?: number;

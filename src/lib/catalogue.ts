@@ -15,6 +15,8 @@ export type CatalogueCourse = {
   schedule: string;
   priceGroupNgn: number | null;
   priceOneOnOneNgn: number | null;
+  selfPacedEnabled: boolean;
+  priceSelfPacedNgn: number | null;
   startingPriceLabel: string;
   coverImageUrl: string;
   featured: boolean;
@@ -57,8 +59,8 @@ function outcomes(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === "string" && item.trim().length > 0).map((item) => item.trim());
 }
 
-export function startingPriceLabel(group: number | null, oneOnOne: number | null): string {
-  const amounts = [group, oneOnOne].filter((amount): amount is number => amount !== null);
+export function startingPriceLabel(group: number | null, oneOnOne: number | null, selfPaced: number | null = null): string {
+  const amounts = [group, oneOnOne, selfPaced].filter((amount): amount is number => amount !== null);
   if (amounts.length === 0) return "Ask for price";
   return `From ${formatNaira(Math.min(...amounts))}`;
 }
@@ -66,6 +68,7 @@ export function startingPriceLabel(group: number | null, oneOnOne: number | null
 export function toCatalogueCourse(course: Course, coaches: Coach[]): CatalogueCourse {
   const group = money(course.priceGroupNgn);
   const one = money(course.priceOneOnOneNgn);
+  const selfPaced = money(course.priceSelfPacedNgn);
   const coachId = text(course.coachId);
   const coach = coachId ? coaches.find((item) => item.id === coachId) ?? null : null;
   const weeks = outlineWeeks(course);
@@ -82,7 +85,9 @@ export function toCatalogueCourse(course: Course, coaches: Coach[]): CatalogueCo
     schedule: text(course.schedule),
     priceGroupNgn: group,
     priceOneOnOneNgn: one,
-    startingPriceLabel: startingPriceLabel(group, one),
+    selfPacedEnabled: course.selfPacedEnabled === true && selfPaced !== null,
+    priceSelfPacedNgn: selfPaced,
+    startingPriceLabel: startingPriceLabel(group, one, selfPaced),
     coverImageUrl: text(course.coverImageUrl),
     featured: course.featured === true,
     displayOrder: typeof course.displayOrder === "number" ? course.displayOrder : 100,

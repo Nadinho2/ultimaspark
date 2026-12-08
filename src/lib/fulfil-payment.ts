@@ -1,0 +1,75 @@
+import { decideFulfilment } from "@/lib/bachs-signature";
+import { retrieveBachsCheckout } from "@/lib/bachs";
+import { grantSelfPacedAccess } from "@/lib/grant-course-access";
+import { getPaymentByCheckoutId, getPaymentByReference, markPayment, type PaymentRow } from "@/lib/payments";
+
+export type FulfilInput = {
+  eventType: string;
+  eventId?: string | null;
+  reference?: string | null;
+  checkoutId?: string | null;
+  amount?: string | null;
+  currency?: string | null;
+  chargeStatus?: string | null;
+  raw: unknown;
+};
+
+export type FulfilResult = "granted" | "already_paid" | "ignored" | "rejected" | "not_found" | "marked" | "unverified";
+
+async function confirmedByApi(payment: PaymentRow, checkoutId: string | null): Promise<boolean> {
+  if (!checkoutId) return false;
+  const session = await retrieveBachsCheckout(checkoutId);
+  if (!session) return false;
+  if (session.status !== "completed") return false;
+  if (session.paymentStatus && session.paymentStatus !== "succeeded") return false;
+  if (session.reference && session.reference !== payment.reference) return false;
+  if (!session.amount || !session.currency) return false;
+  if (session.amount && session.currency) {
+    const decision = decideFulfilment({
+      currentStatus: "pending",
+      eventType: "collection.succeeded",
+      expectedAmountNgn: payment.amount_ngn,
+      eventAmount: session.amount,
+      eventCurrency: session.currency,
+    });
+    return decision === "grant";
+  }
+  return true;
+}
+
+export async function fulfilPayment(input: FulfilInput): Promise<FulfilResult> {
+  const payment = input.reference
+    ? await getPaymentByReference(input.reference)
+    : input.checkoutId
+      ? await getPaymentByCheckoutId(input.checkoutId)
+      : null;
+  if (!payment) return "not_found";
+
+  const decision = decideFulfilment({
+    currentStatus: payment.status,
+    eventType: input.eventType,
+    expectedAmountNgn: Number(payment.amount_ngn),
+    eventAmount: input.amount ?? null,
+    eventCurrency: input.currency ?? null,
+    chargeStatus: input.chargeStatus,
+  });
+
+  if (decision === "ignore_already_paid" || decision === "ignore") return decision === "ignore" ? "ignored" : "already_paid";
+  if (decision === "reject_amount") return "rejected";
+  if (decision === "mark_failed") {
+    await markPayment(payment.reference, "failed", input.raw);
+    return "marked";
+  }
+  if (decision === "mark_expired") {
+    await markPayment(payment.reference, "expired", input.raw);
+    return "marked";
+  }
+
+  const checkoutId = input.checkoutId ?? payment.checkout_id;
+  const confirmed = await confirmedByApi(payment, checkoutId);
+  if (!confirmed) return "unverified";
+
+  await markPayment(payment.reference, "paid", input.raw);
+  await grantSelfPacedAccess(payment.clerk_user_id, payment.course_slug);
+  return "granted";
+}

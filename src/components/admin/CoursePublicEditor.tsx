@@ -26,6 +26,8 @@ export function CoursePublicEditor({
   const [schedule, setSchedule] = useState(course.schedule ?? "");
   const [priceGroup, setPriceGroup] = useState(course.priceGroupNgn ? String(course.priceGroupNgn) : "");
   const [priceOne, setPriceOne] = useState(course.priceOneOnOneNgn ? String(course.priceOneOnOneNgn) : "");
+  const [selfPaced, setSelfPaced] = useState(course.selfPacedEnabled === true);
+  const [priceSelf, setPriceSelf] = useState(course.priceSelfPacedNgn ? String(course.priceSelfPacedNgn) : "");
   const [cover, setCover] = useState(course.coverImageUrl ?? "");
   const [featured, setFeatured] = useState(course.featured === true);
   const [published, setPublished] = useState(course.published !== false);
@@ -53,6 +55,8 @@ export function CoursePublicEditor({
     fd.append("schedule", schedule);
     fd.append("priceGroupNgn", priceGroup);
     fd.append("priceOneOnOneNgn", priceOne);
+    fd.append("priceSelfPacedNgn", priceSelf);
+    if (selfPaced) fd.append("selfPacedEnabled", "on");
     fd.append("coverImageUrl", cover);
     fd.append("displayOrder", order);
     fd.append("coachId", coachId);
@@ -87,6 +91,11 @@ export function CoursePublicEditor({
       <div className="grid gap-2 sm:grid-cols-2">
         <Input value={priceGroup} onChange={(e) => setPriceGroup(e.target.value)} placeholder="Group price in naira" inputMode="numeric" className="bg-surface text-sm" />
         <Input value={priceOne} onChange={(e) => setPriceOne(e.target.value)} placeholder="One-on-one price in naira" inputMode="numeric" className="bg-surface text-sm" />
+        <label className="flex items-center gap-2 text-sm text-text-primary sm:col-span-2">
+          <input type="checkbox" checked={selfPaced} onChange={(e) => setSelfPaced(e.target.checked)} />
+          Self-paced checkout (Start now)
+        </label>
+        <Input value={priceSelf} onChange={(e) => setPriceSelf(e.target.value)} placeholder="Self-paced price in naira" inputMode="numeric" className="bg-surface text-sm" />
       </div>
       <Input value={cover} onChange={(e) => setCover(e.target.value)} placeholder="Cover image URL (optional)" className="bg-surface text-sm" />
       <label className="block text-xs font-semibold text-text-primary">
