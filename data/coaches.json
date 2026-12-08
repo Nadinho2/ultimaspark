@@ -1,0 +1,23 @@
+[
+  {
+    "id": "nadinho",
+    "name": "Nadinho",
+    "role": "Vibe coding tutor",
+    "bio": "",
+    "photoUrl": "",
+    "socials": [
+      { "label": "Facebook", "href": "https://www.facebook.com/ultmaspark" },
+      { "label": "Instagram", "href": "https://www.instagram.com/ultmaspark" },
+      { "label": "TikTok", "href": "https://www.tiktok.com/@nadinhonnamdi" },
+      { "label": "X", "href": "https://x.com/Nadinhocrypto" }
+    ]
+  },
+  {
+    "id": "chibz",
+    "name": "Chibz Chibueze",
+    "role": "n8n Automation coach",
+    "bio": "",
+    "photoUrl": "",
+    "socials": []
+  }
+]

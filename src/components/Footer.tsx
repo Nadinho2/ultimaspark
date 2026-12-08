@@ -28,18 +28,13 @@ export function Footer() {
             <p className="text-xs font-semibold uppercase tracking-wider text-text-secondary">Learn</p>
             <ul className="space-y-1.5 text-sm text-text-secondary">
               <li>
-                <Link href="/courses/vibe-coding" className="hover:text-spark-ink">
-                  Vibe Coding
+                <Link href="/courses" className="hover:text-spark-ink">
+                  All courses
                 </Link>
               </li>
               <li>
-                <Link href="/n8n-automation" className="hover:text-spark-ink">
-                  n8n Automation
-                </Link>
-              </li>
-              <li>
-                <Link href="/#pricing" className="hover:text-spark-ink">
-                  Pricing
+                <Link href="/coaches" className="hover:text-spark-ink">
+                  Coaches
                 </Link>
               </li>
               <li>
@@ -48,13 +43,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/courses" className="hover:text-spark-ink">
-                  All courses
-                </Link>
-              </li>
-              <li>
                 <Link href="/about" className="hover:text-spark-ink">
-                  About the tutor
+                  About
                 </Link>
               </li>
             </ul>

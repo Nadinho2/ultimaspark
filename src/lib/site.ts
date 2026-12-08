@@ -25,67 +25,7 @@ export const EBOOK = {
   coverFile: "ebook-cover.jpg",
 };
 
-export const TUTOR_PHOTO_FILE = "tutor-nadinho.jpg";
-
-export type CourseCoach = {
-  id: string;
-  name: string;
-  role: string;
-  photoFile: string;
-  /** Facts already given. Do not pad this with a guessed biography. */
-  facts: string;
-  bioNote: string;
-};
-
-export const COACHES = {
-  nadinho: {
-    id: "nadinho",
-    name: "Nadinho",
-    role: "Vibe coding tutor",
-    photoFile: TUTOR_PHOTO_FILE,
-    facts:
-      "Nadinho is a vibe coder and coding tutor in Imo State, Nigeria. He teaches beginners to build websites and apps with AI.",
-    bioNote:
-      "Replace this with your own bio: how you learned, who you like teaching, and what a class with you feels like. Do not leave this note on the live site.",
-  },
-  chibz: {
-    id: "chibz",
-    name: "Chibz Chibueze",
-    role: "n8n Automation coach",
-    photoFile: "coach-chibz.jpg",
-    facts:
-      "Chibz Chibueze coaches the n8n Automation class at UltimaSpark Academy. That class is for people who want to automate business tasks. It is not the beginner vibe coding class, which Nadinho teaches.",
-    bioNote:
-      "Write a short bio for Chibz Chibueze: how he uses n8n, who he teaches, and what a class with him is like. Add his photo as public/coach-chibz.jpg. Do not leave this note on the live site.",
-  },
-} as const satisfies Record<string, CourseCoach>;
-
-/** Which coach a public course should credit. Unknown courses fall back to Nadinho. */
-const COURSE_COACH_ID: Record<string, keyof typeof COACHES> = {
-  "vibe-coding": "nadinho",
-  n8n: "chibz",
-  "ai-automation": "nadinho",
-};
-
-export function coachForCourse(slug: string): CourseCoach {
-  const id = COURSE_COACH_ID[slug] ?? "nadinho";
-  return COACHES[id];
-}
-
-export const PRICES = {
-  group: {
-    label: "₦50,000",
-    name: "Group cohort",
-    detail: "per student",
-  },
-  oneOnOne: {
-    label: "₦350,000",
-    name: "One-on-one",
-    detail: "you and the tutor",
-  },
-} as const;
-
-/** Handles as given by Nadinho. Facebook and Instagram are spelled ultmaspark. */
+/** Academy socials. Facebook and Instagram are spelled ultmaspark. */
 export const SOCIALS = [
   {
     label: "Facebook",
@@ -109,32 +49,24 @@ export const SOCIALS = [
   },
 ] as const;
 
-export const WHATSAPP_MESSAGES = {
-  enrol:
-    "Hi Nadinho, I want to enrol in UltimaSpark Academy vibe coding. I am a beginner and I want to learn to build websites and apps with AI. Please help me choose between the group cohort (₦50,000) and one-on-one (₦350,000).",
-  group:
-    "Hi Nadinho, I want to enrol in the UltimaSpark Vibe Coding group cohort at ₦50,000. I am a beginner and I have not coded before. Please send the next class date and how to pay.",
-  oneOnOne:
-    "Hi Nadinho, I want to enrol in the UltimaSpark one-on-one Vibe Coding class at ₦350,000. I am a beginner. Please tell me how to start and how to pay.",
-  n8n:
-    "Hi Nadinho, I have a question about the n8n Automation course at UltimaSpark Academy. This message is about n8n, not the Vibe Coding class.",
-} as const;
+export const ACADEMY_WHATSAPP_MESSAGE =
+  "Hi, I would like to know more about the courses at UltimaSpark Academy.";
 
 export function whatsappHref(message: string) {
   return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
 }
 
-export function courseWhatsAppMessage(course: { slug: string; title: string }) {
-  if (course.slug === "n8n" || /n8n/i.test(course.title)) {
-    return WHATSAPP_MESSAGES.n8n;
-  }
-  if (course.slug === "vibe-coding") {
-    return WHATSAPP_MESSAGES.enrol;
-  }
-  return `Hi Nadinho, I have a question about the ${course.title} course at UltimaSpark Academy.`;
+/** Prefilled chat for one course. The title comes from the course record. */
+export function courseEnquiryMessage(title: string) {
+  const name = title.trim() || "a course";
+  return `Hi, I want to ask about the ${name} course at UltimaSpark Academy.`;
 }
 
-const OG_ALT = "UltimaSpark Academy — learn to build websites and apps with AI";
+export function formatNaira(amount: number) {
+  return `₦${amount.toLocaleString("en-NG")}`;
+}
+
+const OG_ALT = "UltimaSpark Academy — practical tech and AI skills with live coaches";
 
 export function pageMetadata({
   title,

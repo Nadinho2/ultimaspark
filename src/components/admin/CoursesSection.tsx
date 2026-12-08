@@ -24,6 +24,9 @@ import type { TopicQuizConfig } from "@/lib/courses";
 import { resolveTopicQuizContent } from "@/lib/topic-quiz-shared";
 import { Select } from "@/components/ui/select";
 import Link from "next/link";
+import { CoursePublicEditor } from "@/components/admin/CoursePublicEditor";
+import { listCoachesForAdmin } from "@/app/actions/coaches";
+import type { Coach } from "@/lib/coaches";
 
 type AdminCourseRow = Awaited<ReturnType<typeof adminListCourses>>[number];
 
@@ -53,6 +56,7 @@ export function CoursesSection({
   variant: CoursesSectionVariant;
 }) {
   const [courses, setCourses] = useState<AdminCourseRow[]>([]);
+  const [coaches, setCoaches] = useState<Coach[]>([]);
   const [loading, setLoading] = useState(true);
   /** Which single admin action is in flight (avoids global `saving` dimming every button at once). */
   const [mutationKey, setMutationKey] = useState<string | null>(null);
@@ -162,9 +166,13 @@ export function CoursesSection({
       setLoading(true);
       setActionError(null);
       try {
-        const data = await adminListCourses();
+        const [data, coachRows] = await Promise.all([
+          adminListCourses(),
+          listCoachesForAdmin().catch(() => [] as Coach[]),
+        ]);
         if (!cancelled) {
           setCourses(data);
+          setCoaches(coachRows);
         }
       } catch (e) {
         if (!cancelled) {
@@ -446,6 +454,18 @@ export function CoursesSection({
                 )}
                 {variant === "subscription" && (
               <div className="min-w-0 flex-1 space-y-1">
+                {editingIndex === index && (
+                  <CoursePublicEditor
+                    course={c}
+                    coaches={coaches}
+                    onError={setActionError}
+                    onSaved={async () => {
+                      const refreshed = await adminListCourses();
+                      setCourses(refreshed);
+                      router.refresh();
+                    }}
+                  />
+                )}
                 {editingIndex === index && (
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">
                     <Input

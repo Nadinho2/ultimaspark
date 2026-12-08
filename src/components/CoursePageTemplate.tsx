@@ -1,151 +1,239 @@
 import Link from "next/link";
 import { CourseOutline } from "@/components/CourseOutline";
 import { PlaceholderNote } from "@/components/PlaceholderNote";
-import { PricingCards } from "@/components/PricingCards";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import type { CatalogueCourse } from "@/lib/catalogue";
 import type { CourseEnrollmentSnapshot } from "@/lib/course-enrollment";
-import { outlineWeeks, publicLead } from "@/lib/course-outline";
-import type { Course } from "@/lib/courses";
-import { coachForCourse, courseWhatsAppMessage, PRICES, WHATSAPP_MESSAGES } from "@/lib/site";
+import { courseEnquiryMessage, formatNaira } from "@/lib/site";
 
-type Props = {
-  course: Course;
+function Detail({ label, value }: { label: string; value: string }) {
+  if (!value) return null;
+  return (
+    <p className="text-sm text-text-secondary">
+      <span className="font-semibold text-text-primary">{label}: </span>
+      {value}
+    </p>
+  );
+}
+
+export function CoursePageTemplate({
+  course,
+  enrollment,
+}: {
+  course: CatalogueCourse;
   enrollment: CourseEnrollmentSnapshot;
-};
-
-export function CoursePageTemplate({ course, enrollment }: Props) {
-  const lead = publicLead(course);
-  const weeks = outlineWeeks(course);
-  const message = courseWhatsAppMessage(course);
-  const isVibe = course.slug === "vibe-coding";
-  const isN8n = course.slug === "n8n";
-  const coach = coachForCourse(course.slug);
-  const savedDescription = course.description?.trim() ?? "";
+}) {
+  const message = courseEnquiryMessage(course.title);
+  const hasPrice = course.priceGroupNgn !== null || course.priceOneOnOneNgn !== null;
 
   return (
-    <article className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start">
-      <header className="space-y-3 lg:col-start-1">
-        <p className="text-sm font-semibold text-spark-ink">{lead.eyebrow}</p>
-        <h1 className="text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">
-          {course.title}
-        </h1>
-        <p className="max-w-2xl text-base leading-relaxed text-text-secondary">{lead.summary}</p>
-        <p className="text-sm font-semibold text-text-primary">Coach: {coach.name}</p>
-        {isVibe ? (
-          <p className="text-sm font-semibold text-text-primary">
-            {PRICES.group.label} group · {PRICES.oneOnOne.label} one-on-one
+    <article className="space-y-10">
+      <header className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+        <div>
+          <p className="text-sm font-semibold text-spark-ink">
+            {[course.category, course.level].filter(Boolean).join(" · ") || "UltimaSpark Academy"}
           </p>
-        ) : (
-          <p className="text-sm text-text-secondary">
-            New to coding and want to build a website or an app? That class is{" "}
-            <Link href="/courses/vibe-coding" className="font-semibold text-primary hover:text-spark-ink">
-              Vibe Coding
-            </Link>
-            , with Nadinho.
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-text-primary sm:text-5xl">
+            {course.title}
+          </h1>
+          <p className="mt-3 max-w-2xl text-base leading-relaxed text-text-secondary sm:text-lg">
+            {course.summary}
           </p>
-        )}
-      </header>
-
-      <aside className="space-y-3 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-3 lg:row-start-1">
-        {isVibe ? (
-          <PricingCards
-            stacked
-            heading="Enrol in Vibe Coding"
-            intro="Pick the group or one-on-one. Each button opens WhatsApp with a message for that option."
-          />
-        ) : isN8n ? (
-          <div className="space-y-3 rounded-2xl border border-border bg-surface p-4 shadow-sm">
-            <h2 className="text-lg font-bold text-text-primary">Join n8n Automation</h2>
-            <p className="text-sm leading-relaxed text-text-secondary">
-              {coach.name} is the coach. The price is not saved on the site yet, so this page does not reuse the Vibe Coding prices.
-            </p>
-            <PlaceholderNote>
-              Add the n8n Automation price (group, one-on-one, or a single fee). Leave this note until the number is real.
-            </PlaceholderNote>
-            <WhatsAppButton message={WHATSAPP_MESSAGES.n8n} className="w-full">
-              Ask about n8n on WhatsApp
-            </WhatsAppButton>
-            <Link href="/n8n-automation" className="block text-center text-sm font-semibold text-primary hover:text-spark-ink">
-              Full n8n class page
-            </Link>
+          <div className="mt-4 space-y-1">
+            <Detail label="Coach" value={course.coach?.name ?? ""} />
+            <Detail label="Duration" value={course.duration} />
+            <Detail label="Format" value={course.format} />
+            {!course.coach ? (
+              <PlaceholderNote>No coach is saved for this course. Choose one in the admin dashboard.</PlaceholderNote>
+            ) : null}
+            {!course.level ? (
+              <p className="text-sm text-text-secondary">Level is not set yet.</p>
+            ) : null}
           </div>
-        ) : (
-          <div className="rounded-2xl border border-border bg-surface p-4 shadow-sm">
-            <h2 className="text-lg font-bold text-text-primary">Ask about this class</h2>
-            <p className="mt-2 text-sm leading-relaxed text-text-secondary">
-              This is the {course.title} class, coached by {coach.name}. The WhatsApp message names this course.
-            </p>
-            <WhatsAppButton message={message} className="mt-4 w-full">
-              Ask on WhatsApp
-            </WhatsAppButton>
-          </div>
-        )}
-
-        {enrollment.isEnrolled ? (
-          <div className="rounded-xl border border-primary/30 bg-primary/5 p-4">
-            <p className="text-sm font-semibold text-text-primary">You are enrolled in {course.title}.</p>
+        </div>
+        <aside className="rounded-2xl border border-border bg-surface p-4 shadow-sm lg:sticky lg:top-24">
+          <h2 className="text-lg font-bold text-text-primary">Join this class</h2>
+          {hasPrice ? (
+            <ul className="mt-3 space-y-2 text-sm text-text-secondary">
+              {course.priceGroupNgn !== null ? (
+                <li>
+                  <span className="font-semibold text-text-primary">Group: </span>
+                  {formatNaira(course.priceGroupNgn)} per student
+                </li>
+              ) : null}
+              {course.priceOneOnOneNgn !== null ? (
+                <li>
+                  <span className="font-semibold text-text-primary">One-on-one: </span>
+                  {formatNaira(course.priceOneOnOneNgn)}
+                </li>
+              ) : null}
+            </ul>
+          ) : (
+            <div className="mt-3">
+              <PlaceholderNote>
+                No price is saved for this course. Ask on WhatsApp. Do not guess a fee.
+              </PlaceholderNote>
+            </div>
+          )}
+          <WhatsAppButton message={message} className="mt-4 w-full">
+            {hasPrice ? "Enrol on WhatsApp" : "Ask about this course"}
+          </WhatsAppButton>
+          {enrollment.isEnrolled ? (
             <Link
               href="/dashboard"
-              className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white"
+              className="mt-3 inline-flex w-full items-center justify-center rounded-lg border border-border px-4 py-3 text-sm font-semibold text-text-primary"
             >
               Go to your lessons
             </Link>
-          </div>
-        ) : enrollment.isPendingApproval ? (
-          <p className="rounded-xl border border-border bg-surface p-4 text-sm text-text-secondary">
-            A seat request for {course.title} is already pending. You can still message WhatsApp if you need the payment steps.
+          ) : (
+            <p className="mt-3 text-center text-sm text-text-secondary">
+              Already a student?{" "}
+              <Link href="/sign-in" className="font-semibold text-text-primary underline-offset-4 hover:underline">
+                Sign in
+              </Link>
+            </p>
+          )}
+        </aside>
+      </header>
+
+      <section>
+        <h2 className="text-2xl font-bold text-text-primary">Who it is for</h2>
+        {course.audience ? (
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-text-secondary sm:text-base">
+            {course.audience}
           </p>
         ) : (
-          <p className="text-center text-sm text-text-secondary">
-            Already a student?{" "}
-            <Link href="/sign-in" className="font-semibold text-text-primary underline-offset-4 hover:underline">
-              Sign in
-            </Link>
-          </p>
+          <div className="mt-3">
+            <PlaceholderNote>Add who this course is for in the admin dashboard.</PlaceholderNote>
+          </div>
         )}
-      </aside>
+      </section>
 
-      <div className="space-y-8 lg:col-start-1">
-        {lead.outcomes.length > 0 ? (
-          <section>
-            <h2 className="text-lg font-bold text-text-primary">What you will be able to do</h2>
-            <ul className="mt-3 space-y-2">
-              {lead.outcomes.map((outcome) => (
-                <li key={outcome} className="flex gap-2 text-sm leading-relaxed text-text-secondary">
-                  <span className="mt-0.5 font-semibold text-spark-ink" aria-hidden>
-                    ✓
-                  </span>
-                  <span>{outcome}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+      <section>
+        <h2 className="text-2xl font-bold text-text-primary">What you will learn</h2>
+        {course.outcomes.length > 0 ? (
+          <ul className="mt-3 space-y-2">
+            {course.outcomes.map((outcome) => (
+              <li key={outcome} className="flex gap-2 text-sm leading-relaxed text-text-secondary">
+                <span className="font-semibold text-spark-ink" aria-hidden>
+                  ✓
+                </span>
+                <span>{outcome}</span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="mt-3">
+            <PlaceholderNote>Add outcomes for this course in the admin dashboard. Nothing is invented here.</PlaceholderNote>
+          </div>
+        )}
+      </section>
 
-        {isVibe ? (
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-text-primary">What you need</h2>
-            <ul className="list-disc space-y-1 pl-5 text-sm leading-relaxed text-text-secondary">
-              <li>A phone or a laptop, WhatsApp, and internet. Mobile data is fine — say so when you message.</li>
-              <li>No previous coding class.</li>
-            </ul>
-            <PlaceholderNote>
-              Add the next group days and time, and whether class is in person in Imo State, online, or both.
-            </PlaceholderNote>
-            {savedDescription ? (
-              <PlaceholderNote>
-                The description saved on this course is still: {savedDescription} Replace it in the course admin if that is not how you describe the class.
-              </PlaceholderNote>
+      <CourseOutline
+        weeks={course.weeks}
+        title="Week by week"
+        note="Only lessons saved on this course are listed. Empty weeks are marked for the owner."
+      />
+
+      <section id="coach">
+        <h2 className="text-2xl font-bold text-text-primary">Your coach</h2>
+        {course.coach ? (
+          <div className="mt-4 flex flex-col gap-4 sm:flex-row">
+            {course.coach.photoUrl ? (
+              // Remote coach photos are stored as URLs Nadinho pastes. Next image config does not allow every host.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={course.coach.photoUrl}
+                alt={`${course.coach.name}, ${course.coach.role || "coach"}`}
+                className="h-40 w-40 rounded-2xl object-cover"
+              />
             ) : (
-              <PlaceholderNote>
-                This course has no description saved. Add a plain-English sentence in the course admin.
-              </PlaceholderNote>
+              <div
+                className="flex h-40 w-40 shrink-0 items-center justify-center rounded-2xl border-2 border-dashed border-[#0f766e] bg-[#f0fdfa] p-3 text-center text-xs font-semibold text-[#134e4a]"
+                role="img"
+                aria-label={`Photo placeholder for ${course.coach.name}`}
+              >
+                Photo placeholder
+              </div>
             )}
-          </section>
-        ) : null}
+            <div className="space-y-2">
+              <p className="text-lg font-semibold text-text-primary">{course.coach.name}</p>
+              {course.coach.role ? <p className="text-sm text-spark-ink">{course.coach.role}</p> : null}
+              {course.coach.bio ? (
+                <p className="max-w-2xl text-sm leading-relaxed text-text-secondary">{course.coach.bio}</p>
+              ) : (
+                <PlaceholderNote>
+                  Bio for {course.coach.name} is not written yet. Add it in Admin → Coaches.
+                </PlaceholderNote>
+              )}
+            </div>
+          </div>
+        ) : (
+          <div className="mt-3">
+            <PlaceholderNote>Choose a coach for this course in the admin dashboard.</PlaceholderNote>
+          </div>
+        )}
+      </section>
 
-        <CourseOutline weeks={weeks} note={lead.syllabusNote} title="Class outline" />
-      </div>
+      <section id="pricing">
+        <h2 className="text-2xl font-bold text-text-primary">Pricing and schedule</h2>
+        <div className="mt-4 grid gap-3 md:grid-cols-2">
+          {course.priceGroupNgn !== null ? (
+            <article className="rounded-2xl border border-border bg-surface p-4">
+              <h3 className="font-bold text-text-primary">Group</h3>
+              <p className="mt-2 text-3xl font-bold">{formatNaira(course.priceGroupNgn)}</p>
+              <p className="text-sm text-text-secondary">per student</p>
+            </article>
+          ) : null}
+          {course.priceOneOnOneNgn !== null ? (
+            <article className="rounded-2xl border border-border bg-surface p-4">
+              <h3 className="font-bold text-text-primary">One-on-one</h3>
+              <p className="mt-2 text-3xl font-bold">{formatNaira(course.priceOneOnOneNgn)}</p>
+            </article>
+          ) : null}
+        </div>
+        {!hasPrice ? (
+          <div className="mt-3">
+            <PlaceholderNote>Add a group price, a one-on-one price, or both. Leave a price blank if that option is not offered.</PlaceholderNote>
+          </div>
+        ) : null}
+        <div className="mt-4 space-y-2 text-sm text-text-secondary">
+          <Detail label="Format" value={course.format} />
+          {course.schedule ? (
+            <Detail label="Schedule" value={course.schedule} />
+          ) : (
+            <PlaceholderNote>Schedule is not listed yet. Add days and time in the admin dashboard, or students can ask on WhatsApp.</PlaceholderNote>
+          )}
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-2xl font-bold text-text-primary">Questions</h2>
+        {course.faq.length > 0 ? (
+          <div className="mt-4 divide-y divide-border rounded-2xl border border-border bg-surface">
+            {course.faq.map((item) => (
+              <details key={item.q} className="px-4 py-3">
+                <summary className="cursor-pointer font-semibold text-text-primary">{item.q}</summary>
+                <p className="pt-2 text-sm leading-relaxed text-text-secondary">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        ) : (
+          <div className="mt-3">
+            <PlaceholderNote>No questions are saved for this course yet.</PlaceholderNote>
+          </div>
+        )}
+      </section>
+
+      <section className="rounded-2xl bg-primary px-4 py-6 text-white sm:px-6">
+        <h2 className="text-2xl font-bold">Ask about {course.title}</h2>
+        <p className="mt-2 max-w-xl text-sm text-white/90">
+          WhatsApp opens with a message that names this course.
+        </p>
+        <WhatsAppButton message={message} variant="onDark" className="mt-4 w-full sm:w-auto">
+          Chat on WhatsApp
+        </WhatsAppButton>
+      </section>
     </article>
   );
 }

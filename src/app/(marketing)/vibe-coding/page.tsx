@@ -1,5 +1,5 @@
-import { redirect } from "next/navigation";
+import { permanentRedirect } from "next/navigation";
 
-export default async function VibeCodingPage() {
-  redirect("/courses/vibe-coding");
+export default function VibeCodingRedirect() {
+  permanentRedirect("/courses/vibe-coding");
 }

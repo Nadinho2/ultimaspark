@@ -1,29 +1,23 @@
 import type { MetadataRoute } from "next";
-import courses from "../../data/courses.json";
+import { getPublishedCourses } from "@/lib/catalogue";
 import { SITE_URL } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
-  const staticPaths = [
-    "/",
-    "/courses",
-    "/n8n-automation",
-    "/about",
-    "/privacy-policy",
-    "/start",
-    "/agency",
-    "/agency/services",
-    "/agency/portfolio",
-  ];
-  const coursePaths = (courses as { slug: string }[])
-    .filter((course) => course.slug.trim().length > 0)
-    .map((course) => `/courses/${course.slug}`);
-
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const staticPaths = ["/", "/courses", "/coaches", "/about", "/privacy-policy", "/start", "/agency", "/agency/services", "/agency/portfolio"];
+  const courses = await getPublishedCourses();
   const now = new Date();
-  return [...staticPaths, ...coursePaths].map((path) => ({
-    url: path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`,
-    lastModified: now,
-    changeFrequency:
-      path === "/" || path.includes("vibe-coding") || path.includes("n8n") ? "weekly" : "monthly",
-    priority: path === "/" ? 1 : path.includes("vibe-coding") || path.includes("n8n") ? 0.9 : 0.6,
-  }));
+  return [
+    ...staticPaths.map((path) => ({
+      url: path === "/" ? `${SITE_URL}/` : `${SITE_URL}${path}`,
+      lastModified: now,
+      changeFrequency: path === "/" || path === "/courses" ? "weekly" as const : "monthly" as const,
+      priority: path === "/" ? 1 : 0.6,
+    })),
+    ...courses.map((course) => ({
+      url: `${SITE_URL}/courses/${course.slug}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: course.featured ? 0.9 : 0.7,
+    })),
+  ];
 }

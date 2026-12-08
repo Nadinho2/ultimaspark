@@ -41,6 +41,111 @@ async function writeCoursesToFile(courses: Course[]): Promise<void> {
   await fs.writeFile(file, JSON.stringify(courses, null, 2), "utf8");
 }
 
+const MARKETING_COLUMNS = [
+  "summary",
+  "category",
+  "level",
+  "duration",
+  "format",
+  "schedule",
+  "price_group_ngn",
+  "price_one_on_one_ngn",
+  "cover_image_url",
+  "featured",
+  "display_order",
+  "published",
+  "coach_id",
+  "faq",
+  "audience",
+  "outcomes",
+] as const;
+
+function marketingColumnMissing(message: string) {
+  return /column|schema cache|does not exist|PGRST204/i.test(message);
+}
+
+/** Copy public-page fields onto rows when the migration columns exist. Failures are ignored. */
+async function syncMarketingColumns(courses: Course[]): Promise<void> {
+  if (!isSupabaseCoursesConfigured()) return;
+  try {
+    const supabase = createSupabaseServiceRoleClient();
+    for (const course of courses) {
+      const { error } = await supabase
+        .from(ACADEMY_COURSES_TABLE)
+        .update({
+          summary: course.summary?.trim() || null,
+          category: course.category?.trim() || null,
+          level: course.level?.trim() || null,
+          duration: course.duration?.trim() || null,
+          format: course.format?.trim() || null,
+          schedule: course.schedule?.trim() || null,
+          price_group_ngn: course.priceGroupNgn ?? null,
+          price_one_on_one_ngn: course.priceOneOnOneNgn ?? null,
+          cover_image_url: course.coverImageUrl?.trim() || null,
+          featured: course.featured === true,
+          display_order: typeof course.displayOrder === "number" ? course.displayOrder : 100,
+          published: course.published !== false,
+          coach_id: course.coachId?.trim() || null,
+          faq: course.faq ?? [],
+          audience: course.audience?.trim() || null,
+          outcomes: course.outcomes ?? [],
+        })
+        .eq("slug", course.slug);
+      if (error) {
+        if (marketingColumnMissing(error.message)) return;
+        console.error("syncMarketingColumns", course.slug, error.message);
+      }
+    }
+  } catch (error) {
+    console.error("syncMarketingColumns", error);
+  }
+}
+
+function assignText(course: Course, key: keyof Course, value: unknown) {
+  if (typeof value === "string" && value.trim()) {
+    (course as Record<string, unknown>)[key] = value.trim();
+  }
+}
+
+/** Merge marketing columns when the migration has been applied. Older databases keep the JSON fields. */
+export async function overlayMarketingColumns(courses: Course[]): Promise<Course[]> {
+  if (!isSupabaseCoursesConfigured() || courses.length === 0) return courses;
+  try {
+    const supabase = createSupabaseServiceRoleClient();
+    const { data, error } = await supabase
+      .from(ACADEMY_COURSES_TABLE)
+      .select(["slug", ...MARKETING_COLUMNS].join(", "));
+    if (error || !data) return courses;
+    const bySlug = new Map(
+      (data as unknown as Record<string, unknown>[]).map((row) => [String(row.slug), row]),
+    );
+    return courses.map((course) => {
+      const row = bySlug.get(course.slug);
+      if (!row) return course;
+      const next = { ...course };
+      assignText(next, "summary", row.summary);
+      assignText(next, "category", row.category);
+      assignText(next, "level", row.level);
+      assignText(next, "duration", row.duration);
+      assignText(next, "format", row.format);
+      assignText(next, "schedule", row.schedule);
+      assignText(next, "coverImageUrl", row.cover_image_url);
+      assignText(next, "coachId", row.coach_id);
+      assignText(next, "audience", row.audience);
+      if (typeof row.price_group_ngn === "number") next.priceGroupNgn = row.price_group_ngn;
+      if (typeof row.price_one_on_one_ngn === "number") next.priceOneOnOneNgn = row.price_one_on_one_ngn;
+      if (typeof row.featured === "boolean") next.featured = row.featured;
+      if (typeof row.display_order === "number") next.displayOrder = row.display_order;
+      if (typeof row.published === "boolean") next.published = row.published;
+      if (Array.isArray(row.faq)) next.faq = row.faq as Course["faq"];
+      if (Array.isArray(row.outcomes)) next.outcomes = row.outcomes.filter((item) => typeof item === "string");
+      return next;
+    });
+  } catch {
+    return courses;
+  }
+}
+
 async function writeCoursesToSupabase(courses: Course[]): Promise<void> {
   const supabase = createSupabaseServiceRoleClient();
   const now = new Date().toISOString();
@@ -80,6 +185,8 @@ async function writeCoursesToSupabase(courses: Course[]): Promise<void> {
       }
     }
   }
+
+  await syncMarketingColumns(courses);
 }
 
 /** Vercel / Lambda: no writable project disk — course JSON cannot be saved without Supabase. */

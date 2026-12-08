@@ -64,7 +64,7 @@ function enrolledCoursesFromMetadata(raw: unknown): string[] {
   return [];
 }
 
-async function requireAdmin() {
+export async function requireAdmin() {
   const { userId } = await auth();
   if (!userId) {
     throw new Error("Not authenticated");
@@ -412,7 +412,16 @@ export async function createCourse(formData: FormData): Promise<AdminResult> {
       return { success: false, error: "Course slug already exists" };
     }
 
-    courses.push({ slug, title, description, weeks });
+    courses.push({
+      slug,
+      title,
+      description,
+      weeks,
+      summary: description,
+      published: true,
+      featured: false,
+      displayOrder: 100,
+    });
     await writeCourses(courses);
     return { success: true, message: "Course created" };
   } catch (err) {
@@ -448,13 +457,55 @@ export async function updateCourse(formData: FormData): Promise<AdminResult> {
     }
 
     const existing = courses[idx];
-    courses[idx] = {
+    const next: typeof existing = {
       ...existing,
       slug: nextSlug,
       title: title && title.length > 0 ? title : existing.title,
       description,
       weeks,
     };
+    if (formData.get("marketing") === "1") {
+      const readText = (key: string) => {
+        const value = formData.get(key);
+        return typeof value === "string" ? value.trim() : "";
+      };
+      const readMoney = (key: string) => {
+        const raw = readText(key).replace(/[^\d]/g, "");
+        if (!raw) return null;
+        const amount = Number(raw);
+        return Number.isFinite(amount) && amount > 0 ? amount : null;
+      };
+      let faq: { q: string; a: string }[] = [];
+      try {
+        const parsed = JSON.parse(readText("faq") || "[]") as { q?: string; a?: string }[];
+        if (Array.isArray(parsed)) {
+          faq = parsed.flatMap((item) => {
+            const q = item?.q?.trim() ?? "";
+            const a = item?.a?.trim() ?? "";
+            return q && a ? [{ q, a }] : [];
+          });
+        }
+      } catch {
+        faq = existing.faq ?? [];
+      }
+      next.summary = readText("summary");
+      next.category = readText("category");
+      next.level = readText("level");
+      next.duration = readText("duration");
+      next.format = readText("format");
+      next.schedule = readText("schedule");
+      next.priceGroupNgn = readMoney("priceGroupNgn");
+      next.priceOneOnOneNgn = readMoney("priceOneOnOneNgn");
+      next.coverImageUrl = readText("coverImageUrl");
+      next.displayOrder = Number(readText("displayOrder")) || 100;
+      next.coachId = readText("coachId");
+      next.audience = readText("audience");
+      next.outcomes = readText("outcomes").split("\n").map((line) => line.trim()).filter(Boolean);
+      next.faq = faq;
+      next.featured = formData.get("featured") === "on";
+      next.published = formData.get("published") === "on";
+    }
+    courses[idx] = next;
 
     await writeCourses(courses);
 
