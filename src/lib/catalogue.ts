@@ -1,6 +1,7 @@
 import { getCoaches, type Coach } from "@/lib/coaches";
 import { outlineWeeks, type OutlineWeek } from "@/lib/course-outline";
 import { getCourses, type Course, type CourseFaqItem } from "@/lib/courses";
+import { optionIsOffered } from "@/lib/learning-offers";
 import { formatNaira } from "@/lib/site";
 
 export type CatalogueCourse = {
@@ -88,9 +89,9 @@ export function toCatalogueCourse(course: Course, coaches: Coach[]): CatalogueCo
     schedule: text(course.schedule),
     priceGroupNgn: group,
     priceOneOnOneNgn: one,
-    groupEnabled: course.groupEnabled === true && group !== null,
-    oneOnOneEnabled: course.oneOnOneEnabled === true && one !== null,
-    selfPacedEnabled: course.selfPacedEnabled === true && selfPaced !== null,
+    groupEnabled: optionIsOffered(course.groupEnabled, group),
+    oneOnOneEnabled: optionIsOffered(course.oneOnOneEnabled, one),
+    selfPacedEnabled: optionIsOffered(course.selfPacedEnabled, selfPaced),
     priceSelfPacedNgn: selfPaced,
     cohorts: (course.cohorts ?? []).filter((id) => id.trim().length > 0),
     startingPriceLabel: startingPriceLabel(group, one, selfPaced),

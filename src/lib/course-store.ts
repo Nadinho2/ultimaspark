@@ -109,6 +109,17 @@ async function syncMarketingColumns(courses: Course[]): Promise<void> {
   }
 }
 
+/** A default false column must not hide a price the course JSON never turned off. */
+function applyOfferSwitch(
+  course: Course,
+  key: "selfPacedEnabled" | "groupEnabled" | "oneOnOneEnabled",
+  column: unknown,
+  stored: boolean | undefined,
+) {
+  if (column === true) course[key] = true;
+  else if (column === false && stored === false) course[key] = false;
+}
+
 function readStoredMoney(value: unknown): number | null {
   if (typeof value === "number" && Number.isFinite(value)) return value;
   if (typeof value === "string" && value.trim() && Number.isFinite(Number(value))) return Number(value);
@@ -154,10 +165,10 @@ export async function overlayMarketingColumns(courses: Course[]): Promise<Course
       if (typeof row.featured === "boolean") next.featured = row.featured;
       if (typeof row.display_order === "number") next.displayOrder = row.display_order;
       if (typeof row.published === "boolean") next.published = row.published;
-      if (typeof row.self_paced_enabled === "boolean") next.selfPacedEnabled = row.self_paced_enabled;
       if (selfPrice !== null) next.priceSelfPacedNgn = selfPrice;
-      if (typeof row.group_enabled === "boolean") next.groupEnabled = row.group_enabled;
-      if (typeof row.one_on_one_enabled === "boolean") next.oneOnOneEnabled = row.one_on_one_enabled;
+      applyOfferSwitch(next, "selfPacedEnabled", row.self_paced_enabled, course.selfPacedEnabled);
+      applyOfferSwitch(next, "groupEnabled", row.group_enabled, course.groupEnabled);
+      applyOfferSwitch(next, "oneOnOneEnabled", row.one_on_one_enabled, course.oneOnOneEnabled);
       if (Array.isArray(row.faq)) next.faq = row.faq as Course["faq"];
       if (Array.isArray(row.outcomes)) next.outcomes = row.outcomes.filter((item) => typeof item === "string");
       return next;

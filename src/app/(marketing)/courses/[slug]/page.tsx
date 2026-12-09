@@ -5,10 +5,12 @@ import { CoursePageTemplate } from "@/components/CoursePageTemplate";
 import { isBachsConfigured } from "@/lib/bachs";
 import { getPublishedCourses } from "@/lib/catalogue";
 import { getCourseEnrollmentSnapshot } from "@/lib/course-enrollment";
-import { currentUserOrNull } from "@/lib/current-user";
+import { currentUserOrNull, sessionUserId } from "@/lib/current-user";
 import { isLearningType, type LearningType } from "@/lib/learning-offers";
 import { latestPaymentForUserCourse } from "@/lib/payments";
 import { pageMetadata } from "@/lib/site";
+
+export const dynamic = "force-dynamic";
 
 type Params = { slug: string };
 
@@ -40,12 +42,15 @@ export default async function CourseSlugPage(props: {
   const course = courses.find((item) => item.slug === slug);
   if (!course) notFound();
 
+  const userId = await sessionUserId();
   const user = await currentUserOrNull();
   const enrollment = getCourseEnrollmentSnapshot(user, course.slug);
+  if (userId) enrollment.isSignedIn = true;
   const pendingTypes: LearningType[] = [];
-  if (user) {
+  const signedInId = user?.id ?? userId;
+  if (signedInId) {
     for (const learningType of ["self_paced", "cohort", "one_on_one"] as const) {
-      const payment = await latestPaymentForUserCourse(user.id, course.slug, learningType);
+      const payment = await latestPaymentForUserCourse(signedInId, course.slug, learningType);
       if (payment?.status === "pending" && payment.checkout_id) pendingTypes.push(learningType);
     }
   }

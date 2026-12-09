@@ -31,6 +31,14 @@ type OfferInput = {
   priceOneOnOneNgn: number | null;
 };
 
+/**
+ * A saved price is offered once Bachs is on. The admin switch hides it only when
+ * it is explicitly off. An unset switch does not hide a price that is already saved.
+ */
+export function optionIsOffered(enabled: boolean | undefined, price: number | null): boolean {
+  return price !== null && enabled !== false;
+}
+
 /** Price for one option. A switch that is off, or a missing price, cannot be checked out. */
 export function offerAmount(input: OfferInput): number | null {
   if (input.learningType === "self_paced") {

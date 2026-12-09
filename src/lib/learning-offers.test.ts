@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { confirmingPaymentCopy, enrollmentKindFor, offerAmount, paidPaymentCopy } from "./learning-offers.ts";
+import { confirmingPaymentCopy, enrollmentKindFor, offerAmount, optionIsOffered, paidPaymentCopy } from "./learning-offers.ts";
 
 const priced = {
   selfPacedEnabled: true,
@@ -10,6 +10,13 @@ const priced = {
   oneOnOneEnabled: true,
   priceOneOnOneNgn: 300,
 };
+
+test("a saved price is offered until the switch is turned off", () => {
+  assert.equal(optionIsOffered(undefined, 50000), true);
+  assert.equal(optionIsOffered(true, 50000), true);
+  assert.equal(optionIsOffered(false, 50000), false);
+  assert.equal(optionIsOffered(true, null), false);
+});
 
 test("each option uses its own price and a switched-off option cannot be bought", () => {
   assert.equal(offerAmount({ ...priced, learningType: "self_paced" }), 100);

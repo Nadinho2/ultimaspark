@@ -516,8 +516,8 @@
     ],
     "selfPacedEnabled": false,
     "priceSelfPacedNgn": null,
-    "groupEnabled": false,
-    "oneOnOneEnabled": false
+    "groupEnabled": true,
+    "oneOnOneEnabled": true
   },
   {
     "slug": "n8n",

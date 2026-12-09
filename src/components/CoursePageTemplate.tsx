@@ -145,15 +145,15 @@ export function CoursePageTemplate({
                       <button type="submit" className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">
                         {offer.button}
                       </button>
-                      {!enrollment.isSignedIn ? (
+                      {enrollment.isSignedIn ? null : (
                         <p className="text-center text-sm text-text-secondary">
-                          You will sign in or{" "}
+                          New here?{" "}
                           <Link href={`/sign-up?redirect_url=${encodeURIComponent(`/courses/${course.slug}`)}`} className="font-semibold text-text-primary underline-offset-4 hover:underline">
-                            create an account
-                          </Link>{" "}
-                          before payment.
+                            Create an account
+                          </Link>
+                          . If you already have one, payment will ask you to sign in.
                         </p>
-                      ) : null}
+                      )}
                       <Agreement />
                     </form>
                   ) : (
@@ -177,7 +177,11 @@ export function CoursePageTemplate({
       ) : (
         <div className="rounded-2xl border border-border bg-surface p-4 sm:max-w-md">
           <h2 className="text-lg font-bold text-text-primary">Join this class</h2>
-          <p className="mt-1 text-sm text-text-secondary">Online payment is not open for this course yet. Ask on WhatsApp.</p>
+          <p className="mt-1 text-sm text-text-secondary">
+            {enrollment.isSignedIn
+              ? "You're signed in. This course does not have an online price yet, so ask on WhatsApp."
+              : "Online payment is not open for this course yet. Ask on WhatsApp."}
+          </p>
           <WhatsAppButton message={message} className="mt-3 w-full">
             Chat on WhatsApp
           </WhatsAppButton>
