@@ -95,7 +95,9 @@ export function CourseCard({ course }: { course: CatalogueCourse }) {
         ) : null}
       </div>
       <div className="flex flex-1 flex-col gap-4 p-4">
-        <p className={`text-sm font-semibold ${priceIsSet ? "text-[#007755]" : "text-[#555]"}`}>{course.startingPriceLabel}</p>
+        <p className={`text-sm font-semibold ${priceIsSet || course.slug === "ai-mastery" ? "text-[#007755]" : "text-[#555]"}`}>
+          {course.slug === "ai-mastery" ? "₦200,000 · US$200 · US$300 · US$700" : course.startingPriceLabel}
+        </p>
         <h3 className="mt-2 line-clamp-2 text-base font-semibold leading-snug text-[#1c1c1b]">
           <Link href={`/courses/${course.slug}`} className="hover:text-[#007755]">
             {course.title}

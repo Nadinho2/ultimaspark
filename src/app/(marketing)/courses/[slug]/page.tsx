@@ -35,7 +35,7 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
 
 export default async function CourseSlugPage(props: {
   params: Promise<Params>;
-  searchParams: Promise<{ start?: string; cohort?: string; currency?: string }>;
+  searchParams: Promise<{ start?: string; cohort?: string; currency?: string; checkout_error?: string }>;
 }) {
   const { slug } = await props.params;
   if (RETIRED_COURSE_SLUGS.has(slug)) redirect("/courses/ai-mastery");
@@ -73,6 +73,7 @@ export default async function CourseSlugPage(props: {
       enrollment={enrollment}
       bachsReady={isBachsConfigured()}
       pendingTypes={pendingTypes}
+      checkoutError={search.checkout_error ?? null}
     />
   );
 }
