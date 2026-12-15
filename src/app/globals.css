@@ -186,33 +186,77 @@ body {
 }
 
 .hero-orbit-stage--over {
-  position: absolute;
-  inset: 0;
-  height: 100%;
+  position: relative;
+  height: 180px;
   pointer-events: none;
   z-index: 20;
+  margin-bottom: -28px;
 }
 
 .hero-orbit-stage--over .hero-orbit-item {
   pointer-events: auto;
-  transform: rotateY(var(--a)) translateZ(min(30vw, 230px));
+  transform: rotateY(var(--a)) translateZ(min(26vw, 190px));
 }
 
 .hero-orbit-stage--over .hero-orbit-face {
-  width: 84px;
-  height: 84px;
-  margin: 32px auto 0;
-  padding: 8px;
+  width: 76px;
+  height: 76px;
+  margin: 18px auto 0;
+  padding: 6px;
+}
+
+.hero-card-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 18px;
+  perspective: 1200px;
 }
 
 .hero-card {
-  transition: box-shadow 180ms ease;
+  width: 30%;
+  border-radius: 16px;
+  border: 1px solid #e2e0db;
+  background: #fff;
+  padding: 20px;
+  box-shadow: 0 18px 40px rgba(3, 69, 53, 0.12);
   transform-style: preserve-3d;
+  transition: box-shadow 180ms ease;
+}
+
+.hero-card--left {
+  transform: perspective(900px) rotateY(14deg);
+}
+
+.hero-card--center {
+  z-index: 2;
+  width: 34%;
+  transform: perspective(900px) translateY(-18px);
+}
+
+.hero-card--right {
+  transform: perspective(900px) rotateY(-14deg);
 }
 
 .hero-card:hover {
-  box-shadow: 0 28px 50px rgba(3, 69, 53, 0.22);
-  z-index: 15;
+  box-shadow: 0 28px 54px rgba(3, 69, 53, 0.22);
+  z-index: 5;
+}
+
+@media (max-width: 767px) {
+  .hero-card-row {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-card,
+  .hero-card--left,
+  .hero-card--center,
+  .hero-card--right {
+    width: 100%;
+    max-width: 420px;
+    transform: none;
+  }
 }
 
 .hero-orbit-spin {
