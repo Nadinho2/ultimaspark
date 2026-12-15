@@ -58,46 +58,95 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
     },
   ];
 
+  const featured = courses.find((course) => course.slug === "ai-mastery") ?? courses[0];
+  const weekTitles = (featured?.weeks ?? []).filter((week) => week.title).slice(0, 4).map((week) => week.title);
+  const featuredLessons = featured ? lessonCount(featured) : lessons;
+
   return (
     <div className="bg-white text-[#1c1c1b]">
-      <section className="bg-[#f1f2f8]">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:py-16">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">UltimaSpark Academy</p>
-            <h1 className="mt-3 max-w-xl text-4xl font-bold leading-tight text-[#1c1c1b] sm:text-5xl sm:leading-[1.15]">
-              Build real skills with courses in AI, automation, and coding
-            </h1>
-            <p className="mt-4 max-w-xl text-base leading-7 text-[#555]">
-              Pick a course, then choose how you learn. Study on your own, join a live class, or work one-on-one with a coach.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                href="/courses"
-                className="inline-flex items-center justify-center rounded-lg bg-[#007755] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#034535]"
-              >
-                Explore courses
-              </Link>
-              <Link
-                href="/coaches"
-                className="inline-flex items-center justify-center rounded-lg border border-[#1c1c1b] bg-transparent px-6 py-3 text-sm font-semibold text-[#1c1c1b] transition hover:bg-white"
-              >
-                Meet the coaches
-              </Link>
+      <section className="relative overflow-hidden bg-white">
+        <svg
+          className="pointer-events-none absolute inset-x-0 top-0 h-[68%] w-full"
+          viewBox="0 0 1440 640"
+          preserveAspectRatio="xMidYMax slice"
+          aria-hidden
+        >
+          {[160, 250, 340, 430, 520, 610].map((radius) => (
+            <circle key={radius} cx="720" cy="700" r={radius} fill="none" stroke="#ececec" strokeWidth="1.25" />
+          ))}
+        </svg>
+        <div className="relative mx-auto max-w-6xl px-4 pb-4 pt-14 text-center md:px-6 md:pt-20">
+          <h1 className="mx-auto max-w-5xl text-4xl font-extrabold leading-[1.12] tracking-tight text-[#1c1c1b] md:text-[46px] md:leading-[1.1]">
+            <span className="block">Build websites, adverts, and agents</span>
+            <span className="mt-1 block text-[#007755]">in one 11-week programme</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-7 text-[#5c5c5c]">
+            {featured
+              ? `${featured.title} is taught by ${featured.coach?.name ?? "Chibz Chibueze"}. Study on your own, join the live class, or book private sessions.`
+              : "Study on your own, join the live class, or book private sessions."}
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href={featured ? `/courses/${featured.slug}` : "/courses"}
+              className="inline-flex items-center justify-center rounded-xl bg-[#007755] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#034535]"
+            >
+              Start the course
+            </Link>
+            <Link
+              href="/#paths"
+              className="inline-flex items-center justify-center rounded-xl border border-[#007755] bg-white px-6 py-3 text-sm font-medium text-[#007755] transition hover:bg-[#f3fbf7]"
+            >
+              See how you learn
+            </Link>
+          </div>
+        </div>
+
+        <div className="relative mx-auto mt-12 hidden h-[340px] max-w-6xl px-8 md:block">
+          <div className="absolute left-8 top-14 w-[34%] -rotate-2 rounded-xl border border-[#e2e0db] bg-white p-4 text-left shadow-[0_18px_40px_rgba(3,69,53,0.12)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">Your learning</p>
+            <p className="mt-3 text-sm font-semibold">Week 1</p>
+            <div className="mt-3 h-2 w-40 overflow-hidden rounded-full bg-[#e2e0db]">
+              <div className="h-full w-1/3 rounded-full bg-[#007755]" />
             </div>
           </div>
-          <ul className="space-y-3">
-            {[
-              ["A clear path", "Every course is split into weeks, so you can see what comes next."],
-              ["One place to learn", "Lessons, notes, and quizzes live in your dashboard after you enrol."],
-              ["Skills you can use", "Leave with a website, an automation, or an agent you built yourself."],
-            ].map(([title, body]) => (
-              <li key={title} className="rounded-lg border border-[#e2e0db] bg-white p-4">
-                <p className="font-semibold text-[#1c1c1b]">{title}</p>
-                <p className="mt-1 text-sm leading-6 text-[#555]">{body}</p>
-              </li>
-            ))}
-          </ul>
+          <div className="absolute right-8 top-14 w-[34%] rotate-2 rounded-xl border border-[#e2e0db] bg-white p-4 text-right shadow-[0_18px_40px_rgba(3,69,53,0.12)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">The weeks</p>
+            <ul className="mt-3 space-y-2 text-sm font-semibold text-[#1c1c1b]">
+              {(weekTitles.length > 0 ? weekTitles : ["Week 1"]).slice(0, 4).map((_, index) => (
+                <li key={index}>Week {index + 1}</li>
+              ))}
+            </ul>
+          </div>
+          <div className="absolute left-1/2 top-0 z-10 w-[40%] -translate-x-1/2 rounded-xl border border-[#e2e0db] bg-white p-5 text-left shadow-[0_28px_60px_rgba(3,69,53,0.2)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">Course</p>
+            <p className="mt-2 text-lg font-bold leading-snug">{featured?.title ?? "UltimaSpark Academy"}</p>
+            <p className="mt-2 text-sm font-semibold text-[#007755]">{featured?.startingPriceLabel ?? "See the course"}</p>
+            <p className="mt-3 text-sm text-[#555]">{featured ? `${featured.weekCount} weeks · ${featured.coach?.name ?? "Your coach"}` : "Lessons, notes, and quizzes in one place."}</p>
+            <p className="mt-4 inline-flex rounded-lg bg-[#007755] px-4 py-2 text-sm font-semibold text-white">View course</p>
+          </div>
         </div>
+
+        <div className="relative mx-auto mt-8 max-w-sm px-4 md:hidden">
+          <div className="rounded-xl border border-[#e2e0db] bg-white p-5 text-left shadow-[0_20px_40px_rgba(3,69,53,0.14)]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">Course</p>
+            <p className="mt-2 text-lg font-bold leading-snug">{featured?.title ?? "UltimaSpark Academy"}</p>
+            <p className="mt-2 text-sm text-[#555]">{featured ? `${featured.weekCount} weeks` : "One programme"}</p>
+          </div>
+        </div>
+
+        <dl className="relative z-10 mx-auto grid max-w-5xl grid-cols-2 gap-6 bg-white px-4 py-10 text-center md:grid-cols-4 md:px-6">
+          {[
+            [featured?.weekCount ?? weeks, "Weeks"],
+            [featuredLessons, featuredLessons === 1 ? "Lesson" : "Lessons"],
+            [paths.length, "Ways to study"],
+            [featured?.cohorts[0] ?? "Live class", "First cohort"],
+          ].map(([value, label]) => (
+            <div key={String(label)}>
+              <dt className="text-2xl font-extrabold text-[#007755] sm:text-3xl">{value}</dt>
+              <dd className="mt-1 text-sm text-[#5c5c5c]">{label}</dd>
+            </div>
+          ))}
+        </dl>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
