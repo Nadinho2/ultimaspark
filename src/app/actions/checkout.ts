@@ -1,12 +1,13 @@
 "use server";
 
-import { auth, clerkClient } from "@clerk/nextjs/server";
+import { clerkClient } from "@clerk/nextjs/server";
 import { randomBytes } from "crypto";
 import { redirect } from "next/navigation";
 import { masteryUsdAmount } from "@/lib/ai-academy-programme";
-import { firstInstalment, masteryFullFee, paidToward } from "@/lib/tuition";
+import { masteryCharge, masteryFullFee, paidToward } from "@/lib/tuition";
 import { createBachsCheckout } from "@/lib/bachs";
 import { getPublishedCourses } from "@/lib/catalogue";
+import { sessionUserId } from "@/lib/current-user";
 import { isLearningType, offerAmount, type LearningType } from "@/lib/learning-offers";
 import { rememberPendingCheckout } from "@/lib/pending-checkout";
 import {
@@ -26,10 +27,9 @@ export async function startCourseCheckout(formData: FormData) {
   const currency = String(formData.get("currency") ?? "NGN").trim().toUpperCase() === "USD" ? "USD" : "NGN";
   const portionRaw = String(formData.get("portion") ?? "full").trim();
   const portion = portionRaw === "deposit" || portionRaw === "balance" ? portionRaw : "full";
-  const { userId } = await auth();
-  const resume = new URLSearchParams({ start: learningType });
+  const userId = await sessionUserId();
+  const resume = new URLSearchParams({ start: learningType, currency });
   if (cohort) resume.set("cohort", cohort);
-  if (currency === "USD") resume.set("currency", "USD");
   if (portion !== "full") resume.set("portion", portion);
   const returnPath = `/courses/${courseSlug}?${resume.toString()}`;
   if (!userId) {
@@ -64,9 +64,7 @@ export async function startCourseCheckout(formData: FormData) {
     learningType === "cohort" ? cohort : null,
     currency,
   );
-  let charge = fullFee;
-  if (courseSlug === "ai-mastery" && portion === "deposit" && alreadyPaid <= 0) charge = firstInstalment(fullFee);
-  else if (alreadyPaid > 0) charge = Math.max(fullFee - alreadyPaid, 0);
+  const charge = courseSlug === "ai-mastery" ? masteryCharge(fullFee, alreadyPaid, portion) : fullFee;
   if (charge <= 0) redirect("/dashboard");
 
   const client = await clerkClient();

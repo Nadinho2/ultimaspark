@@ -2,7 +2,7 @@ import { decideFulfilment } from "@/lib/bachs-signature";
 import { retrieveBachsCheckout } from "@/lib/bachs";
 import { grantCourseAccess } from "@/lib/grant-course-access";
 import { getPaymentByCheckoutId, getPaymentByReference, listPaidPaymentsForUser, markPayment, type PaymentRow } from "@/lib/payments";
-import { masteryFullFee, paidToward } from "@/lib/tuition";
+import { lessonsOpen, masteryFullFee, paidToward } from "@/lib/tuition";
 
 export type FulfilInput = {
   eventType: string;
@@ -85,7 +85,7 @@ export async function fulfilPayment(input: FulfilInput): Promise<FulfilResult> {
       payment.preferred_cohort,
       payment.currency,
     );
-    if (paid < fullFee) return "marked";
+    if (!lessonsOpen(paid, fullFee)) return "marked";
   }
   await grantCourseAccess(
     payment.clerk_user_id,

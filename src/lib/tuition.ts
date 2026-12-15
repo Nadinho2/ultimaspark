@@ -20,6 +20,18 @@ export function firstInstalment(full: number) {
   return Math.round(full / 2);
 }
 
+/** Amount to send to Bachs. A deposit is only offered before any payment in that currency. */
+export function masteryCharge(fullFee: number, alreadyPaid: number, portion: string) {
+  if (portion === "deposit" && alreadyPaid <= 0) return firstInstalment(fullFee);
+  if (alreadyPaid > 0) return Math.max(fullFee - alreadyPaid, 0);
+  return fullFee;
+}
+
+/** Lessons open when the recorded payments reach the full fee. A deposit alone does not. */
+export function lessonsOpen(paid: number, fullFee: number | null) {
+  return fullFee === null || paid >= fullFee;
+}
+
 export function paidToward(
   payments: PaymentRow[],
   courseSlug: string,
