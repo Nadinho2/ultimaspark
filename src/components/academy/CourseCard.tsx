@@ -108,12 +108,29 @@ export function CourseCard({ course }: { course: CatalogueCourse }) {
           <li>{lessons > 0 ? `${lessons} ${lessons === 1 ? "lesson" : "lessons"}` : "Lessons on the course page"}</li>
           <li>{course.coach?.name || "Coach to be confirmed"}</li>
         </ul>
-        <Link
-          href={`/courses/${course.slug}`}
-          className="mt-auto inline-flex w-full items-center justify-center rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#034535]"
-        >
-          {course.slug === "ai-mastery" ? "See the programme" : "View course"}
-        </Link>
+        {course.slug === "ai-mastery" ? (
+          <div className="mt-auto space-y-2">
+            <Link
+              href={`/courses/${course.slug}`}
+              className="inline-flex w-full items-center justify-center rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#034535]"
+            >
+              Pay on the website
+            </Link>
+            <Link
+              href="/programme"
+              className="inline-flex w-full items-center justify-center rounded-lg border border-[#007755] bg-white px-4 py-2.5 text-sm font-semibold text-[#007755] transition hover:bg-[#f3fbf7]"
+            >
+              See the programme
+            </Link>
+          </div>
+        ) : (
+          <Link
+            href={`/courses/${course.slug}`}
+            className="mt-auto inline-flex w-full items-center justify-center rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#034535]"
+          >
+            View course
+          </Link>
+        )}
       </div>
     </article>
   );

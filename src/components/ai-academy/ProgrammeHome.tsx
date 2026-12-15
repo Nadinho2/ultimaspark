@@ -114,8 +114,8 @@ export function ProgrammeHome({
             In 11 weeks of live classes with Chibueze, you’ll launch a website, produce an AI advert with original music, and build agents that handle real customer enquiries.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a href="#plans" className={`${btn} w-full sm:w-auto`}>View fees</a>
-            <a href="#curriculum" className={`${btnGhost} w-full sm:w-auto`}>See the 11 weeks</a>
+            <a href="/courses/ai-mastery" className={`${btn} w-full sm:w-auto`}>Pay on the website</a>
+            <a href="#plans" className={`${btnGhost} w-full sm:w-auto`}>View fees</a>
           </div>
           <p className="mt-4 text-sm font-semibold text-[#003b39]">General Cohort · {PROGRAMME.startLabel}</p>
           <ul className="mt-4 flex flex-wrap gap-2">

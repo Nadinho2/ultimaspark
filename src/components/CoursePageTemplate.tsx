@@ -133,6 +133,14 @@ export function CoursePageTemplate({
           </Link>
         </div>
       ) : mastery ? (
+        <div className="space-y-3">
+          <p className="text-sm text-[#555]">
+            These fees are paid on this website.{" "}
+            <Link href="/programme" className="font-semibold text-[#007755] underline-offset-4 hover:underline">
+              See the programme
+            </Link>{" "}
+            if you want the full sales page first.
+          </p>
         <div className="grid gap-4 lg:grid-cols-3">
           {PLANS.map((plan) => {
             return (
@@ -172,6 +180,7 @@ export function CoursePageTemplate({
               </article>
             );
           })}
+        </div>
         </div>
       ) : offers.length > 0 ? (
         <div className="space-y-3">
