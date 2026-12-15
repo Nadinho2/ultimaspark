@@ -56,7 +56,7 @@ export default async function CourseSlugPage(props: {
   }
 
   const start = search.start === "1" ? "self_paced" : search.start;
-  if (start && isLearningType(start) && user && !enrollment.isEnrolled && isBachsConfigured()) {
+  if (start && isLearningType(start) && (user || userId) && !enrollment.isEnrolled && isBachsConfigured()) {
     const formData = new FormData();
     formData.set("courseSlug", course.slug);
     formData.set("learningType", start);

@@ -32,15 +32,66 @@ const payBtnGhost = "flex w-full flex-col items-start rounded-xl border-2 border
 
 const MASTERY_SLUG = "ai-mastery";
 
+function signInForPayment(fields: Record<string, string>) {
+  const query = new URLSearchParams({ start: fields.learningType });
+  if (fields.cohort) query.set("cohort", fields.cohort);
+  if (fields.currency) query.set("currency", fields.currency);
+  return `/sign-in?redirect_url=${encodeURIComponent(`/courses/${MASTERY_SLUG}?${query.toString()}`)}`;
+}
+
+function PayFee({
+  signedIn,
+  className,
+  kicker,
+  amount,
+  fields,
+}: {
+  signedIn: boolean;
+  className: string;
+  kicker: string;
+  amount: string;
+  fields: Record<string, string>;
+}) {
+  const label = (
+    <>
+      <span className={className.includes("text-white") ? "text-xs font-semibold uppercase tracking-wide text-white/80" : "text-xs font-semibold uppercase tracking-wide"}>
+        {kicker}
+      </span>
+      <span className="mt-1 text-2xl font-bold">{amount}</span>
+      <span className="mt-1 text-sm font-semibold">{signedIn ? "Continue to payment" : "Sign in to pay"}</span>
+    </>
+  );
+  if (!signedIn) {
+    return (
+      <Link href={signInForPayment(fields)} className={className}>
+        {label}
+      </Link>
+    );
+  }
+  return (
+    <form action={startCourseCheckout}>
+      <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
+      {Object.entries(fields).map(([name, value]) => (
+        <input key={name} type="hidden" name={name} value={value} />
+      ))}
+      <button type="submit" className={className}>
+        {label}
+      </button>
+    </form>
+  );
+}
+
 export function ProgrammeHome({
   displayClass,
   bachsReady,
+  signedIn,
   selfPacedNgn,
   cohortNgn,
   cohortName,
 }: {
   displayClass: string;
   bachsReady: boolean;
+  signedIn: boolean;
   selfPacedNgn: number | null;
   cohortNgn: number | null;
   cohortName: string;
@@ -219,7 +270,8 @@ export function ProgrammeHome({
         <Label>Payment is open now</Label>
         <h2 className={`${displayClass} mt-2 text-4xl font-extrabold tracking-tight text-[#003b39] sm:text-5xl`}>Choose a fee and pay</h2>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#294a59]">
-          Tap the coloured price. That is the pay button. You sign in if you need to, then Bachs takes the payment and your lessons open when it is confirmed.
+          Tap a price. {signedIn ? "You are signed in, so that continues straight to payment." : "That opens the sign-in page first."} After you sign in, Bachs takes the payment and your lessons open when it is confirmed.
+          {bachsReady ? "" : " The payment connection is still being switched on, so sign-in is ready and the charge follows once that is live."}
         </p>
         <div className="mt-6 grid gap-3 lg:grid-cols-2">
           <article className={card}>
@@ -228,15 +280,16 @@ export function ProgrammeHome({
             <p className="mt-3 text-sm leading-relaxed text-[#294a59]">
               The lesson library, with no live class. Access does not expire once payment is confirmed.
             </p>
-            {bachsReady && selfPacedNgn !== null ? (
-              <form action={startCourseCheckout} className="mt-4">
-                <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
-                <input type="hidden" name="learningType" value="self_paced" />
-                <button type="submit" className={payBtn}>
-                  <span className="text-xs font-semibold uppercase tracking-wide text-white/80">Tap to pay and start</span>
-                  <span className="mt-1 text-2xl font-bold">₦{selfPacedNgn.toLocaleString("en-NG")}</span>
-                </button>
-              </form>
+            {selfPacedNgn !== null ? (
+              <div className="mt-4">
+                <PayFee
+                  signedIn={signedIn}
+                  className={payBtn}
+                  kicker={signedIn ? "Tap to pay and start" : "Sign in to pay and start"}
+                  amount={`₦${selfPacedNgn.toLocaleString("en-NG")}`}
+                  fields={{ learningType: "self_paced", currency: "NGN" }}
+                />
+              </div>
             ) : (
               <a
                 href={programmeWhatsApp("Hello Chibueze, I want the self-taught lessons for AI Implementation and Automation Mastery. What is the fee?")}
@@ -259,28 +312,22 @@ export function ProgrammeHome({
             <p className="mt-3 text-sm leading-relaxed text-[#294a59]">
               Live classes with the {cohortName} cohort. Tap a price to pay. Lessons open when Bachs confirms it.
             </p>
-            {bachsReady && cohortNgn !== null ? (
+            {cohortNgn !== null ? (
               <div className="mt-4 space-y-2">
-                <form action={startCourseCheckout}>
-                  <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
-                  <input type="hidden" name="learningType" value="cohort" />
-                  <input type="hidden" name="cohort" value={cohortName} />
-                  <input type="hidden" name="currency" value="NGN" />
-                  <button type="submit" className={payBtn}>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-white/80">Tap to pay in naira</span>
-                    <span className="mt-1 text-2xl font-bold">₦{cohortNgn.toLocaleString("en-NG")}</span>
-                  </button>
-                </form>
-                <form action={startCourseCheckout}>
-                  <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
-                  <input type="hidden" name="learningType" value="cohort" />
-                  <input type="hidden" name="cohort" value={cohortName} />
-                  <input type="hidden" name="currency" value="USD" />
-                  <button type="submit" className={payBtnGhost}>
-                    <span className="text-xs font-semibold uppercase tracking-wide">Tap to pay in dollars</span>
-                    <span className="mt-1 text-2xl font-bold">US$200</span>
-                  </button>
-                </form>
+                <PayFee
+                  signedIn={signedIn}
+                  className={payBtn}
+                  kicker="Pay in naira"
+                  amount={`₦${cohortNgn.toLocaleString("en-NG")}`}
+                  fields={{ learningType: "cohort", cohort: cohortName, currency: "NGN" }}
+                />
+                <PayFee
+                  signedIn={signedIn}
+                  className={payBtnGhost}
+                  kicker="Pay in dollars"
+                  amount="US$200"
+                  fields={{ learningType: "cohort", cohort: cohortName, currency: "USD" }}
+                />
               </div>
             ) : (
               <button type="button" onClick={() => setPlanId("general")} className={`${btn} mt-4 w-full`}>
@@ -304,22 +351,19 @@ export function ProgrammeHome({
               {item.regular ? <p className="text-sm text-[#294a59] line-through">{item.regular}</p> : null}
               <p className="mt-3 text-sm leading-relaxed text-[#294a59]">{item.body}</p>
               <p className="mt-3 text-sm text-[#003b39]">{item.deposit}</p>
-              {bachsReady ? (
-                <form action={startCourseCheckout} className="mt-4">
-                  <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
-                  <input type="hidden" name="learningType" value={item.id === "vip" ? "one_on_one" : "cohort"} />
-                  <input type="hidden" name="currency" value="USD" />
-                  {item.id === "executive" ? <input type="hidden" name="cohort" value="Executive" /> : null}
-                  <button type="submit" className={payBtn}>
-                    <span className="text-xs font-semibold uppercase tracking-wide text-white/80">Tap to pay this fee</span>
-                    <span className="mt-1 text-2xl font-bold">{item.price}</span>
-                  </button>
-                </form>
-              ) : (
-                <button type="button" onClick={() => setPlanId(item.id)} className={`${btn} mt-4 w-full`}>
-                  Enrol in {item.title.replace(" Cohort", "")}
-                </button>
-              )}
+              <div className="mt-4">
+                <PayFee
+                  signedIn={signedIn}
+                  className={payBtn}
+                  kicker="Pay this fee"
+                  amount={item.price}
+                  fields={{
+                    learningType: item.id === "vip" ? "one_on_one" : "cohort",
+                    currency: "USD",
+                    ...(item.id === "executive" ? { cohort: "Executive" } : {}),
+                  }}
+                />
+              </div>
               <a href={programmeWhatsApp(item.instalment)} className="mt-3 block text-sm font-semibold text-[#154dbc]">
                 Or arrange instalments on WhatsApp
               </a>

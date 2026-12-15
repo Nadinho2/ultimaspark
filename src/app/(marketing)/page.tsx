@@ -1,6 +1,7 @@
 import { ProgrammeHome } from "@/components/ai-academy/ProgrammeHome";
 import { isBachsConfigured } from "@/lib/bachs";
 import { getPublishedCourses } from "@/lib/catalogue";
+import { sessionUserId } from "@/lib/current-user";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -17,6 +18,7 @@ export default async function HomePage() {
     <ProgrammeHome
       displayClass="font-sans tracking-tight"
       bachsReady={isBachsConfigured()}
+      signedIn={Boolean(await sessionUserId())}
       selfPacedNgn={mastery?.selfPacedEnabled ? mastery.priceSelfPacedNgn : null}
       cohortNgn={mastery?.groupEnabled ? mastery.priceGroupNgn : null}
       cohortName={mastery?.cohorts[0] ?? "Feb 2027"}
