@@ -18,7 +18,7 @@ const PROGRAMME_NAV = [
   { href: "/#curriculum", label: "Curriculum" },
   { href: "/#projects", label: "Projects" },
   { href: "/#instructor", label: "Instructor" },
-  { href: "/#plans", label: "Fees" },
+  { href: "/#plans", label: "Fees & pay" },
   { href: "/#faq", label: "FAQ" },
   { href: "/courses", label: "Other courses" },
 ];

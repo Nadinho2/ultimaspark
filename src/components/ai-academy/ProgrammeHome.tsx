@@ -27,6 +27,8 @@ function Label({ children }: { children: React.ReactNode }) {
 const card = "rounded-2xl border border-[#b4decc] bg-[#f7fffb] p-5 shadow-[0_8px_24px_rgba(3,69,53,0.06)]";
 const btn = "inline-flex items-center justify-center rounded-xl bg-[#124cc0] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#082f87]";
 const btnGhost = "inline-flex items-center justify-center rounded-xl border border-[#92afe1] bg-white px-5 py-3 text-sm font-semibold text-[#134abb]";
+const payBtn = "flex w-full flex-col items-start rounded-xl bg-[#124cc0] px-5 py-4 text-left text-white transition hover:bg-[#082f87]";
+const payBtnGhost = "flex w-full flex-col items-start rounded-xl border-2 border-[#124cc0] bg-white px-5 py-4 text-left text-[#134abb] transition hover:bg-[#eef4ff]";
 
 const MASTERY_SLUG = "ai-mastery";
 
@@ -215,7 +217,10 @@ export function ProgrammeHome({
 
       <section id="plans">
         <Label>Payment is open now</Label>
-        <h2 className={`${displayClass} mt-2 text-4xl font-extrabold tracking-tight text-[#003b39] sm:text-5xl`}>Fees and instalments</h2>
+        <h2 className={`${displayClass} mt-2 text-4xl font-extrabold tracking-tight text-[#003b39] sm:text-5xl`}>Choose a fee and pay</h2>
+        <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#294a59]">
+          Tap the coloured price. That is the pay button. You sign in if you need to, then Bachs takes the payment and your lessons open when it is confirmed.
+        </p>
         <div className="mt-6 grid gap-3 lg:grid-cols-2">
           <article className={card}>
             <Label>Lessons only</Label>
@@ -227,16 +232,18 @@ export function ProgrammeHome({
               <form action={startCourseCheckout} className="mt-4">
                 <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
                 <input type="hidden" name="learningType" value="self_paced" />
-                <button type="submit" className={`${btn} w-full`}>
-                  Pay ₦{selfPacedNgn.toLocaleString("en-NG")} and start
+                <button type="submit" className={payBtn}>
+                  <span className="text-xs font-semibold uppercase tracking-wide text-white/80">Tap to pay and start</span>
+                  <span className="mt-1 text-2xl font-bold">₦{selfPacedNgn.toLocaleString("en-NG")}</span>
                 </button>
               </form>
             ) : (
               <a
                 href={programmeWhatsApp("Hello Chibueze, I want the self-taught lessons for AI Implementation and Automation Mastery. What is the fee?")}
-                className={`${btnGhost} mt-4 w-full`}
+                className={`${btnGhost} mt-4 w-full py-4`}
               >
-                Ask for the self-taught fee
+                <span className="block text-xs font-semibold uppercase tracking-wide">No fee published yet</span>
+                <span className="mt-1 block text-base">Ask Chibueze the self-taught price</span>
               </a>
             )}
             <p className="mt-3 text-xs leading-relaxed text-[#294a59]">
@@ -248,12 +255,9 @@ export function ProgrammeHome({
           <article className={`${card} border-2 border-[#008364]`}>
             <Label>Live cohort · up to 30</Label>
             <h3 className="mt-2 text-xl font-semibold text-[#003b39]">General Cohort</h3>
-            <p className={`${displayClass} mt-3 text-4xl font-extrabold text-[#007755]`}>
-              {cohortNgn !== null ? `₦${cohortNgn.toLocaleString("en-NG")}` : "₦200,000"}
-            </p>
-            <p className="text-sm font-semibold text-[#007755]">Early bird · starts {PROGRAMME.startLabel}</p>
+            <p className="mt-2 text-sm font-semibold text-[#007755]">Early bird · starts {PROGRAMME.startLabel}</p>
             <p className="mt-3 text-sm leading-relaxed text-[#294a59]">
-              Live classes with the {cohortName} cohort. Lessons open when Bachs confirms the payment, in naira or dollars.
+              Live classes with the {cohortName} cohort. Tap a price to pay. Lessons open when Bachs confirms it.
             </p>
             {bachsReady && cohortNgn !== null ? (
               <div className="mt-4 space-y-2">
@@ -262,8 +266,9 @@ export function ProgrammeHome({
                   <input type="hidden" name="learningType" value="cohort" />
                   <input type="hidden" name="cohort" value={cohortName} />
                   <input type="hidden" name="currency" value="NGN" />
-                  <button type="submit" className={`${btn} w-full`}>
-                    Pay ₦{cohortNgn.toLocaleString("en-NG")}
+                  <button type="submit" className={payBtn}>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-white/80">Tap to pay in naira</span>
+                    <span className="mt-1 text-2xl font-bold">₦{cohortNgn.toLocaleString("en-NG")}</span>
                   </button>
                 </form>
                 <form action={startCourseCheckout}>
@@ -271,8 +276,9 @@ export function ProgrammeHome({
                   <input type="hidden" name="learningType" value="cohort" />
                   <input type="hidden" name="cohort" value={cohortName} />
                   <input type="hidden" name="currency" value="USD" />
-                  <button type="submit" className={`${btnGhost} w-full`}>
-                    Pay US$200
+                  <button type="submit" className={payBtnGhost}>
+                    <span className="text-xs font-semibold uppercase tracking-wide">Tap to pay in dollars</span>
+                    <span className="mt-1 text-2xl font-bold">US$200</span>
                   </button>
                 </form>
               </div>
@@ -294,7 +300,6 @@ export function ProgrammeHome({
             <article key={item.id} className={`${card} ${item.id === "vip" ? "bg-[#f0fff6]" : ""}`}>
               <Label>{item.kicker}</Label>
               <h3 className="mt-2 text-xl font-semibold text-[#003b39]">{item.title}</h3>
-              <p className={`${displayClass} mt-3 text-4xl font-extrabold text-[#007755]`}>{item.price}</p>
               <p className="text-sm font-semibold text-[#007755]">{item.note}</p>
               {item.regular ? <p className="text-sm text-[#294a59] line-through">{item.regular}</p> : null}
               <p className="mt-3 text-sm leading-relaxed text-[#294a59]">{item.body}</p>
@@ -305,8 +310,9 @@ export function ProgrammeHome({
                   <input type="hidden" name="learningType" value={item.id === "vip" ? "one_on_one" : "cohort"} />
                   <input type="hidden" name="currency" value="USD" />
                   {item.id === "executive" ? <input type="hidden" name="cohort" value="Executive" /> : null}
-                  <button type="submit" className={`${btn} w-full`}>
-                    Pay {item.price}
+                  <button type="submit" className={payBtn}>
+                    <span className="text-xs font-semibold uppercase tracking-wide text-white/80">Tap to pay this fee</span>
+                    <span className="mt-1 text-2xl font-bold">{item.price}</span>
                   </button>
                 </form>
               ) : (
@@ -321,7 +327,7 @@ export function ProgrammeHome({
           ))}
         </div>
         <p className="mt-4 max-w-3xl text-sm leading-relaxed text-[#294a59]">
-          In Nigeria, General Cohort fees are in naira. Outside Nigeria, pay in US dollars. Full tuition is required for every plan. Pay in full through Bachs, or arrange instalments on WhatsApp before paying.
+          The coloured price is the pay button. Full tuition is required. A 50% instalment is a separate WhatsApp message and does not open the lessons until the rest is paid.
         </p>
       </section>
 
