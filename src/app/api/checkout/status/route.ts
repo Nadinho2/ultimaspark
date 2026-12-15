@@ -1,5 +1,9 @@
 import { auth } from "@clerk/nextjs/server";
+import { amountsMatch } from "@/lib/bachs-signature";
+import { retrieveBachsCheckout } from "@/lib/bachs";
 import { fulfilPayment } from "@/lib/fulfil-payment";
+import { grantCourseAccess } from "@/lib/grant-course-access";
+import { findPendingCheckout, markPendingCheckoutPaid } from "@/lib/pending-checkout";
 import { getPaymentByCheckoutId } from "@/lib/payments";
 
 export async function GET(request: Request) {
@@ -11,7 +15,24 @@ export async function GET(request: Request) {
 
   const payment = await getPaymentByCheckoutId(checkoutId).catch(() => null);
   if (!payment || payment.clerk_user_id !== userId) {
-    return Response.json({ status: "not_found" }, { status: 404 });
+    const pending = await findPendingCheckout(userId, checkoutId).catch(() => null);
+    if (!pending) return Response.json({ status: "not_found" }, { status: 404 });
+    if (pending.status === "paid") {
+      return Response.json({ status: "paid", learningType: pending.learningType, cohort: pending.cohort });
+    }
+    const session = await retrieveBachsCheckout(checkoutId);
+    const paid =
+      session?.status === "completed" &&
+      (!session.paymentStatus || session.paymentStatus === "succeeded") &&
+      session.amount &&
+      session.currency &&
+      amountsMatch(pending.amount, session.amount, session.currency, pending.currency);
+    if (!paid) {
+      return Response.json({ status: "pending", learningType: pending.learningType, cohort: pending.cohort });
+    }
+    await grantCourseAccess(userId, pending.courseSlug, pending.learningType, pending.cohort);
+    await markPendingCheckoutPaid(userId, pending.reference);
+    return Response.json({ status: "paid", learningType: pending.learningType, cohort: pending.cohort });
   }
   if (payment.status === "pending") {
     await fulfilPayment({

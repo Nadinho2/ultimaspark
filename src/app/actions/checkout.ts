@@ -7,6 +7,7 @@ import { masteryUsdAmount } from "@/lib/ai-academy-programme";
 import { createBachsCheckout } from "@/lib/bachs";
 import { getPublishedCourses } from "@/lib/catalogue";
 import { isLearningType, offerAmount, type LearningType } from "@/lib/learning-offers";
+import { rememberPendingCheckout } from "@/lib/pending-checkout";
 import { PaymentsUnavailableError, attachCheckout, insertPayment, latestPaymentForUserCourse } from "@/lib/payments";
 import { SITE_URL } from "@/lib/site";
 
@@ -67,6 +68,7 @@ export async function startCourseCheckout(formData: FormData) {
 
   const prefix = learningType === "cohort" ? "co" : learningType === "one_on_one" ? "oo" : "sp";
   const reference = `${prefix}_${courseSlug}_${randomBytes(6).toString("hex")}`.slice(0, 128);
+  let stored = true;
   try {
     await insertPayment({
       reference,
@@ -79,10 +81,8 @@ export async function startCourseCheckout(formData: FormData) {
       preferredCohort: learningType === "cohort" ? cohort : null,
     });
   } catch (error) {
-    if (error instanceof PaymentsUnavailableError) {
-      redirect(`/courses/${courseSlug}?checkout_error=storage`);
-    }
-    throw error;
+    if (!(error instanceof PaymentsUnavailableError)) throw error;
+    stored = false;
   }
 
   const created = await createBachsCheckout({
@@ -103,6 +103,25 @@ export async function startCourseCheckout(formData: FormData) {
   if (!created.ok) {
     redirect(`/courses/${courseSlug}?checkout_error=bachs`);
   }
-  await attachCheckout(reference, created.session.checkoutId, created.session.checkoutUrl);
+  if (stored) {
+    try {
+      await attachCheckout(reference, created.session.checkoutId, created.session.checkoutUrl);
+    } catch (error) {
+      if (!(error instanceof PaymentsUnavailableError)) throw error;
+      stored = false;
+    }
+  }
+  if (!stored) {
+    await rememberPendingCheckout(userId, {
+      reference,
+      checkoutId: created.session.checkoutId,
+      courseSlug,
+      amount,
+      currency,
+      learningType,
+      cohort: learningType === "cohort" ? cohort : null,
+      status: "pending",
+    });
+  }
   redirect(created.session.checkoutUrl);
 }

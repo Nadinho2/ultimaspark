@@ -33,7 +33,7 @@ export class PaymentsUnavailableError extends Error {
 }
 
 function missing(message: string) {
-  return /relation|does not exist|schema cache|PGRST204|PGRST205|Could not find the table|could not find the .* column/i.test(message);
+  return /does not exist|schema cache|PGRST204|PGRST205|Could not find the table|could not find the .* column|permission denied/i.test(message);
 }
 
 function asRow(value: unknown): PaymentRow | null {
