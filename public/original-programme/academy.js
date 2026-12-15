@@ -43,7 +43,11 @@ $('road').onclick=()=>{
 
 function checkout(i){
  plan=i;
- const payment='https://checkout.bachs.io/pay/pl_';
+ const payOnSite=(learningType,cohort,currency)=> {
+  const query=new URLSearchParams({start:learningType,currency});
+  if(cohort) query.set('cohort',cohort);
+  return '/courses/ai-mastery?'+query.toString();
+ };
  const whatsapp=(total,part)=>{
   const msg='Hello Chibueze, I would like to join the '+plans[i]+' for AI Implementation and Automation Mastery at '+total+'. Please send me the payment and registration details for the first instalment of '+part+'.';
   return 'https://wa.me/2348130896049?text='+encodeURIComponent(msg)
@@ -51,20 +55,22 @@ function checkout(i){
  let content;
  if(i===0){
   const regions=[
-   ['Nigeria only','NGN','₦200,000','₦100,000','aa8499bc5d33'],
-   ['Outside Nigeria','USD','US$200','US$100','1a57f719ed30']
+   ['Nigeria only','NGN','₦200,000','₦100,000','Feb 2027'],
+   ['Outside Nigeria','USD','US$200','US$100','Feb 2027']
   ];
   content='<p>Pay in full through Secure Payments (Bachs). Choose your location.</p>'+
-   '<div class="paymentPair">'+regions.map(([location,currency,total,part,code])=>
-    '<a data-full-payment href="'+payment+code+'" target="_blank" rel="noopener noreferrer"><span>'+location+'</span><strong>'+total+'</strong><span>Pay in '+currency+' ↗</span></a>'
+   '<div class="paymentPair">'+regions.map(([location,currency,total,part,cohort])=>
+    '<a data-full-payment href="'+payOnSite('cohort',cohort,currency)+'"><span>'+location+'</span><strong>'+total+'</strong><span>Pay in '+currency+' ↗</span></a>'
    ).join('')+'</div>'+
    '<p><b>Prefer instalments?</b><br>Pay 50% now and the balance before '+dateText+'. Arrange your first payment on WhatsApp.</p>'+
    '<div class="paymentPair deposits">'+regions.map(([location,currency,total,part])=>
     '<a href="'+whatsapp(total,part)+'" target="_blank" rel="noopener noreferrer"><span>'+location+'</span><b>'+part+' ↗</b></a>'
    ).join('')+'</div>';
  }else{
-  const [total,part,code]=i===2?['US$700','US$350','4b786ec40bf4']:['US$300','US$150','3bd3fa920d9b'];
-  content='<strong id="total">'+total+'</strong><small>Full payment</small><a id="payFull" class="btn btn-emerald" href="'+payment+code+'" target="_blank" rel="noopener noreferrer">Pay through Secure Payments (Bachs) ↗</a><p><b>Prefer instalments?</b><br>'+part+' upfront (50%) and '+part+' (50%) one month after your first payment. '+(i===2?'You can also arrange two payments of US$175 for the balance. ':'')+'Full tuition due: '+total+'.</p><a class="btn btn-secondary" href="'+whatsapp(total,part)+'" rel="noopener" target="_blank">Arrange instalments on WhatsApp ↗</a>';
+  const offer=i===2
+   ? {total:'US$700',part:'US$350',learningType:'one_on_one',cohort:'',currency:'USD'}
+   : {total:'US$300',part:'US$150',learningType:'cohort',cohort:'Executive',currency:'USD'};
+  content='<strong id="total">'+offer.total+'</strong><small>Full payment</small><a id="payFull" class="btn btn-emerald" href="'+payOnSite(offer.learningType,offer.cohort,offer.currency)+'">Pay through Secure Payments (Bachs) ↗</a><p><b>Prefer instalments?</b><br>'+offer.part+' upfront (50%) and '+offer.part+' (50%) one month after your first payment. '+(i===2?'You can also arrange two payments of US$175 for the balance. ':'')+'Full tuition due: '+offer.total+'.</p><a class="btn btn-secondary" href="'+whatsapp(offer.total,offer.part)+'" rel="noopener" target="_blank">Arrange instalments on WhatsApp ↗</a>';
  }
  screen(plans[i],content+'<a class="btn btn-secondary" href="tel:+2348130896049">Call +234 813 089 6049</a>'+(i<2?action('vip','Compare VIP',true):'')+action('back','Return to plans',true));
  if(i<2)$('vip').onclick=()=>checkout(2);
