@@ -15,7 +15,7 @@ export default function SettingsPage() {
       </p>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
-        <div className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] p-5">
+        <div className="rounded-lg border border-[#e2e0db] bg-white p-5">
           <p className="text-sm font-semibold text-text-primary">Notifications</p>
           <p className="mt-2 text-sm text-text-secondary">
             Choose which progress updates you receive by email.
@@ -24,7 +24,7 @@ export default function SettingsPage() {
             (Placeholder – wire up preferences later.)
           </p>
         </div>
-        <div className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] p-5">
+        <div className="rounded-lg border border-[#e2e0db] bg-white p-5">
           <p className="text-sm font-semibold text-text-primary">Privacy</p>
           <p className="mt-2 text-sm text-text-secondary">
             Control what appears on your certificate verification page.

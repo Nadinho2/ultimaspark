@@ -144,7 +144,7 @@ export default async function DashboardPage() {
 
         {hasAnyCourses && (
           <section className="mb-8">
-            <Card className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] shadow-[0_8px_24px_rgba(3,69,53,0.06)]">
+            <Card className="rounded-lg border border-[#e2e0db] bg-white">
               <CardHeader>
                 <CardTitle className="text-[#1c1c1b]">Progress Overview</CardTitle>
                 <CardDescription className="text-text-secondary">
@@ -228,7 +228,7 @@ export default async function DashboardPage() {
                       return (
                         <div
                           key={`subscription-${course.slug}`}
-                          className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] p-6 shadow-[0_8px_24px_rgba(3,69,53,0.06)]"
+                          className="rounded-lg border border-[#e2e0db] bg-white p-6"
                         >
                           <h4 className="text-xl font-extrabold tracking-tight text-[#1c1c1b]">
                             {course.title}
@@ -274,7 +274,7 @@ export default async function DashboardPage() {
                                   </AccordionTrigger>
                                   <AccordionContent className="space-y-3">
                                     {!unlocked ? (
-                                      <div className="space-y-2 rounded-lg border border-dashed border-border bg-bg/40 p-4 text-xs text-text-secondary">
+                                      <div className="space-y-2 rounded-lg border border-dashed border-[#e2e0db] bg-[#f1f2f8] p-4 text-xs text-text-secondary">
                                         <p className="flex items-center gap-2 font-medium text-text-primary">
                                           <Lock className="h-4 w-4 text-text-secondary" />
                                           <span>Week {weekNumber} is locked</span>
@@ -287,7 +287,7 @@ export default async function DashboardPage() {
                                       topics.map((topic) => (
                                         <div
                                           key={topic.id}
-                                          className="rounded-lg border border-border bg-surface p-4 shadow-sm"
+                                          className="rounded-lg border border-[#e2e0db] bg-white p-4"
                                         >
                                           <div className="flex items-center justify-between gap-3">
                                             <p className="text-sm font-medium text-text-primary">
@@ -302,7 +302,7 @@ export default async function DashboardPage() {
 
                                           {topic.videoId ? (
                                             <>
-                                              <div className="mt-3 aspect-video overflow-hidden rounded-lg border border-border shadow-sm">
+                                              <div className="mt-3 aspect-video overflow-hidden rounded-lg border border-[#e2e0db]">
                                                 <iframe
                                                   width="100%"
                                                   height="100%"
@@ -314,7 +314,7 @@ export default async function DashboardPage() {
                                                 />
                                               </div>
                                               {course.topicInstructorNotes?.[topic.id] ? (
-                                                <div className="mt-3 rounded-lg border border-spark/25 bg-spark/5 p-3">
+                                                <div className="mt-3 rounded-lg border border-[#007755]/25 bg-[#f1f2f8] p-3">
                                                   <p className="text-xs font-semibold uppercase tracking-wide text-spark-ink">
                                                     From your instructor
                                                   </p>
@@ -334,7 +334,7 @@ export default async function DashboardPage() {
                                               />
                                             </>
                                           ) : (
-                                            <p className="mt-3 rounded-md border border-dashed border-border bg-bg/40 px-3 py-2 text-xs text-text-secondary">
+                                            <p className="mt-3 rounded-md border border-dashed border-[#e2e0db] bg-[#f1f2f8] px-3 py-2 text-xs text-text-secondary">
                                               Video coming soon for this topic.
                                             </p>
                                           )}
@@ -407,7 +407,7 @@ export default async function DashboardPage() {
                       return (
                         <div
                           key={`cohort-${course.slug}`}
-                          className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] p-6 shadow-[0_8px_24px_rgba(3,69,53,0.06)]"
+                          className="rounded-lg border border-[#e2e0db] bg-white p-6"
                         >
                           <h4 className="text-xl font-extrabold tracking-tight text-[#1c1c1b]">
                             {course.title}
@@ -449,7 +449,7 @@ export default async function DashboardPage() {
                                   </AccordionTrigger>
                                   <AccordionContent className="space-y-3">
                                     {!unlocked ? (
-                                      <div className="space-y-2 rounded-lg border border-dashed border-border bg-bg/40 p-4 text-xs text-text-secondary">
+                                      <div className="space-y-2 rounded-lg border border-dashed border-[#e2e0db] bg-[#f1f2f8] p-4 text-xs text-text-secondary">
                                         <p className="flex items-center gap-2 font-medium text-text-primary">
                                           <Lock className="h-4 w-4 text-text-secondary" />
                                           <span>Week {weekNumber} is locked</span>
@@ -461,7 +461,7 @@ export default async function DashboardPage() {
                                     ) : (
                                       <>
                                         {!assignedCohortId ? (
-                                          <p className="rounded-md border border-dashed border-border bg-bg/40 px-3 py-2 text-xs text-text-secondary">
+                                          <p className="rounded-md border border-dashed border-[#e2e0db] bg-[#f1f2f8] px-3 py-2 text-xs text-text-secondary">
                                             Waiting for cohort assignment. Your admin needs to assign you to a cohort for this course.
                                           </p>
                                         ) : (
@@ -471,7 +471,7 @@ export default async function DashboardPage() {
                                               return (
                                                 <div
                                                   key={`${course.slug}-${weekKey}-${topic.id}-cohort-card`}
-                                                  className="rounded-lg border border-border bg-surface p-4 shadow-sm"
+                                                  className="rounded-lg border border-[#e2e0db] bg-white p-4"
                                                 >
                                                   <div className="flex items-center justify-between gap-3">
                                                     <p className="text-sm font-medium text-text-primary">
@@ -485,7 +485,7 @@ export default async function DashboardPage() {
                                                   </div>
 
                                                   {course.topicInstructorNotes?.[topic.id] ? (
-                                                    <div className="mt-3 rounded-lg border border-spark/25 bg-spark/5 p-3">
+                                                    <div className="mt-3 rounded-lg border border-[#007755]/25 bg-[#f1f2f8] p-3">
                                                       <p className="text-xs font-semibold uppercase tracking-wide text-spark-ink">
                                                         From your instructor
                                                       </p>
@@ -509,7 +509,7 @@ export default async function DashboardPage() {
                                                           <p className="text-xs font-medium text-text-secondary">
                                                             Live session video {idx + 1}
                                                           </p>
-                                                          <div className="aspect-video overflow-hidden rounded-lg border border-border shadow-sm">
+                                                          <div className="aspect-video overflow-hidden rounded-lg border border-[#e2e0db]">
                                                             <iframe
                                                               width="100%"
                                                               height="100%"
@@ -533,7 +533,7 @@ export default async function DashboardPage() {
                                                       })}
                                                     </div>
                                                   ) : (
-                                                    <p className="mt-3 rounded-md border border-dashed border-border bg-bg/40 px-3 py-2 text-xs text-text-secondary">
+                                                    <p className="mt-3 rounded-md border border-dashed border-[#e2e0db] bg-[#f1f2f8] px-3 py-2 text-xs text-text-secondary">
                                                       Live session video will appear here after the class.
                                                     </p>
                                                   )}
@@ -573,7 +573,7 @@ export default async function DashboardPage() {
           </section>
 
           <aside className="space-y-4">
-            <div className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] p-6 shadow-[0_8px_24px_rgba(3,69,53,0.06)]">
+            <div className="rounded-lg border border-[#e2e0db] bg-white p-6">
               <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#007755]">
                 Quick links
               </h2>
@@ -606,7 +606,7 @@ export default async function DashboardPage() {
             </div>
 
             {!hasAnyCourses && (
-              <div className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] p-6 text-sm text-[#555555] shadow-[0_8px_24px_rgba(3,69,53,0.06)]">
+              <div className="rounded-lg border border-[#e2e0db] bg-white p-6 text-sm text-[#555555]">
                 <p className="font-medium text-text-primary">
                   No active enrollments yet
                 </p>
@@ -615,7 +615,7 @@ export default async function DashboardPage() {
                 </p>
                 <a
                   href="/courses"
-                  className="mt-3 inline-flex items-center justify-center rounded-xl bg-[#007755] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#034535]"
+                  className="mt-3 inline-flex items-center justify-center rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#034535]"
                 >
                   Browse Courses
                 </a>

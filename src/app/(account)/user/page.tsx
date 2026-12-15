@@ -14,7 +14,7 @@ export default function UserProfilePage() {
         update your name, email, and security settings.
       </p>
 
-      <div className="mt-6 rounded-2xl border border-[#e2e0db] bg-[#ffffff] p-5">
+      <div className="mt-6 rounded-lg border border-[#e2e0db] bg-white p-5">
         <p className="text-sm font-semibold text-text-primary">
           Tip: keep your name consistent
         </p>
