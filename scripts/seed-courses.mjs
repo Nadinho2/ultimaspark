@@ -64,6 +64,23 @@ for (const c of courses) {
 
 console.log(`Seeded ${ok} course(s) into ${TABLE}.`);
 
+const slugs = new Set(courses.map((course) => course.slug).filter(Boolean));
+const { data: existingRows, error: listError } = await supabase.from(TABLE).select("slug");
+if (listError) {
+  console.warn(`Could not list courses to remove old rows: ${listError.message}`);
+} else {
+  for (const row of existingRows ?? []) {
+    if (!slugs.has(row.slug)) {
+      const { error: deleteError } = await supabase.from(TABLE).delete().eq("slug", row.slug);
+      if (deleteError) {
+        console.warn(`Could not remove ${row.slug}: ${deleteError.message}`);
+      } else {
+        console.log(`Removed ${row.slug}.`);
+      }
+    }
+  }
+}
+
 let columnWarning = false;
 for (const c of courses) {
   const { error } = await supabase.from(TABLE).update({

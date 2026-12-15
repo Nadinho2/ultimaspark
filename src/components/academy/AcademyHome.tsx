@@ -12,6 +12,7 @@ function lowest(values: Array<number | null>) {
 }
 
 export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; coaches: Coach[] }) {
+  const teachingCoaches = coaches.filter((coach) => courses.some((course) => course.coach?.id === coach.id));
   const categories = [...new Set(courses.map((course) => course.category).filter(Boolean))];
   const weeks = courses.reduce((sum, course) => sum + course.weekCount, 0);
   const lessons = courses.reduce((sum, course) => sum + lessonCount(course), 0);
@@ -230,7 +231,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
         <dl className="grid grid-cols-2 gap-3">
           {[
             [courses.length, courses.length === 1 ? "Course" : "Courses"],
-            [coaches.length, coaches.length === 1 ? "Coach" : "Coaches"],
+            [teachingCoaches.length, teachingCoaches.length === 1 ? "Coach" : "Coaches"],
             [weeks, weeks === 1 ? "Week of lessons" : "Weeks of lessons"],
             [lessons, lessons === 1 ? "Lesson written" : "Lessons written"],
           ].map(([value, label]) => (
@@ -253,11 +254,11 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
               All coaches
             </Link>
           </div>
-          {coaches.length === 0 ? (
-            <p className="mt-6 text-sm text-[#555]">No coaches are saved yet.</p>
+          {teachingCoaches.length === 0 ? (
+            <p className="mt-6 text-sm text-[#555]">No coach is attached to a published course yet.</p>
           ) : (
             <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {coaches.map((coach) => {
+              {teachingCoaches.map((coach) => {
                 const teaching = courses.filter((course) => course.coach?.id === coach.id);
                 const initial = coach.name.trim().slice(0, 1).toUpperCase() || "?";
                 return (

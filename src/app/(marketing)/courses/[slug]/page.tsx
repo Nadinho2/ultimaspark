@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { startCourseCheckout } from "@/app/actions/checkout";
 import { CoursePageTemplate } from "@/components/CoursePageTemplate";
 import { isBachsConfigured } from "@/lib/bachs";
-import { getPublishedCourses } from "@/lib/catalogue";
+import { getPublishedCourses, RETIRED_COURSE_SLUGS } from "@/lib/catalogue";
 import { getCourseEnrollmentSnapshot } from "@/lib/course-enrollment";
 import { currentUserOrNull, sessionUserId } from "@/lib/current-user";
 import { isLearningType, type LearningType } from "@/lib/learning-offers";
@@ -16,6 +16,7 @@ type Params = { slug: string };
 
 export async function generateMetadata(props: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await props.params;
+  if (RETIRED_COURSE_SLUGS.has(slug)) redirect("/courses/ai-mastery");
   const courses = await getPublishedCourses();
   const course = courses.find((item) => item.slug === slug);
   if (!course) {
@@ -37,6 +38,7 @@ export default async function CourseSlugPage(props: {
   searchParams: Promise<{ start?: string; cohort?: string; currency?: string }>;
 }) {
   const { slug } = await props.params;
+  if (RETIRED_COURSE_SLUGS.has(slug)) redirect("/courses/ai-mastery");
   const search = await props.searchParams;
   const courses = await getPublishedCourses();
   const course = courses.find((item) => item.slug === slug);
