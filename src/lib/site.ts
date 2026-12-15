@@ -25,27 +25,17 @@ export const EBOOK = {
   coverFile: "ebook-cover.jpg",
 };
 
-/** Academy socials. Facebook and Instagram are spelled ultmaspark. */
+/** Chibz Chibueze's public profiles, from the programme page. */
 export const SOCIALS = [
   {
-    label: "Facebook",
-    href: "https://www.facebook.com/ultmaspark",
-    handle: "@ultmaspark",
-  },
-  {
-    label: "Instagram",
-    href: "https://www.instagram.com/ultmaspark",
-    handle: "@ultmaspark",
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/chibuezeamuchiec/",
+    handle: "Chibueze Amuchie",
   },
   {
     label: "TikTok",
-    href: "https://www.tiktok.com/@nadinhonnamdi",
-    handle: "Nadinhonnamdi",
-  },
-  {
-    label: "X",
-    href: "https://x.com/Nadinhocrypto",
-    handle: "@Nadinhocrypto",
+    href: "https://www.tiktok.com/@whizzchibz",
+    handle: "@whizzchibz",
   },
 ] as const;
 
