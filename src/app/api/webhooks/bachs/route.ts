@@ -3,7 +3,8 @@ import { retrieveBachsCheckout } from "@/lib/bachs";
 import { fulfilPayment } from "@/lib/fulfil-payment";
 import { grantCourseAccess } from "@/lib/grant-course-access";
 import { isLearningType } from "@/lib/learning-offers";
-import { findPendingCheckout, markPendingCheckoutPaid } from "@/lib/pending-checkout";
+import { findPendingCheckout, markPendingCheckoutPaid, paidPendingToward } from "@/lib/pending-checkout";
+import { masteryFullFee } from "@/lib/tuition";
 
 export const runtime = "nodejs";
 
@@ -73,8 +74,20 @@ export async function POST(request: Request) {
         session.currency &&
         amountsMatch(pending.amount, session.amount, session.currency, pending.currency);
       if (confirmed && pending) {
-        await grantCourseAccess(clerkUserId, pending.courseSlug, learningType, pending.cohort);
         await markPendingCheckoutPaid(clerkUserId, pending.reference);
+        const recorded = await paidPendingToward(
+          clerkUserId,
+          pending.courseSlug,
+          learningType,
+          pending.cohort,
+          pending.currency,
+        );
+        const full = pending.courseSlug === "ai-mastery"
+          ? masteryFullFee(learningType, pending.cohort ?? "", pending.currency)
+          : null;
+        if (full === null || recorded >= full) {
+          await grantCourseAccess(clerkUserId, pending.courseSlug, learningType, pending.cohort);
+        }
       }
     }
   }

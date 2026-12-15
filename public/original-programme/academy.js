@@ -43,9 +43,10 @@ $('road').onclick=()=>{
 
 function checkout(i){
  plan=i;
- const payOnSite=(learningType,cohort,currency)=> {
+ const payOnSite=(learningType,cohort,currency,portion)=> {
   const query=new URLSearchParams({start:learningType,currency});
   if(cohort) query.set('cohort',cohort);
+  if(portion) query.set('portion',portion);
   return '/courses/ai-mastery?'+query.toString();
  };
  const whatsapp=(total,part)=>{
@@ -62,15 +63,15 @@ function checkout(i){
    '<div class="paymentPair">'+regions.map(([location,currency,total,part,cohort])=>
     '<a data-full-payment href="'+payOnSite('cohort',cohort,currency)+'"><span>'+location+'</span><strong>'+total+'</strong><span>Pay in '+currency+' ↗</span></a>'
    ).join('')+'</div>'+
-   '<p><b>Prefer instalments?</b><br>Pay 50% now and the balance before '+dateText+'. Arrange your first payment on WhatsApp.</p>'+
-   '<div class="paymentPair deposits">'+regions.map(([location,currency,total,part])=>
-    '<a href="'+whatsapp(total,part)+'" target="_blank" rel="noopener noreferrer"><span>'+location+'</span><b>'+part+' ↗</b></a>'
+   '<p><b>Prefer instalments?</b><br>Pay 50% now through Bachs. Your dashboard shows the rest, due before '+dateText+'.</p>'+
+   '<div class="paymentPair deposits">'+regions.map(([location,currency,total,part,cohort])=>
+    '<a href="'+payOnSite('cohort',cohort,currency,'deposit')+'"><span>'+location+'</span><b>Pay '+part+' now ↗</b></a>'
    ).join('')+'</div>';
  }else{
   const offer=i===2
    ? {total:'US$700',part:'US$350',learningType:'one_on_one',cohort:'',currency:'USD'}
    : {total:'US$300',part:'US$150',learningType:'cohort',cohort:'Executive',currency:'USD'};
-  content='<strong id="total">'+offer.total+'</strong><small>Full payment</small><a id="payFull" class="btn btn-emerald" href="'+payOnSite(offer.learningType,offer.cohort,offer.currency)+'">Pay through Secure Payments (Bachs) ↗</a><p><b>Prefer instalments?</b><br>'+offer.part+' upfront (50%) and '+offer.part+' (50%) one month after your first payment. '+(i===2?'You can also arrange two payments of US$175 for the balance. ':'')+'Full tuition due: '+offer.total+'.</p><a class="btn btn-secondary" href="'+whatsapp(offer.total,offer.part)+'" rel="noopener" target="_blank">Arrange instalments on WhatsApp ↗</a>';
+  content='<strong id="total">'+offer.total+'</strong><small>Full payment</small><a id="payFull" class="btn btn-emerald" href="'+payOnSite(offer.learningType,offer.cohort,offer.currency)+'">Pay through Secure Payments (Bachs) ↗</a><p><b>Prefer instalments?</b><br>'+offer.part+' upfront (50%) and '+offer.part+' (50%) one month after your first payment. '+(i===2?'You can also arrange two payments of US$175 for the balance. ':'')+'Full tuition due: '+offer.total+'.</p><a class="btn btn-emerald" href="'+payOnSite(offer.learningType,offer.cohort,offer.currency,'deposit')+'">Pay first half '+offer.part+' ↗</a><a class="btn btn-secondary" href="'+whatsapp(offer.total,offer.part)+'" rel="noopener" target="_blank">Ask about instalments on WhatsApp ↗</a>';
  }
  screen(plans[i],content+'<a class="btn btn-secondary" href="tel:+2348130896049">Call +234 813 089 6049</a>'+(i<2?action('vip','Compare VIP',true):'')+action('back','Return to plans',true));
  if(i<2)$('vip').onclick=()=>checkout(2);

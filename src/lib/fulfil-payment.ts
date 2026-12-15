@@ -1,7 +1,8 @@
 import { decideFulfilment } from "@/lib/bachs-signature";
 import { retrieveBachsCheckout } from "@/lib/bachs";
 import { grantCourseAccess } from "@/lib/grant-course-access";
-import { getPaymentByCheckoutId, getPaymentByReference, markPayment, type PaymentRow } from "@/lib/payments";
+import { getPaymentByCheckoutId, getPaymentByReference, listPaidPaymentsForUser, markPayment, type PaymentRow } from "@/lib/payments";
+import { masteryFullFee, paidToward } from "@/lib/tuition";
 
 export type FulfilInput = {
   eventType: string;
@@ -72,6 +73,20 @@ export async function fulfilPayment(input: FulfilInput): Promise<FulfilResult> {
   if (!confirmed) return "unverified";
 
   await markPayment(payment.reference, "paid", input.raw);
+  const fullFee =
+    payment.course_slug === "ai-mastery"
+      ? masteryFullFee(payment.learning_type, payment.preferred_cohort ?? "", payment.currency === "USD" ? "USD" : "NGN")
+      : null;
+  if (fullFee !== null) {
+    const paid = paidToward(
+      await listPaidPaymentsForUser(payment.clerk_user_id),
+      payment.course_slug,
+      payment.learning_type,
+      payment.preferred_cohort,
+      payment.currency,
+    );
+    if (paid < fullFee) return "marked";
+  }
   await grantCourseAccess(
     payment.clerk_user_id,
     payment.course_slug,

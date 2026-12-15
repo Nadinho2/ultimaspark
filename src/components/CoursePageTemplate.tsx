@@ -7,6 +7,7 @@ import type { CatalogueCourse } from "@/lib/catalogue";
 import type { CourseEnrollmentSnapshot } from "@/lib/course-enrollment";
 import type { LearningType } from "@/lib/learning-offers";
 import { PLANS, programmeWhatsApp } from "@/lib/ai-academy-programme";
+import { firstInstalment, formatTuition, masteryFullFee } from "@/lib/tuition";
 import { courseEnquiryMessage, formatNaira, whatsappHref } from "@/lib/site";
 
 function Detail({ label, value }: { label: string; value: string }) {
@@ -42,7 +43,7 @@ const CHECKOUT_ERRORS: Record<string, string> = {
   cohort: "That class option could not be opened. Choose the fee again.",
 };
 
-function masteryCheckout(planId: string, currency: "NGN" | "USD") {
+function masteryCheckout(planId: string, currency: "NGN" | "USD"): { learningType: LearningType; cohort: string } {
   if (planId === "vip") return { learningType: "one_on_one", cohort: "" };
   if (planId === "executive") return { learningType: "cohort", cohort: "Executive" };
   return { learningType: "cohort", cohort: "Feb 2027" };
@@ -159,11 +160,33 @@ export function CoursePageTemplate({
                         <input type="hidden" name="learningType" value={pay.learningType} />
                         <input type="hidden" name="cohort" value={pay.cohort} />
                         <input type="hidden" name="currency" value={payment.currency} />
+                        <input type="hidden" name="portion" value="full" />
                         <button
                           type="submit"
                           className="inline-flex w-full items-center justify-center rounded-lg bg-[#007755] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#034535]"
                         >
-                          {enrollment.isSignedIn ? `Pay ${payment.amount}` : `Sign in to pay ${payment.amount}`}
+                          {enrollment.isSignedIn ? `Pay ${payment.amount} in full` : `Sign in to pay ${payment.amount} in full`}
+                        </button>
+                      </form>
+                    );
+                  })}
+                  {plan.payments.map((payment) => {
+                    const currency = payment.currency === "USD" ? "USD" : "NGN";
+                    const pay = masteryCheckout(plan.id, currency);
+                    const full = masteryFullFee(pay.learningType, pay.cohort, currency);
+                    const half = full === null ? payment.amount : formatTuition(firstInstalment(full), currency);
+                    return (
+                      <form key={`${payment.currency}-deposit`} action={startCourseCheckout}>
+                        <input type="hidden" name="courseSlug" value={course.slug} />
+                        <input type="hidden" name="learningType" value={pay.learningType} />
+                        <input type="hidden" name="cohort" value={pay.cohort} />
+                        <input type="hidden" name="currency" value={payment.currency} />
+                        <input type="hidden" name="portion" value="deposit" />
+                        <button
+                          type="submit"
+                          className="inline-flex w-full items-center justify-center rounded-lg border border-[#007755] bg-white px-4 py-3 text-sm font-semibold text-[#007755] transition hover:bg-[#f3fbf7]"
+                        >
+                          {enrollment.isSignedIn ? `Pay first half ${half}` : `Sign in to pay first half ${half}`}
                         </button>
                       </form>
                     );

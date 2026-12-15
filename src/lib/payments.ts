@@ -137,6 +137,21 @@ export async function getPaymentByCheckoutId(checkoutId: string): Promise<Paymen
   return asRow(data);
 }
 
+export async function listPaidPaymentsForUser(clerkUserId: string): Promise<PaymentRow[]> {
+  try {
+    const supabase = client();
+    const { data, error } = await supabase
+      .from(PAYMENTS_TABLE)
+      .select("*")
+      .eq("clerk_user_id", clerkUserId)
+      .eq("status", "paid");
+    if (error) return [];
+    return (data ?? []).map(asRow).filter((row): row is PaymentRow => row !== null);
+  } catch {
+    return [];
+  }
+}
+
 export async function latestPaymentForUserCourse(
   clerkUserId: string,
   courseSlug: string,

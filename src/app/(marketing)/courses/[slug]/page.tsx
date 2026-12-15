@@ -35,7 +35,7 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
 
 export default async function CourseSlugPage(props: {
   params: Promise<Params>;
-  searchParams: Promise<{ start?: string; cohort?: string; currency?: string; checkout_error?: string }>;
+  searchParams: Promise<{ start?: string; cohort?: string; currency?: string; portion?: string; checkout_error?: string }>;
 }) {
   const { slug } = await props.params;
   if (RETIRED_COURSE_SLUGS.has(slug)) redirect("/courses/ai-mastery");
@@ -62,6 +62,7 @@ export default async function CourseSlugPage(props: {
     const resume = new URLSearchParams({ start });
     if (search.cohort) resume.set("cohort", search.cohort);
     if (search.currency) resume.set("currency", search.currency);
+    if (search.portion === "deposit" || search.portion === "balance") resume.set("portion", search.portion);
     const returnPath = `/courses/${course.slug}?${resume.toString()}`;
     if (!user && !userId) {
       redirect(`/sign-in?redirect_url=${encodeURIComponent(returnPath)}`);
@@ -72,6 +73,7 @@ export default async function CourseSlugPage(props: {
       formData.set("learningType", start);
       if (search.cohort) formData.set("cohort", search.cohort);
       if (search.currency) formData.set("currency", search.currency);
+      if (search.portion === "deposit" || search.portion === "balance") formData.set("portion", search.portion);
       await startCourseCheckout(formData);
     }
   }

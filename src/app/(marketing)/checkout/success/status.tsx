@@ -27,6 +27,14 @@ export function CheckoutStatus({ checkoutId }: { checkoutId: string }) {
       if (stopped) return;
       const learningType = body?.learningType && isLearningType(body.learningType) ? body.learningType : "self_paced";
       const copy = confirmingPaymentCopy(learningType, body?.cohort ?? null);
+      if (body?.status === "partial") {
+        setNote("Your first payment is saved. The lessons stay closed until the rest is paid. The remaining amount is on your dashboard.");
+        if (!redirected) {
+          redirected = true;
+          window.setTimeout(() => router.push("/dashboard"), 1600);
+        }
+        return;
+      }
       if (body?.status === "paid") {
         setNote(paidPaymentCopy(learningType, body?.cohort ?? null));
         if (!redirected) {

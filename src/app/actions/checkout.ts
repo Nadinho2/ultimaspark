@@ -4,11 +4,18 @@ import { auth, clerkClient } from "@clerk/nextjs/server";
 import { randomBytes } from "crypto";
 import { redirect } from "next/navigation";
 import { masteryUsdAmount } from "@/lib/ai-academy-programme";
+import { firstInstalment, masteryFullFee, paidToward } from "@/lib/tuition";
 import { createBachsCheckout } from "@/lib/bachs";
 import { getPublishedCourses } from "@/lib/catalogue";
 import { isLearningType, offerAmount, type LearningType } from "@/lib/learning-offers";
 import { rememberPendingCheckout } from "@/lib/pending-checkout";
-import { PaymentsUnavailableError, attachCheckout, insertPayment, latestPaymentForUserCourse } from "@/lib/payments";
+import {
+  PaymentsUnavailableError,
+  attachCheckout,
+  insertPayment,
+  latestPaymentForUserCourse,
+  listPaidPaymentsForUser,
+} from "@/lib/payments";
 import { SITE_URL } from "@/lib/site";
 
 export async function startCourseCheckout(formData: FormData) {
@@ -17,10 +24,13 @@ export async function startCourseCheckout(formData: FormData) {
   const cohort = String(formData.get("cohort") ?? "").trim();
   const learningType: LearningType = isLearningType(learningTypeRaw) ? learningTypeRaw : "self_paced";
   const currency = String(formData.get("currency") ?? "NGN").trim().toUpperCase() === "USD" ? "USD" : "NGN";
+  const portionRaw = String(formData.get("portion") ?? "full").trim();
+  const portion = portionRaw === "deposit" || portionRaw === "balance" ? portionRaw : "full";
   const { userId } = await auth();
   const resume = new URLSearchParams({ start: learningType });
   if (cohort) resume.set("cohort", cohort);
   if (currency === "USD") resume.set("currency", "USD");
+  if (portion !== "full") resume.set("portion", portion);
   const returnPath = `/courses/${courseSlug}?${resume.toString()}`;
   if (!userId) {
     redirect(`/sign-in?redirect_url=${encodeURIComponent(returnPath)}`);
@@ -46,6 +56,19 @@ export async function startCourseCheckout(formData: FormData) {
     redirect(`/courses/${courseSlug}?checkout_error=cohort`);
   }
 
+  const fullFee = courseSlug === "ai-mastery" ? masteryFullFee(learningType, cohort, currency) ?? amount : amount;
+  const alreadyPaid = paidToward(
+    await listPaidPaymentsForUser(userId),
+    courseSlug,
+    learningType,
+    learningType === "cohort" ? cohort : null,
+    currency,
+  );
+  let charge = fullFee;
+  if (courseSlug === "ai-mastery" && portion === "deposit" && alreadyPaid <= 0) charge = firstInstalment(fullFee);
+  else if (alreadyPaid > 0) charge = Math.max(fullFee - alreadyPaid, 0);
+  if (charge <= 0) redirect("/dashboard");
+
   const client = await clerkClient();
   const user = await client.users.getUser(userId);
   const enrolled = Array.isArray(user.publicMetadata.enrolledCourses)
@@ -57,7 +80,7 @@ export async function startCourseCheckout(formData: FormData) {
   if (
     existing?.status === "pending" &&
     existing.checkoutUrl &&
-    existing.amount_ngn === amount &&
+    existing.amount_ngn === charge &&
     existing.currency === currency
   ) {
     redirect(existing.checkoutUrl);
@@ -75,7 +98,7 @@ export async function startCourseCheckout(formData: FormData) {
       clerkUserId: userId,
       email,
       courseSlug,
-      amountNgn: amount,
+      amountNgn: charge,
       currency,
       learningType,
       preferredCohort: learningType === "cohort" ? cohort : null,
@@ -87,7 +110,7 @@ export async function startCourseCheckout(formData: FormData) {
 
   const created = await createBachsCheckout({
     reference,
-    amount,
+    amount: charge,
     currency,
     email,
     name: [user.firstName, user.lastName].filter(Boolean).join(" ") || email,
@@ -98,6 +121,7 @@ export async function startCourseCheckout(formData: FormData) {
       clerk_user_id: userId,
       learning_type: learningType,
       preferred_cohort: learningType === "cohort" ? cohort : "",
+      portion,
     },
   });
   if (!created.ok) {
@@ -116,7 +140,7 @@ export async function startCourseCheckout(formData: FormData) {
       reference,
       checkoutId: created.session.checkoutId,
       courseSlug,
-      amount,
+      amount: charge,
       currency,
       learningType,
       cohort: learningType === "cohort" ? cohort : null,

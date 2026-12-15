@@ -58,6 +58,35 @@ export async function rememberPendingCheckout(userId: string, item: PendingCheck
   });
 }
 
+export async function listPaidPendingCheckouts(userId: string): Promise<PendingCheckout[]> {
+  const client = await clerkClient();
+  const user = await client.users.getUser(userId);
+  const current = readMap(user.privateMetadata as Record<string, unknown>);
+  return Object.values(current).filter((item) => item.status === "paid");
+}
+
+export async function paidPendingToward(
+  userId: string,
+  courseSlug: string,
+  learningType: LearningType,
+  cohort: string | null,
+  currency: "NGN" | "USD",
+): Promise<number> {
+  const client = await clerkClient();
+  const user = await client.users.getUser(userId);
+  const current = readMap(user.privateMetadata as Record<string, unknown>);
+  return Object.values(current)
+    .filter(
+      (item) =>
+        item.status === "paid" &&
+        item.courseSlug === courseSlug &&
+        item.learningType === learningType &&
+        (item.cohort ?? "") === (cohort ?? "") &&
+        item.currency === currency,
+    )
+    .reduce((sum, item) => sum + item.amount, 0);
+}
+
 export async function findPendingCheckout(userId: string, checkoutId: string): Promise<PendingCheckout | null> {
   const client = await clerkClient();
   const user = await client.users.getUser(userId);

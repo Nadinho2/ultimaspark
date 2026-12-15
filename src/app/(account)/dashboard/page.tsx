@@ -31,6 +31,10 @@ import {
   topicNoteKey,
   topicVideoNoteKey,
 } from "@/lib/topic-notes-keys";
+import { startCourseCheckout } from "@/app/actions/checkout";
+import { listPaidPaymentsForUser, type PaymentRow } from "@/lib/payments";
+import { listPaidPendingCheckouts } from "@/lib/pending-checkout";
+import { formatTuition, masteryFullFee, paidToward } from "@/lib/tuition";
 
 export const dynamic = "force-dynamic";
 
@@ -86,6 +90,48 @@ export default async function DashboardPage() {
     (user.publicMetadata.claimedCertificates as string[] | undefined) ?? [];
 
   const isAdmin = userHasAdminRole(user);
+  const paidPayments = await listPaidPaymentsForUser(userId);
+  const clerkPaid = paidPayments.length > 0 ? [] : await listPaidPendingCheckouts(userId);
+  const ledger: PaymentRow[] = paidPayments.length > 0
+    ? paidPayments
+    : clerkPaid.map((item) => ({
+        id: item.reference,
+        reference: item.reference,
+        provider: "bachs",
+        checkout_id: item.checkoutId,
+        clerk_user_id: userId,
+        email: null,
+        course_slug: item.courseSlug,
+        amount_ngn: item.amount,
+        currency: item.currency,
+        status: "paid",
+        learning_type: item.learningType,
+        preferred_cohort: item.cohort,
+        created_at: "",
+        paid_at: null,
+        checkoutUrl: null,
+      }));
+  const balanceKeys = new Set<string>();
+  const openBalances = ledger.flatMap((payment) => {
+    const cohort = payment.preferred_cohort ?? "";
+    const key = `${payment.course_slug}|${payment.learning_type}|${cohort}|${payment.currency}`;
+    if (balanceKeys.has(key) || enrolledCourses.includes(payment.course_slug)) return [];
+    balanceKeys.add(key);
+    const full = payment.course_slug === "ai-mastery"
+      ? masteryFullFee(payment.learning_type, cohort, payment.currency === "USD" ? "USD" : "NGN")
+      : null;
+    if (!full) return [];
+    const paid = paidToward(ledger, payment.course_slug, payment.learning_type, payment.preferred_cohort, payment.currency);
+    if (paid <= 0 || paid >= full) return [];
+    return [{
+      courseSlug: payment.course_slug,
+      learningType: payment.learning_type,
+      cohort,
+      currency: payment.currency,
+      paid,
+      remaining: full - paid,
+    }];
+  });
 
   const allCourses = await getCourses();
 
@@ -141,6 +187,32 @@ export default async function DashboardPage() {
             Your courses, progress, and live recordings are here. Self-taught lessons stay open. A live cohort also shows that cohort’s classes.
           </p>
         </header>
+
+        {openBalances.length > 0 ? (
+          <section className="mb-8 space-y-3">
+            {openBalances.map((balance) => (
+              <div key={`${balance.courseSlug}-${balance.cohort}-${balance.currency}`} className="rounded-lg border border-[#e2e0db] bg-white p-5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">Instalment</p>
+                <h2 className="mt-2 text-xl font-extrabold text-[#1c1c1b]">
+                  {balance.cohort || "One-on-one"} · {balance.currency}
+                </h2>
+                <p className="mt-2 text-sm text-[#555]">
+                  You have paid {formatTuition(balance.paid, balance.currency)}. Pay {formatTuition(balance.remaining, balance.currency)} to open the lessons.
+                </p>
+                <form action={startCourseCheckout} className="mt-4">
+                  <input type="hidden" name="courseSlug" value={balance.courseSlug} />
+                  <input type="hidden" name="learningType" value={balance.learningType} />
+                  <input type="hidden" name="cohort" value={balance.cohort} />
+                  <input type="hidden" name="currency" value={balance.currency} />
+                  <input type="hidden" name="portion" value="balance" />
+                  <button type="submit" className="inline-flex rounded-lg bg-[#007755] px-4 py-3 text-sm font-semibold text-white hover:bg-[#034535]">
+                    Pay the remaining {formatTuition(balance.remaining, balance.currency)}
+                  </button>
+                </form>
+              </div>
+            ))}
+          </section>
+        ) : null}
 
         {hasAnyCourses && (
           <section className="mb-8">
