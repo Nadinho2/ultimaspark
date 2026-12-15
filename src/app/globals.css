@@ -66,10 +66,10 @@ body {
   --app-surface: #ffffff;
   --app-text-primary: #1c1c1b;
   --app-text-secondary: #555555;
-  --app-primary: #2563eb;
-  --app-spark: #2563eb;
-  --app-spark-ink: #1d4ed8;
-  --app-growth: #00b1a9;
+  --app-primary: #007755;
+  --app-spark: #00c9b1;
+  --app-spark-ink: #007755;
+  --app-growth: #007755;
   --app-border: #e2e0db;
 }
 

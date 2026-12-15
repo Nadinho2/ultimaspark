@@ -9,7 +9,7 @@ export function SocialLinks({ className = "", onDark = false }: { className?: st
             href={social.href}
             target="_blank"
             rel="noopener noreferrer"
-            className={`text-sm font-semibold underline-offset-4 hover:underline ${onDark ? "text-white" : "text-[#2563eb]"}`}
+            className={`text-sm font-semibold underline-offset-4 hover:underline ${onDark ? "text-white" : "text-[#007755]"}`}
           >
             {social.label}
             <span className={`font-normal ${onDark ? "text-white/60" : "text-[#555]"}`}> {social.handle}</span>

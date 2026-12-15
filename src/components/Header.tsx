@@ -78,7 +78,7 @@ export function Header({
                 key={item.href}
                 href={item.href}
                 aria-current={current ? "page" : undefined}
-                className={current ? "text-[#2563eb]" : "text-[#1c1c1b] transition-colors hover:text-[#2563eb]"}
+                className={current ? "text-[#007755]" : "text-[#1c1c1b] transition-colors hover:text-[#007755]"}
               >
                 {item.label}
               </Link>
@@ -89,7 +89,7 @@ export function Header({
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <Link
             href="/courses"
-            className="hidden rounded-lg bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] sm:inline-flex"
+            className="hidden rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#034535] sm:inline-flex"
           >
             Explore courses
           </Link>
@@ -125,7 +125,7 @@ export function Header({
       <div className="px-4 pb-3 sm:hidden">
         <Link
           href="/courses"
-          className="flex w-full items-center justify-center rounded-lg bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white"
+          className="flex w-full items-center justify-center rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white"
         >
           Explore courses
         </Link>

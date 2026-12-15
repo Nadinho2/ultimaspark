@@ -2,9 +2,9 @@ import Link from "next/link";
 import type { CatalogueCourse } from "@/lib/catalogue";
 
 const COVERS: Record<string, string> = {
-  AI: "from-[#1d4ed8] to-[#1e3a8a]",
+  AI: "from-[#007755] to-[#034535]",
   Automation: "from-[#0f766e] to-[#134e4a]",
-  Coding: "from-[#ea580c] to-[#9a3412]",
+  Coding: "from-[#059669] to-[#065f46]",
 };
 
 export function lessonCount(course: CatalogueCourse) {
@@ -12,7 +12,7 @@ export function lessonCount(course: CatalogueCourse) {
 }
 
 function coverClass(category: string) {
-  return COVERS[category] ?? "from-[#2563eb] to-[#1e3a8a]";
+  return COVERS[category] ?? "from-[#007755] to-[#034535]";
 }
 
 export function CourseCard({ course }: { course: CatalogueCourse }) {
@@ -28,10 +28,10 @@ export function CourseCard({ course }: { course: CatalogueCourse }) {
           // eslint-disable-next-line @next/next/no-img-element
           <img src={course.coverImageUrl} alt="" className="h-full w-full object-cover" />
         ) : (
-          <p className="absolute bottom-3 left-3 text-sm font-semibold text-white/90">{course.category || "Course"}</p>
+          <p className="absolute bottom-3 left-3 text-sm font-semibold text-white">{course.category || "Course"}</p>
         )}
         {badge ? (
-          <span className="absolute left-3 top-3 rounded bg-[#00b1a9] px-2 py-1 text-[11px] font-semibold text-white">
+          <span className="absolute left-3 top-3 rounded bg-white px-2 py-1 text-[11px] font-semibold text-[#007755]">
             {badge}
           </span>
         ) : null}
@@ -42,9 +42,9 @@ export function CourseCard({ course }: { course: CatalogueCourse }) {
         ) : null}
       </div>
       <div className="flex flex-1 flex-col gap-4 p-4">
-        <p className={`text-sm font-semibold ${priceIsSet ? "text-[#fa7500]" : "text-[#555]"}`}>{course.startingPriceLabel}</p>
+        <p className={`text-sm font-semibold ${priceIsSet ? "text-[#007755]" : "text-[#555]"}`}>{course.startingPriceLabel}</p>
         <h3 className="mt-2 line-clamp-2 text-base font-semibold leading-snug text-[#1c1c1b]">
-          <Link href={`/courses/${course.slug}`} className="hover:text-[#2563eb]">
+          <Link href={`/courses/${course.slug}`} className="hover:text-[#007755]">
             {course.title}
           </Link>
         </h3>
@@ -55,7 +55,7 @@ export function CourseCard({ course }: { course: CatalogueCourse }) {
         </ul>
         <Link
           href={`/courses/${course.slug}`}
-          className="mt-auto inline-flex w-full items-center justify-center rounded-lg bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#1d4ed8]"
+          className="mt-auto inline-flex w-full items-center justify-center rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#034535]"
         >
           View course
         </Link>

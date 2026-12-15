@@ -19,7 +19,7 @@ function SubmitButton() {
   return (
     <button
       type="submit"
-        className="h-10 rounded-lg bg-[#2563eb] px-4 text-sm font-semibold text-white transition hover:bg-[#1d4ed8] disabled:opacity-70"
+        className="h-10 rounded-lg bg-[#007755] px-4 text-sm font-semibold text-white transition hover:bg-[#034535] disabled:opacity-70"
       disabled={pending}
     >
       {pending ? "Subscribing..." : "Subscribe"}
@@ -38,7 +38,7 @@ export function FooterNewsletterForm() {
             name="email"
             type="email"
             placeholder="Email address"
-            className="h-10 w-full rounded-lg border border-white/20 bg-white px-3 text-sm text-[#1c1c1b] placeholder:text-[#555] outline-none focus:border-[#2563eb]"
+            className="h-10 w-full rounded-lg border border-white/20 bg-white px-3 text-sm text-[#1c1c1b] placeholder:text-[#555] outline-none focus:border-[#007755]"
             required
           />
           <SubmitButton />

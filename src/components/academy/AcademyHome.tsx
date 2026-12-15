@@ -72,7 +72,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
       <section className="bg-[#f1f2f8]">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:py-16">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#2563eb]">UltimaSpark Academy</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">UltimaSpark Academy</p>
             <h1 className="mt-3 max-w-xl text-4xl font-bold leading-tight text-[#1c1c1b] sm:text-5xl sm:leading-[1.15]">
               Build real skills with courses in AI, automation, and coding
             </h1>
@@ -82,7 +82,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
                 href="/courses"
-                className="inline-flex items-center justify-center rounded-lg bg-[#2563eb] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#1d4ed8]"
+                className="inline-flex items-center justify-center rounded-lg bg-[#007755] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#034535]"
               >
                 Explore courses
               </Link>
@@ -110,12 +110,12 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
       </section>
 
       <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
-        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#2563eb]">Why learners stay</p>
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">Why learners stay</p>
         <h2 className="mt-2 text-3xl font-bold text-[#1c1c1b]">Everything for the course is in one place</h2>
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {reasons.map((item) => (
             <li key={item.title}>
-              <item.icon className="h-6 w-6 text-[#2563eb]" aria-hidden />
+              <item.icon className="h-6 w-6 text-[#007755]" aria-hidden />
               <h3 className="mt-3 text-lg font-semibold">{item.title}</h3>
               <p className="mt-2 text-sm leading-6 text-[#555]">{item.body}</p>
             </li>
@@ -132,7 +132,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
                 <Link
                   key={category}
                   href={`/courses?category=${encodeURIComponent(category)}#catalogue`}
-                  className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#1c1c1b] ring-1 ring-[#e2e0db] transition hover:ring-[#2563eb]"
+                  className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#1c1c1b] ring-1 ring-[#e2e0db] transition hover:ring-[#007755]"
                 >
                   {category}
                 </Link>
@@ -152,10 +152,10 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
         <div className="mx-auto max-w-6xl px-4 py-14 md:px-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#2563eb]">Catalogue</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">Catalogue</p>
               <h2 className="mt-2 text-3xl font-bold">Explore courses</h2>
             </div>
-            <Link href="/courses" className="text-sm font-semibold text-[#2563eb] hover:underline">
+            <Link href="/courses" className="text-sm font-semibold text-[#007755] hover:underline">
               Browse all courses
             </Link>
           </div>
@@ -173,7 +173,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
 
       <section id="paths" className="scroll-mt-24 bg-[#f1f2f8]">
         <div className="mx-auto max-w-6xl px-4 py-14 md:px-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#2563eb]">How you learn</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">How you learn</p>
           <h2 className="mt-2 text-3xl font-bold">Choose a way to study</h2>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#555]">
             These are not separate schools. They are the ways a course can be taken. A course page only offers the options that have a price.
@@ -182,7 +182,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
             {paths.map((path) => (
               <article key={path.title} className="flex flex-col rounded-lg border border-[#e2e0db] bg-white p-5">
                 <div className="flex h-6 items-center justify-between gap-3">
-                  <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[#2563eb]">{path.kicker}</p>
+                  <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[#007755]">{path.kicker}</p>
                   {path.badge ? (
                     <span className="rounded bg-[#ed0014] px-2 py-1 text-[11px] font-semibold text-white">{path.badge}</span>
                   ) : (
@@ -191,7 +191,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
                 </div>
                 <h3 className="mt-3 text-2xl font-bold">{path.title}</h3>
                 <p className="mt-2 text-sm leading-6 text-[#555]">{path.body}</p>
-                <p className={`mt-4 text-lg font-semibold ${path.price !== null ? "text-[#fa7500]" : "text-[#555]"}`}>
+                <p className={`mt-4 text-lg font-semibold ${path.price !== null ? "text-[#007755]" : "text-[#555]"}`}>
                   {path.price !== null ? `From ${formatNaira(path.price)}` : "No fee published yet"}
                 </p>
                 <ul className="mt-4 flex-1 space-y-2 text-sm">
@@ -200,7 +200,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
                   ) : (
                     path.matches.map((course) => (
                       <li key={course.slug}>
-                        <Link href={`/courses/${course.slug}`} className="font-semibold text-[#1c1c1b] hover:text-[#2563eb]">
+                        <Link href={`/courses/${course.slug}`} className="font-semibold text-[#1c1c1b] hover:text-[#007755]">
                           {course.title}
                         </Link>
                       </li>
@@ -209,7 +209,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
                 </ul>
                 <Link
                   href="/courses"
-                  className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-[#2563eb] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1d4ed8]"
+                  className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#034535]"
                 >
                   See courses
                 </Link>
@@ -221,7 +221,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
 
       <section className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 md:px-6 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#2563eb]">The academy</p>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">The academy</p>
           <h2 className="mt-2 text-3xl font-bold">What is on the site today</h2>
           <p className="mt-3 text-sm leading-6 text-[#555]">
             These counts come from the published courses and coaches. They are not estimates.
@@ -246,10 +246,10 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
         <div className="mx-auto max-w-6xl px-4 py-14 md:px-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#2563eb]">Instructors</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">Instructors</p>
               <h2 className="mt-2 text-3xl font-bold">Learn from the coaches</h2>
             </div>
-            <Link href="/coaches" className="text-sm font-semibold text-[#2563eb] hover:underline">
+            <Link href="/coaches" className="text-sm font-semibold text-[#007755] hover:underline">
               All coaches
             </Link>
           </div>
@@ -266,7 +266,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={coach.photoUrl} alt="" className="h-16 w-16 rounded-lg object-cover" />
                     ) : (
-                      <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-[#2563eb] text-xl font-bold text-white">
+                      <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-[#007755] text-xl font-bold text-white">
                         {initial}
                       </div>
                     )}
@@ -275,7 +275,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
                     <p className="mt-2 text-sm text-[#555]">
                       {teaching.length} {teaching.length === 1 ? "course" : "courses"}
                     </p>
-                    <Link href={`/coaches#${coach.id}`} className="mt-3 inline-flex text-sm font-semibold text-[#2563eb] hover:underline">
+                    <Link href={`/coaches#${coach.id}`} className="mt-3 inline-flex text-sm font-semibold text-[#007755] hover:underline">
                       View profile
                     </Link>
                   </li>

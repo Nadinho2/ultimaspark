@@ -19,7 +19,7 @@ export default async function CoursesPage({
 
   return (
     <section id="catalogue" className="scroll-mt-28 space-y-4">
-      <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#2563eb]">Catalogue</p>
+      <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">Catalogue</p>
       <h1 className="text-3xl font-bold tracking-tight text-[#1c1c1b] sm:text-4xl">
         {category ? category : "All courses"}
       </h1>

@@ -5,7 +5,7 @@ export const metadata = {
 export default function UserProfilePage() {
   return (
     <section className="text-[#1c1c1b]">
-      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2563eb]">Account</p>
+      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#007755]">Account</p>
       <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[#1c1c1b]">
         Profile
       </h1>

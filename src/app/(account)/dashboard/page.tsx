@@ -133,7 +133,7 @@ export default async function DashboardPage() {
     <section className="text-[#1c1c1b]">
       <div className="mx-auto max-w-5xl">
         <header className="mb-10">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2563eb]">Your learning</p>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#007755]">Your learning</p>
           <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[#1c1c1b] sm:text-5xl">
             Welcome back, {displayName}
           </h1>
@@ -203,7 +203,7 @@ export default async function DashboardPage() {
               <>
                 {subscriptionCourses.length > 0 && (
                   <div className="space-y-4">
-                    <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#2563eb]">
+                    <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#007755]">
                       Self-taught lessons
                     </h3>
                     {subscriptionCourses.map((course) => {
@@ -366,7 +366,7 @@ export default async function DashboardPage() {
 
                 {cohortCourses.length > 0 && (
                   <div className="space-y-4">
-                    <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#2563eb]">
+                    <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#007755]">
                       Live cohort
                     </h3>
                     {cohortCourses.map((course) => {
@@ -574,7 +574,7 @@ export default async function DashboardPage() {
 
           <aside className="space-y-4">
             <div className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] p-6 shadow-[0_8px_24px_rgba(3,69,53,0.06)]">
-              <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#2563eb]">
+              <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#007755]">
                 Quick links
               </h2>
               <ul className="mt-3 space-y-2 text-sm text-[#555555]">
@@ -615,7 +615,7 @@ export default async function DashboardPage() {
                 </p>
                 <a
                   href="/courses"
-                  className="mt-3 inline-flex items-center justify-center rounded-xl bg-[#2563eb] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
+                  className="mt-3 inline-flex items-center justify-center rounded-xl bg-[#007755] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#034535]"
                 >
                   Browse Courses
                 </a>
