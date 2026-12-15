@@ -654,5 +654,160 @@
     "priceSelfPacedNgn": null,
     "groupEnabled": false,
     "oneOnOneEnabled": false
+  },
+  {
+    "slug": "ai-mastery",
+    "title": "AI Implementation & Automation Mastery",
+    "description": "11 weeks with Chibueze. Launch a website, produce an AI advert with original music, and build agents that handle customer enquiries.",
+    "weeks": 11,
+    "weeksDetail": [
+      {
+        "title": "Generative AI and Prompting",
+        "summary": "Give AI clear instructions, add the context it needs and check the result before you use it.",
+        "topics": [
+          {
+            "id": "ai-mastery-week-1-topic-1",
+            "title": "Generative AI and Prompting",
+            "subtopics": []
+          }
+        ]
+      },
+      {
+        "title": "AI Animation, AI Music, UGC, YouTube Automation and Editing",
+        "summary": "Create user-generated content such as product demos and unboxing videos. Turn a script into animated scenes, compose original music with AI and edit the footage into a finished video.",
+        "topics": [
+          {
+            "id": "ai-mastery-week-2-topic-1",
+            "title": "AI Animation, AI Music, UGC, YouTube Automation and Editing",
+            "subtopics": []
+          }
+        ]
+      },
+      {
+        "title": "Business Processes, Problem Identification and Cost Economics",
+        "summary": "Map how a business gets work done, identify bottlenecks and decide which tasks need human judgement.",
+        "topics": [
+          {
+            "id": "ai-mastery-week-3-topic-1",
+            "title": "Business Processes, Problem Identification and Cost Economics",
+            "subtopics": []
+          }
+        ]
+      },
+      {
+        "title": "Workflow Automation with n8n",
+        "summary": "Connect forms, email, databases, landing pages and dashboards in n8n.",
+        "topics": [
+          {
+            "id": "ai-mastery-week-4-topic-1",
+            "title": "Workflow Automation with n8n",
+            "subtopics": []
+          }
+        ]
+      },
+      {
+        "title": "RAG Agents and AI Voice Calls",
+        "summary": "Build an agent that looks up answers in your business documents, and a voice assistant that can book appointments or pass an enquiry to a person.",
+        "topics": [
+          {
+            "id": "ai-mastery-week-5-topic-1",
+            "title": "RAG Agents and AI Voice Calls",
+            "subtopics": []
+          }
+        ]
+      },
+      {
+        "title": "AI Agents and Smart Assistants with Claude Code and ChatGPT",
+        "summary": "Build assistants that sort email, prepare reports and support marketing, and flag errors for your approval.",
+        "topics": [
+          {
+            "id": "ai-mastery-week-6-topic-1",
+            "title": "AI Agents and Smart Assistants with Claude Code and ChatGPT",
+            "subtopics": []
+          }
+        ]
+      },
+      {
+        "title": "Vibe Coding (Build Websites and Apps with AI)",
+        "summary": "Use AI to build portfolio, e-commerce and business websites. Set up forms, logins and permissions, then publish.",
+        "topics": [
+          {
+            "id": "ai-mastery-week-7-topic-1",
+            "title": "Vibe Coding (Build Websites and Apps with AI)",
+            "subtopics": []
+          }
+        ]
+      },
+      {
+        "title": "Introduction to AI Governance",
+        "summary": "Set limits on what AI can access and do, protect sensitive data and keep a record of important actions.",
+        "topics": [
+          {
+            "id": "ai-mastery-week-8-topic-1",
+            "title": "Introduction to AI Governance",
+            "subtopics": []
+          }
+        ]
+      },
+      {
+        "title": "Systems Engineering and Deployment",
+        "summary": "Track changes with GitHub, run connected services with Docker Compose and take a build from your computer to a live server.",
+        "topics": [
+          {
+            "id": "ai-mastery-week-9-topic-1",
+            "title": "Systems Engineering and Deployment",
+            "subtopics": []
+          }
+        ]
+      },
+      {
+        "title": "Testing and Error Handling",
+        "summary": "Test messy data, duplicate submissions and unresponsive tools. Build checks that catch errors.",
+        "topics": [
+          {
+            "id": "ai-mastery-week-10-topic-1",
+            "title": "Testing and Error Handling",
+            "subtopics": []
+          }
+        ]
+      },
+      {
+        "title": "Monetisation and Business Consultation",
+        "summary": "Package your skills into services, price projects and explain their value to clients.",
+        "topics": [
+          {
+            "id": "ai-mastery-week-11-topic-1",
+            "title": "Monetisation and Business Consultation",
+            "subtopics": []
+          }
+        ]
+      }
+    ],
+    "summary": "Live classes or self-taught lessons. Launch a website, an AI advert, and an agent that handles enquiries.",
+    "category": "AI",
+    "level": "Beginner",
+    "duration": "11 weeks",
+    "format": "Live class or self-taught",
+    "schedule": "General Cohort starts 27 February 2027. Google Meet, two or three times a week.",
+    "priceGroupNgn": 200000,
+    "priceOneOnOneNgn": null,
+    "groupEnabled": true,
+    "oneOnOneEnabled": false,
+    "selfPacedEnabled": true,
+    "priceSelfPacedNgn": null,
+    "featured": false,
+    "displayOrder": 5,
+    "published": true,
+    "coachId": "chibz",
+    "audience": "People building systems for their own business, for clients, or for a YouTube workflow.",
+    "outcomes": [
+      "A live website that collects enquiries",
+      "An AI advert with original music, visuals and a voiceover",
+      "An agent that sorts enquiries and drafts replies for approval"
+    ],
+    "faq": [],
+    "cohorts": [
+      "Feb 2027"
+    ]
   }
 ]

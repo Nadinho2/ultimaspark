@@ -1,4 +1,6 @@
 import { ProgrammeHome } from "@/components/ai-academy/ProgrammeHome";
+import { isBachsConfigured } from "@/lib/bachs";
+import { getPublishedCourses } from "@/lib/catalogue";
 import { pageMetadata } from "@/lib/site";
 
 export const metadata = pageMetadata({
@@ -9,6 +11,15 @@ export const metadata = pageMetadata({
   path: "/",
 });
 
-export default function HomePage() {
-  return <ProgrammeHome displayClass="font-sans tracking-tight" />;
+export default async function HomePage() {
+  const mastery = (await getPublishedCourses()).find((course) => course.slug === "ai-mastery");
+  return (
+    <ProgrammeHome
+      displayClass="font-sans tracking-tight"
+      bachsReady={isBachsConfigured()}
+      selfPacedNgn={mastery?.selfPacedEnabled ? mastery.priceSelfPacedNgn : null}
+      cohortNgn={mastery?.groupEnabled ? mastery.priceGroupNgn : null}
+      cohortName={mastery?.cohorts[0] ?? "Feb 2027"}
+    />
+  );
 }

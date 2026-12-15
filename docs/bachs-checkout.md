@@ -45,6 +45,16 @@ npm run seed:courses
 
 If the columns are missing, the public pages still read the JSON on each course. Checkout cannot store a payment until this migration has been applied.
 
+## Programme homepage
+
+The homepage sells **AI Implementation & Automation Mastery** (`ai-mastery`).
+
+- **General Cohort** uses this checkout at the naira price on the course (early bird ₦200,000) and cohort `Feb 2027`. A confirmed payment sets `enrollmentTypes` to `cohort`.
+- **Self-taught** uses the same checkout once `price_self_paced_ngn` is saved. Until then the button asks on WhatsApp. A confirmed payment sets `enrollmentTypes` to `subscription`.
+- Dollar payments and instalments stay on WhatsApp. They do not open lessons by themselves.
+
+If Supabase already has courses, this new course is still read from `data/courses.json` until you run `npm run seed:courses`.
+
 ## 4. Turn on a course
 
 Admin → Subscription videos → open the course → **Public catalogue**:

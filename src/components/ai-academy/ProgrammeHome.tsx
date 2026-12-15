@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { startCourseCheckout } from "@/app/actions/checkout";
 import {
   AUDIENCE,
   BY_HAND,
@@ -27,7 +28,21 @@ const card = "rounded-2xl border border-[#b4decc] bg-[#f7fffb] p-5 shadow-[0_8px
 const btn = "inline-flex items-center justify-center rounded-xl bg-[#124cc0] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#082f87]";
 const btnGhost = "inline-flex items-center justify-center rounded-xl border border-[#92afe1] bg-white px-5 py-3 text-sm font-semibold text-[#134abb]";
 
-export function ProgrammeHome({ displayClass }: { displayClass: string }) {
+const MASTERY_SLUG = "ai-mastery";
+
+export function ProgrammeHome({
+  displayClass,
+  bachsReady,
+  selfPacedNgn,
+  cohortNgn,
+  cohortName,
+}: {
+  displayClass: string;
+  bachsReady: boolean;
+  selfPacedNgn: number | null;
+  cohortNgn: number | null;
+  cohortName: string;
+}) {
   const [planId, setPlanId] = useState<(typeof PLANS)[number]["id"] | null>(null);
   const [hours, setHours] = useState(6);
   const plan = PLANS.find((item) => item.id === planId) ?? null;
@@ -201,9 +216,70 @@ export function ProgrammeHome({ displayClass }: { displayClass: string }) {
       <section id="plans">
         <Label>Payment is open now</Label>
         <h2 className={`${displayClass} mt-2 text-4xl font-extrabold tracking-tight text-[#003b39] sm:text-5xl`}>Fees and instalments</h2>
-        <div className="mt-6 grid gap-3 lg:grid-cols-3">
-          {PLANS.map((item) => (
-            <article key={item.id} className={`${card} ${item.id === "general" ? "border-2 border-[#008364]" : ""} ${item.id === "vip" ? "bg-[#f0fff6]" : ""}`}>
+        <div className="mt-6 grid gap-3 lg:grid-cols-2">
+          <article className={card}>
+            <Label>Lessons only</Label>
+            <h3 className="mt-2 text-xl font-semibold text-[#003b39]">Self-taught</h3>
+            <p className="mt-3 text-sm leading-relaxed text-[#294a59]">
+              The lesson library, with no live class. Access does not expire once payment is confirmed.
+            </p>
+            {bachsReady && selfPacedNgn !== null ? (
+              <form action={startCourseCheckout} className="mt-4">
+                <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
+                <input type="hidden" name="learningType" value="self_paced" />
+                <button type="submit" className={`${btn} w-full`}>
+                  Pay ₦{selfPacedNgn.toLocaleString("en-NG")} and start
+                </button>
+              </form>
+            ) : (
+              <a
+                href={programmeWhatsApp("Hello Chibueze, I want the self-taught lessons for AI Implementation and Automation Mastery. What is the fee?")}
+                className={`${btnGhost} mt-4 w-full`}
+              >
+                Ask for the self-taught fee
+              </a>
+            )}
+            <p className="mt-3 text-xs leading-relaxed text-[#294a59]">
+              {selfPacedNgn === null
+                ? "A self-taught price is not published yet. The live class is the General Cohort."
+                : "You sign in if you need to. Lessons open when Bachs confirms the payment."}
+            </p>
+          </article>
+          <article className={`${card} border-2 border-[#008364]`}>
+            <Label>Live cohort · up to 30</Label>
+            <h3 className="mt-2 text-xl font-semibold text-[#003b39]">General Cohort</h3>
+            <p className={`${displayClass} mt-3 text-4xl font-extrabold text-[#007755]`}>
+              {cohortNgn !== null ? `₦${cohortNgn.toLocaleString("en-NG")}` : "₦200,000"}
+            </p>
+            <p className="text-sm font-semibold text-[#007755]">Early bird · starts {PROGRAMME.startLabel}</p>
+            <p className="mt-3 text-sm leading-relaxed text-[#294a59]">
+              Live classes with the {cohortName} cohort. Lessons open when Bachs confirms the naira payment.
+            </p>
+            {bachsReady && cohortNgn !== null ? (
+              <form action={startCourseCheckout} className="mt-4">
+                <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
+                <input type="hidden" name="learningType" value="cohort" />
+                <input type="hidden" name="cohort" value={cohortName} />
+                <button type="submit" className={`${btn} w-full`}>
+                  Pay and enrol
+                </button>
+              </form>
+            ) : (
+              <button type="button" onClick={() => setPlanId("general")} className={`${btn} mt-4 w-full`}>
+                Enrol in General
+              </button>
+            )}
+            <a
+              href={programmeWhatsApp("Hello Chibueze, I would like to join the General Cohort. I want to pay in dollars or in two instalments.")}
+              className="mt-3 block text-sm font-semibold text-[#154dbc]"
+            >
+              Dollars or instalments on WhatsApp
+            </a>
+          </article>
+        </div>
+        <div className="mt-3 grid gap-3 lg:grid-cols-2">
+          {PLANS.filter((item) => item.id !== "general").map((item) => (
+            <article key={item.id} className={`${card} ${item.id === "vip" ? "bg-[#f0fff6]" : ""}`}>
               <Label>{item.kicker}</Label>
               <h3 className="mt-2 text-xl font-semibold text-[#003b39]">{item.title}</h3>
               <p className={`${displayClass} mt-3 text-4xl font-extrabold text-[#007755]`}>{item.price}</p>

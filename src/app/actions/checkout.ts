@@ -79,7 +79,7 @@ export async function startCourseCheckout(formData: FormData) {
     email,
     name: [user.firstName, user.lastName].filter(Boolean).join(" ") || email,
     successUrl: `${SITE_URL}/checkout/success`,
-    cancelUrl: `${SITE_URL}/courses/${courseSlug}`,
+    cancelUrl: courseSlug === "ai-mastery" ? `${SITE_URL}/` : `${SITE_URL}/courses/${courseSlug}`,
     metadata: {
       course_slug: courseSlug,
       clerk_user_id: userId,
