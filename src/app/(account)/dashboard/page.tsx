@@ -130,23 +130,23 @@ export default async function DashboardPage() {
   };
 
   return (
-    <section className="text-[#003b39]">
+    <section className="text-[#1c1c1b]">
       <div className="mx-auto max-w-5xl">
         <header className="mb-10">
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#007755]">Your learning</p>
-          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[#003b39] sm:text-5xl">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#2563eb]">Your learning</p>
+          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[#1c1c1b] sm:text-5xl">
             Welcome back, {displayName}
           </h1>
-          <p className="mt-3 max-w-2xl text-sm text-[#294a59] sm:text-base">
+          <p className="mt-3 max-w-2xl text-sm text-[#555555] sm:text-base">
             Your courses, progress, and live recordings are here. Self-taught lessons stay open. A live cohort also shows that cohort’s classes.
           </p>
         </header>
 
         {hasAnyCourses && (
           <section className="mb-8">
-            <Card className="rounded-2xl border border-[#b4decc] bg-[#f7fffb] shadow-[0_8px_24px_rgba(3,69,53,0.06)]">
+            <Card className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] shadow-[0_8px_24px_rgba(3,69,53,0.06)]">
               <CardHeader>
-                <CardTitle className="text-[#003b39]">Progress Overview</CardTitle>
+                <CardTitle className="text-[#1c1c1b]">Progress Overview</CardTitle>
                 <CardDescription className="text-text-secondary">
                   Snapshot of your progress across enrolled courses.
                 </CardDescription>
@@ -193,7 +193,7 @@ export default async function DashboardPage() {
 
         <div className="grid gap-8 lg:grid-cols-[2fr,1fr]">
           <section className="space-y-6">
-            <h2 className="text-2xl font-extrabold tracking-tight text-[#003b39]">My courses</h2>
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#1c1c1b]">My courses</h2>
 
             {!hasAnyCourses ? (
               <p className="mt-2 text-sm text-text-secondary sm:text-base">
@@ -203,7 +203,7 @@ export default async function DashboardPage() {
               <>
                 {subscriptionCourses.length > 0 && (
                   <div className="space-y-4">
-                    <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#007755]">
+                    <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#2563eb]">
                       Self-taught lessons
                     </h3>
                     {subscriptionCourses.map((course) => {
@@ -228,9 +228,9 @@ export default async function DashboardPage() {
                       return (
                         <div
                           key={`subscription-${course.slug}`}
-                          className="rounded-2xl border border-[#b4decc] bg-[#f7fffb] p-6 shadow-[0_8px_24px_rgba(3,69,53,0.06)]"
+                          className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] p-6 shadow-[0_8px_24px_rgba(3,69,53,0.06)]"
                         >
-                          <h4 className="text-xl font-extrabold tracking-tight text-[#003b39]">
+                          <h4 className="text-xl font-extrabold tracking-tight text-[#1c1c1b]">
                             {course.title}
                           </h4>
                           {enrollmentTypes[course.slug] === "one_on_one" ? (
@@ -366,7 +366,7 @@ export default async function DashboardPage() {
 
                 {cohortCourses.length > 0 && (
                   <div className="space-y-4">
-                    <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#007755]">
+                    <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#2563eb]">
                       Live cohort
                     </h3>
                     {cohortCourses.map((course) => {
@@ -407,9 +407,9 @@ export default async function DashboardPage() {
                       return (
                         <div
                           key={`cohort-${course.slug}`}
-                          className="rounded-2xl border border-[#b4decc] bg-[#f7fffb] p-6 shadow-[0_8px_24px_rgba(3,69,53,0.06)]"
+                          className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] p-6 shadow-[0_8px_24px_rgba(3,69,53,0.06)]"
                         >
-                          <h4 className="text-xl font-extrabold tracking-tight text-[#003b39]">
+                          <h4 className="text-xl font-extrabold tracking-tight text-[#1c1c1b]">
                             {course.title}
                             {cohortAssignments[course.slug] ? ` · ${cohortAssignments[course.slug]}` : ""}
                           </h4>
@@ -573,11 +573,11 @@ export default async function DashboardPage() {
           </section>
 
           <aside className="space-y-4">
-            <div className="rounded-2xl border border-[#b4decc] bg-[#f7fffb] p-6 shadow-[0_8px_24px_rgba(3,69,53,0.06)]">
-              <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#007755]">
+            <div className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] p-6 shadow-[0_8px_24px_rgba(3,69,53,0.06)]">
+              <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#2563eb]">
                 Quick links
               </h2>
-              <ul className="mt-3 space-y-2 text-sm text-[#294a59]">
+              <ul className="mt-3 space-y-2 text-sm text-[#555555]">
                 <li>
                   <a
                     href="/user"
@@ -606,7 +606,7 @@ export default async function DashboardPage() {
             </div>
 
             {!hasAnyCourses && (
-              <div className="rounded-2xl border border-[#b4decc] bg-[#f7fffb] p-6 text-sm text-[#294a59] shadow-[0_8px_24px_rgba(3,69,53,0.06)]">
+              <div className="rounded-2xl border border-[#e2e0db] bg-[#ffffff] p-6 text-sm text-[#555555] shadow-[0_8px_24px_rgba(3,69,53,0.06)]">
                 <p className="font-medium text-text-primary">
                   No active enrollments yet
                 </p>
@@ -615,7 +615,7 @@ export default async function DashboardPage() {
                 </p>
                 <a
                   href="/courses"
-                  className="mt-3 inline-flex items-center justify-center rounded-xl bg-[#124cc0] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#082f87]"
+                  className="mt-3 inline-flex items-center justify-center rounded-xl bg-[#2563eb] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1d4ed8]"
                 >
                   Browse Courses
                 </a>

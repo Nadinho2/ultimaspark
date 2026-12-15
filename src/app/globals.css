@@ -62,16 +62,15 @@ body {
 }
 
 :root {
-  --app-bg: #f9fafb;
+  --app-bg: #ffffff;
   --app-surface: #ffffff;
-  --app-text-primary: #111827;
-  --app-text-secondary: #4b5563;
-  --app-primary: #047857;
-  --app-spark: #00C9B1;
-  /* Small labels on light backgrounds. #0f766e is about 5.5:1 on white. */
-  --app-spark-ink: #0f766e;
-  --app-growth: #059669;
-  --app-border: #d1d5db;
+  --app-text-primary: #1c1c1b;
+  --app-text-secondary: #555555;
+  --app-primary: #2563eb;
+  --app-spark: #2563eb;
+  --app-spark-ink: #1d4ed8;
+  --app-growth: #00b1a9;
+  --app-border: #e2e0db;
 }
 
 .dark {

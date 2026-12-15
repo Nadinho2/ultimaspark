@@ -1,6 +1,6 @@
 import { SOCIALS } from "@/lib/site";
 
-export function SocialLinks({ className = "" }: { className?: string }) {
+export function SocialLinks({ className = "", onDark = false }: { className?: string; onDark?: boolean }) {
   return (
     <ul className={`flex flex-wrap gap-x-4 gap-y-2 ${className}`}>
       {SOCIALS.map((social) => (
@@ -9,10 +9,10 @@ export function SocialLinks({ className = "" }: { className?: string }) {
             href={social.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm font-semibold text-spark-ink underline-offset-4 hover:underline"
+            className={`text-sm font-semibold underline-offset-4 hover:underline ${onDark ? "text-white" : "text-[#2563eb]"}`}
           >
             {social.label}
-            <span className="font-normal text-text-secondary"> {social.handle}</span>
+            <span className={`font-normal ${onDark ? "text-white/60" : "text-[#555]"}`}> {social.handle}</span>
           </a>
         </li>
       ))}

@@ -53,7 +53,7 @@ export default async function CoachesPage() {
           {coaches.map((coach) => {
             const teaching = courses.filter((course) => course.coach?.id === coach.id);
             return (
-              <li key={coach.id} className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+              <li id={coach.id} key={coach.id} className="scroll-mt-28 rounded-lg border border-[#e2e0db] bg-white p-4 sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row">
                   <Photo coach={coach} />
                   <div className="min-w-0 space-y-2">

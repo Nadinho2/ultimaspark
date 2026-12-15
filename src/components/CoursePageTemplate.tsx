@@ -88,6 +88,7 @@ export function CoursePageTemplate({
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-text-secondary sm:text-lg">
             {course.summary}
           </p>
+          <p className="mt-4 text-3xl font-bold text-[#fa7500]">{course.startingPriceLabel}</p>
           <div className="mt-4 space-y-1">
             <Detail label="Coach" value={course.coach?.name ?? ""} />
             <Detail label="Duration" value={course.duration} />
@@ -117,10 +118,10 @@ export function CoursePageTemplate({
               const needsCohort = offer.type === "cohort";
               const canPickCohort = !needsCohort || course.cohorts.length > 0;
               return (
-                <div key={offer.type} className="rounded-2xl border-2 border-primary bg-surface p-4">
+                <div key={offer.type} className="rounded-lg border border-[#e2e0db] bg-white p-4">
                   <h2 className="text-lg font-bold text-text-primary">{offer.title}</h2>
                   <p className="mt-1 text-sm text-text-secondary">{offer.body}</p>
-                  <p className="mt-3 text-3xl font-bold text-text-primary">{formatNaira(offer.price)}</p>
+                  <p className="mt-3 text-3xl font-bold text-[#fa7500]">{formatNaira(offer.price)}</p>
                   {pending ? (
                     <p className="mt-3 rounded-lg border border-dashed border-[#0f766e] bg-[#f0fdfa] px-3 py-2 text-sm text-[#134e4a]">
                       Payment pending. If you already paid, it can take a moment to open your lessons.
@@ -300,7 +301,7 @@ export function CoursePageTemplate({
           {course.schedule ? (
             <Detail label="Schedule" value={course.schedule} />
           ) : (
-            <PlaceholderNote>Schedule is not listed yet. Add days and time in the admin dashboard, or students can ask on WhatsApp.</PlaceholderNote>
+            <p className="text-sm text-text-secondary">Days and time are not listed yet. Ask on WhatsApp.</p>
           )}
         </div>
       </section>
