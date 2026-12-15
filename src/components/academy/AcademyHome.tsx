@@ -3,13 +3,6 @@ import { BookOpen, Clock3, LayoutGrid, Users } from "lucide-react";
 import { CourseCard, lessonCount } from "@/components/academy/CourseCard";
 import type { CatalogueCourse } from "@/lib/catalogue";
 import type { Coach } from "@/lib/coaches";
-import { formatNaira } from "@/lib/site";
-
-function lowest(values: Array<number | null>) {
-  const amounts = values.filter((value): value is number => value !== null);
-  if (amounts.length === 0) return null;
-  return Math.min(...amounts);
-}
 
 export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; coaches: Coach[] }) {
   const teachingCoaches = coaches.filter((coach) => courses.some((course) => course.coach?.id === coach.id));
@@ -22,9 +15,8 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
     {
       title: "Self-taught",
       kicker: "On your own",
-      body: "Work through the lessons yourself. They open after payment is confirmed.",
+      body: "Work through the lessons yourself, on your own schedule.",
       matches: courses.filter((course) => course.selfPacedEnabled),
-      price: lowest(courses.filter((course) => course.selfPacedEnabled).map((course) => course.priceSelfPacedNgn)),
       badge: "",
     },
     {
@@ -32,7 +24,6 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
       kicker: "With a cohort",
       body: "Join other learners for the live version of a course.",
       matches: courses.filter((course) => course.groupEnabled),
-      price: lowest(courses.filter((course) => course.groupEnabled).map((course) => course.priceGroupNgn)),
       badge: "",
     },
     {
@@ -40,7 +31,6 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
       kicker: "With your coach",
       body: "The same course, with sessions your coach schedules with you.",
       matches: courses.filter((course) => course.oneOnOneEnabled),
-      price: lowest(courses.filter((course) => course.oneOnOneEnabled).map((course) => course.priceOneOnOneNgn)),
       badge: "Private 1-1",
     },
   ];
@@ -177,7 +167,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">How you learn</p>
           <h2 className="mt-2 text-3xl font-bold">Choose a way to study</h2>
           <p className="mt-3 max-w-2xl text-sm leading-6 text-[#555]">
-            These are not separate schools. They are the ways a course can be taken. A course page only offers the options that have a price.
+            These are not separate schools. They are the ways a course can be taken.
           </p>
           <div className="mt-8 grid gap-4 lg:grid-cols-3">
             {paths.map((path) => (
@@ -191,13 +181,10 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
                   )}
                 </div>
                 <h3 className="mt-3 text-2xl font-bold">{path.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-[#555]">{path.body}</p>
-                <p className={`mt-4 text-lg font-semibold ${path.price !== null ? "text-[#007755]" : "text-[#555]"}`}>
-                  {path.price !== null ? `From ${formatNaira(path.price)}` : "No fee published yet"}
-                </p>
-                <ul className="mt-4 flex-1 space-y-2 text-sm">
+                <p className="mt-2 flex-1 text-sm leading-6 text-[#555]">{path.body}</p>
+                <ul className="mt-4 space-y-2 text-sm">
                   {path.matches.length === 0 ? (
-                    <li className="text-[#555]">No published course has this option priced yet.</li>
+                    <li className="text-[#555]">No published course offers this yet.</li>
                   ) : (
                     path.matches.map((course) => (
                       <li key={course.slug}>
