@@ -41,9 +41,9 @@ export async function startCourseCheckout(formData: FormData) {
           priceOneOnOneNgn: course.priceOneOnOneNgn,
         })
       : null);
-  if (!course || amount === null) redirect(courseSlug === "ai-mastery" ? "/" : `/courses/${courseSlug}`);
+  if (!course || amount === null) redirect(`/courses/${courseSlug || "ai-mastery"}`);
   if (learningType === "cohort" && !course.cohorts.includes(cohort)) {
-    redirect(courseSlug === "ai-mastery" ? "/?checkout_error=cohort" : `/courses/${courseSlug}?checkout_error=cohort`);
+    redirect(`/courses/${courseSlug}?checkout_error=cohort`);
   }
 
   const client = await clerkClient();
@@ -92,7 +92,7 @@ export async function startCourseCheckout(formData: FormData) {
     email,
     name: [user.firstName, user.lastName].filter(Boolean).join(" ") || email,
     successUrl: `${SITE_URL}/checkout/success`,
-    cancelUrl: courseSlug === "ai-mastery" ? `${SITE_URL}/` : `${SITE_URL}/courses/${courseSlug}`,
+    cancelUrl: `${SITE_URL}/courses/${courseSlug}`,
     metadata: {
       course_slug: courseSlug,
       clerk_user_id: userId,

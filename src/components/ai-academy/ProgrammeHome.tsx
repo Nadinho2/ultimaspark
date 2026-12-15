@@ -102,7 +102,7 @@ export function ProgrammeHome({
   const saved = Math.round(hours * 5.5);
 
   return (
-    <div className="-my-5 -ml-4 -mr-20 space-y-14 bg-[linear-gradient(112deg,#fcfffd_0%,#effaf4_42%,#c1f0dc_100%)] px-4 py-6 pr-20 text-[#003b39] sm:space-y-16 md:-my-8 md:-ml-6 min-[1400px]:-mx-6 min-[1400px]:px-6 min-[1400px]:pr-6">
+    <div className="-my-8 -ml-4 -mr-20 space-y-14 bg-[linear-gradient(112deg,#fcfffd_0%,#effaf4_42%,#c1f0dc_100%)] px-4 py-8 pr-20 text-[#003b39] sm:space-y-16 md:-ml-6 min-[1400px]:-mx-6 min-[1400px]:px-6 min-[1400px]:pr-6">
       <section className="grid items-center gap-8 overflow-hidden rounded-[28px] bg-[linear-gradient(110deg,#f3fcfa,#d2f3e9)] px-5 py-8 sm:px-8 lg:grid-cols-[1.1fr_0.9fr] lg:py-10">
         <div>
           <p className="text-sm font-black uppercase tracking-wide text-[#00456a]">{PROGRAMME.name}</p>

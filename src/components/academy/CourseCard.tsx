@@ -112,7 +112,7 @@ export function CourseCard({ course }: { course: CatalogueCourse }) {
           href={`/courses/${course.slug}`}
           className="mt-auto inline-flex w-full items-center justify-center rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#034535]"
         >
-          View course
+          {course.slug === "ai-mastery" ? "See the programme" : "View course"}
         </Link>
       </div>
     </article>
