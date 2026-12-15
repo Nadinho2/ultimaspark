@@ -77,7 +77,7 @@ export function Header({
           <a
             href={enrolHref}
             {...(enrolExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-            className="hidden rounded-full bg-primary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:inline-flex"
+            className={`hidden px-3.5 py-2 text-sm font-semibold text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:inline-flex ${onProgramme ? "rounded-xl bg-[#124cc0] hover:bg-[#082f87] focus-visible:ring-[#124cc0]" : "rounded-full bg-primary hover:bg-primary/90 focus-visible:ring-primary"}`}
           >
             {enrolLabel}
           </a>
@@ -127,7 +127,7 @@ export function Header({
         <a
           href={enrolHref}
           {...(enrolExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-          className="flex w-full items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white"
+          className={`flex w-full items-center justify-center px-4 py-2.5 text-sm font-semibold text-white ${onProgramme ? "rounded-xl bg-[#124cc0]" : "rounded-xl bg-primary"}`}
         >
           {enrolLabel}
         </a>
