@@ -52,12 +52,17 @@ export function verifyBachsSignatureV2(
   return match ? { ok: true, timestamp } : { ok: false, reason: "signature mismatch" };
 }
 
-/** Compare a naira major-unit decimal string from Bachs with the integer naira we stored. */
-export function amountsMatch(expectedNgn: number, eventAmount: string, eventCurrency: string): boolean {
-  if (eventCurrency.trim().toUpperCase() !== "NGN") return false;
+/** Compare a major-unit decimal string from Bachs with the amount we stored, in the same currency. */
+export function amountsMatch(
+  expectedAmount: number,
+  eventAmount: string,
+  eventCurrency: string,
+  expectedCurrency = "NGN",
+): boolean {
+  if (eventCurrency.trim().toUpperCase() !== expectedCurrency.trim().toUpperCase()) return false;
   const parsed = Number(eventAmount);
   if (!Number.isFinite(parsed)) return false;
-  return Math.round(parsed * 100) === Math.round(expectedNgn * 100);
+  return Math.round(parsed * 100) === Math.round(expectedAmount * 100);
 }
 
 export type FulfilDecision = "ignore_already_paid" | "grant" | "mark_failed" | "mark_expired" | "reject_amount" | "ignore";
@@ -66,6 +71,7 @@ export function decideFulfilment(input: {
   currentStatus: "pending" | "paid" | "failed" | "expired";
   eventType: string;
   expectedAmountNgn: number;
+  expectedCurrency?: string;
   eventAmount: string | null;
   eventCurrency: string | null;
   /** collection.succeeded sends SUCCEEDED. checkout.completed sends payment_status paid. */
@@ -87,7 +93,7 @@ export function decideFulfilment(input: {
     return "reject_amount";
   }
   if (!input.eventAmount || !input.eventCurrency) return "reject_amount";
-  if (!amountsMatch(input.expectedAmountNgn, input.eventAmount, input.eventCurrency)) return "reject_amount";
+  if (!amountsMatch(input.expectedAmountNgn, input.eventAmount, input.eventCurrency, input.expectedCurrency ?? "NGN")) return "reject_amount";
   return "grant";
 }
 

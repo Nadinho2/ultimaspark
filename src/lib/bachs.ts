@@ -56,7 +56,8 @@ function asSession(body: unknown, requireUrl: boolean): CheckoutSessionResult | 
 
 export async function createBachsCheckout(input: {
   reference: string;
-  amountNgn: number;
+  amount: number;
+  currency: "NGN" | "USD";
   email: string;
   name: string;
   successUrl: string;
@@ -75,9 +76,9 @@ export async function createBachsCheckout(input: {
       "Idempotency-Key": input.reference,
     },
     body: JSON.stringify({
-      pricing: { currency: "NGN", amount: toBachsAmount(input.amountNgn), price_type: "fixed" },
+      pricing: { currency: input.currency, amount: toBachsAmount(input.amount), price_type: "fixed" },
       customer: { email: input.email, name: input.name },
-      payment_method_types: ["NGN_CARD", "NGN_BANK_TRANSFER"],
+      payment_method_types: input.currency === "USD" ? ["USD_CARD"] : ["NGN_CARD", "NGN_BANK_TRANSFER"],
       reference: input.reference,
       success_url: input.successUrl,
       cancel_url: input.cancelUrl,

@@ -29,6 +29,7 @@ async function confirmedByApi(payment: PaymentRow, checkoutId: string | null): P
       currentStatus: "pending",
       eventType: "collection.succeeded",
       expectedAmountNgn: payment.amount_ngn,
+      expectedCurrency: payment.currency,
       eventAmount: session.amount,
       eventCurrency: session.currency,
     });
@@ -49,6 +50,7 @@ export async function fulfilPayment(input: FulfilInput): Promise<FulfilResult> {
     currentStatus: payment.status,
     eventType: input.eventType,
     expectedAmountNgn: Number(payment.amount_ngn),
+    expectedCurrency: payment.currency,
     eventAmount: input.amount ?? null,
     eventCurrency: input.currency ?? null,
     chargeStatus: input.chargeStatus,

@@ -31,6 +31,8 @@ test("amount match uses major units and NGN only", () => {
   assert.equal(amountsMatch(75000, "75000.00", "NGN"), true);
   assert.equal(amountsMatch(75000, "75000.50", "NGN"), false);
   assert.equal(amountsMatch(75000, "75000.00", "USD"), false);
+  assert.equal(amountsMatch(200, "200.00", "USD", "USD"), true);
+  assert.equal(amountsMatch(200, "200.00", "NGN", "USD"), false);
   assert.equal(toBachsAmount(75000), "75000.00");
 });
 

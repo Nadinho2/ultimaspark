@@ -51,7 +51,7 @@ The homepage sells **AI Implementation & Automation Mastery** (`ai-mastery`).
 
 - **General Cohort** uses this checkout at the naira price on the course (early bird ₦200,000) and cohort `Feb 2027`. A confirmed payment sets `enrollmentTypes` to `cohort`.
 - **Self-taught** uses the same checkout once `price_self_paced_ngn` is saved. Until then the button asks on WhatsApp. A confirmed payment sets `enrollmentTypes` to `subscription`.
-- Dollar payments and instalments stay on WhatsApp. They do not open lessons by themselves.
+- Dollar payments for General (US$200), Executive (US$300) and VIP (US$700) also go through Bachs checkout. Instalments stay on WhatsApp and do not open lessons by themselves.
 
 If Supabase already has courses, this new course is still read from `data/courses.json` until you run `npm run seed:courses`.
 

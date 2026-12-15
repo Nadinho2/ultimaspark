@@ -34,7 +34,7 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
 
 export default async function CourseSlugPage(props: {
   params: Promise<Params>;
-  searchParams: Promise<{ start?: string; cohort?: string }>;
+  searchParams: Promise<{ start?: string; cohort?: string; currency?: string }>;
 }) {
   const { slug } = await props.params;
   const search = await props.searchParams;
@@ -61,6 +61,7 @@ export default async function CourseSlugPage(props: {
     formData.set("courseSlug", course.slug);
     formData.set("learningType", start);
     if (search.cohort) formData.set("cohort", search.cohort);
+    if (search.currency) formData.set("currency", search.currency);
     await startCourseCheckout(formData);
   }
 

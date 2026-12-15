@@ -3,6 +3,7 @@
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { randomBytes } from "crypto";
 import { redirect } from "next/navigation";
+import { masteryUsdAmount } from "@/lib/ai-academy-programme";
 import { createBachsCheckout } from "@/lib/bachs";
 import { getPublishedCourses } from "@/lib/catalogue";
 import { isLearningType, offerAmount, type LearningType } from "@/lib/learning-offers";
@@ -14,29 +15,34 @@ export async function startCourseCheckout(formData: FormData) {
   const learningTypeRaw = String(formData.get("learningType") ?? "").trim();
   const cohort = String(formData.get("cohort") ?? "").trim();
   const learningType: LearningType = isLearningType(learningTypeRaw) ? learningTypeRaw : "self_paced";
+  const currency = String(formData.get("currency") ?? "NGN").trim().toUpperCase() === "USD" ? "USD" : "NGN";
   const { userId } = await auth();
   const resume = new URLSearchParams({ start: learningType });
   if (cohort) resume.set("cohort", cohort);
+  if (currency === "USD") resume.set("currency", "USD");
   const returnPath = `/courses/${courseSlug}?${resume.toString()}`;
   if (!userId) {
     redirect(`/sign-in?redirect_url=${encodeURIComponent(returnPath)}`);
   }
 
   const course = (await getPublishedCourses()).find((item) => item.slug === courseSlug);
-  const amount = course
-    ? offerAmount({
-        learningType,
-        selfPacedEnabled: course.selfPacedEnabled,
-        priceSelfPacedNgn: course.priceSelfPacedNgn,
-        groupEnabled: course.groupEnabled,
-        priceGroupNgn: course.priceGroupNgn,
-        oneOnOneEnabled: course.oneOnOneEnabled,
-        priceOneOnOneNgn: course.priceOneOnOneNgn,
-      })
-    : null;
-  if (!course || amount === null) redirect(`/courses/${courseSlug}`);
+  const masteryUsd = courseSlug === "ai-mastery" && currency === "USD" ? masteryUsdAmount(learningType, cohort) : null;
+  const amount =
+    masteryUsd ??
+    (course
+      ? offerAmount({
+          learningType,
+          selfPacedEnabled: course.selfPacedEnabled,
+          priceSelfPacedNgn: course.priceSelfPacedNgn,
+          groupEnabled: course.groupEnabled,
+          priceGroupNgn: course.priceGroupNgn,
+          oneOnOneEnabled: course.oneOnOneEnabled,
+          priceOneOnOneNgn: course.priceOneOnOneNgn,
+        })
+      : null);
+  if (!course || amount === null) redirect(courseSlug === "ai-mastery" ? "/" : `/courses/${courseSlug}`);
   if (learningType === "cohort" && !course.cohorts.includes(cohort)) {
-    redirect(`/courses/${courseSlug}?checkout_error=cohort`);
+    redirect(courseSlug === "ai-mastery" ? "/?checkout_error=cohort" : `/courses/${courseSlug}?checkout_error=cohort`);
   }
 
   const client = await clerkClient();
@@ -47,7 +53,12 @@ export async function startCourseCheckout(formData: FormData) {
   if (enrolled.includes(courseSlug)) redirect("/dashboard");
 
   const existing = await latestPaymentForUserCourse(userId, courseSlug, learningType);
-  if (existing?.status === "pending" && existing.checkoutUrl && existing.amount_ngn === amount) {
+  if (
+    existing?.status === "pending" &&
+    existing.checkoutUrl &&
+    existing.amount_ngn === amount &&
+    existing.currency === currency
+  ) {
     redirect(existing.checkoutUrl);
   }
 
@@ -63,6 +74,7 @@ export async function startCourseCheckout(formData: FormData) {
       email,
       courseSlug,
       amountNgn: amount,
+      currency,
       learningType,
       preferredCohort: learningType === "cohort" ? cohort : null,
     });
@@ -75,7 +87,8 @@ export async function startCourseCheckout(formData: FormData) {
 
   const created = await createBachsCheckout({
     reference,
-    amountNgn: amount,
+    amount,
+    currency,
     email,
     name: [user.firstName, user.lastName].filter(Boolean).join(" ") || email,
     successUrl: `${SITE_URL}/checkout/success`,

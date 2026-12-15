@@ -118,6 +118,14 @@ export const DEFENCES = [
   { href: "https://vt.tiktok.com/ZSGAjTJoA/", label: "Project defence 3" },
 ] as const;
 
+/** Server-side dollar prices. The form never chooses the amount. */
+export function masteryUsdAmount(learningType: "self_paced" | "cohort" | "one_on_one", cohort: string): number | null {
+  if (learningType === "cohort" && cohort === "Feb 2027") return 200;
+  if (learningType === "cohort" && cohort === "Executive") return 300;
+  if (learningType === "one_on_one") return 700;
+  return null;
+}
+
 export const PLANS = [
   {
     id: "general",

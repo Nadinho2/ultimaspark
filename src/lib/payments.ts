@@ -77,6 +77,7 @@ export async function insertPayment(input: {
   email: string | null;
   courseSlug: string;
   amountNgn: number;
+  currency?: "NGN" | "USD";
   learningType: LearningType;
   preferredCohort: string | null;
 }): Promise<PaymentRow> {
@@ -90,7 +91,7 @@ export async function insertPayment(input: {
       email: input.email,
       course_slug: input.courseSlug,
       amount_ngn: input.amountNgn,
-      currency: "NGN",
+      currency: input.currency ?? "NGN",
       learning_type: input.learningType,
       preferred_cohort: input.preferredCohort,
       status: "pending",

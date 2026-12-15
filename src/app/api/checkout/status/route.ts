@@ -19,7 +19,7 @@ export async function GET(request: Request) {
       checkoutId,
       reference: payment.reference,
       amount: payment.amount_ngn.toFixed(2),
-      currency: "NGN",
+      currency: payment.currency,
       raw: { source: "status_check", checkout_id: checkoutId },
     }).catch(() => null);
   }

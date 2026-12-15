@@ -253,27 +253,39 @@ export function ProgrammeHome({
             </p>
             <p className="text-sm font-semibold text-[#007755]">Early bird · starts {PROGRAMME.startLabel}</p>
             <p className="mt-3 text-sm leading-relaxed text-[#294a59]">
-              Live classes with the {cohortName} cohort. Lessons open when Bachs confirms the naira payment.
+              Live classes with the {cohortName} cohort. Lessons open when Bachs confirms the payment, in naira or dollars.
             </p>
             {bachsReady && cohortNgn !== null ? (
-              <form action={startCourseCheckout} className="mt-4">
-                <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
-                <input type="hidden" name="learningType" value="cohort" />
-                <input type="hidden" name="cohort" value={cohortName} />
-                <button type="submit" className={`${btn} w-full`}>
-                  Pay and enrol
-                </button>
-              </form>
+              <div className="mt-4 space-y-2">
+                <form action={startCourseCheckout}>
+                  <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
+                  <input type="hidden" name="learningType" value="cohort" />
+                  <input type="hidden" name="cohort" value={cohortName} />
+                  <input type="hidden" name="currency" value="NGN" />
+                  <button type="submit" className={`${btn} w-full`}>
+                    Pay ₦{cohortNgn.toLocaleString("en-NG")}
+                  </button>
+                </form>
+                <form action={startCourseCheckout}>
+                  <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
+                  <input type="hidden" name="learningType" value="cohort" />
+                  <input type="hidden" name="cohort" value={cohortName} />
+                  <input type="hidden" name="currency" value="USD" />
+                  <button type="submit" className={`${btnGhost} w-full`}>
+                    Pay US$200
+                  </button>
+                </form>
+              </div>
             ) : (
               <button type="button" onClick={() => setPlanId("general")} className={`${btn} mt-4 w-full`}>
                 Enrol in General
               </button>
             )}
             <a
-              href={programmeWhatsApp("Hello Chibueze, I would like to join the General Cohort. I want to pay in dollars or in two instalments.")}
+              href={programmeWhatsApp("Hello Chibueze, I would like to join the General Cohort and pay in two instalments.")}
               className="mt-3 block text-sm font-semibold text-[#154dbc]"
             >
-              Dollars or instalments on WhatsApp
+              Pay the 50% instalment on WhatsApp
             </a>
           </article>
         </div>
@@ -287,9 +299,24 @@ export function ProgrammeHome({
               {item.regular ? <p className="text-sm text-[#294a59] line-through">{item.regular}</p> : null}
               <p className="mt-3 text-sm leading-relaxed text-[#294a59]">{item.body}</p>
               <p className="mt-3 text-sm text-[#003b39]">{item.deposit}</p>
-              <button type="button" onClick={() => setPlanId(item.id)} className={`${btn} mt-4 w-full`}>
-                Enrol in {item.title.replace(" Cohort", "")}
-              </button>
+              {bachsReady ? (
+                <form action={startCourseCheckout} className="mt-4">
+                  <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
+                  <input type="hidden" name="learningType" value={item.id === "vip" ? "one_on_one" : "cohort"} />
+                  <input type="hidden" name="currency" value="USD" />
+                  {item.id === "executive" ? <input type="hidden" name="cohort" value="Executive" /> : null}
+                  <button type="submit" className={`${btn} w-full`}>
+                    Pay {item.price}
+                  </button>
+                </form>
+              ) : (
+                <button type="button" onClick={() => setPlanId(item.id)} className={`${btn} mt-4 w-full`}>
+                  Enrol in {item.title.replace(" Cohort", "")}
+                </button>
+              )}
+              <a href={programmeWhatsApp(item.instalment)} className="mt-3 block text-sm font-semibold text-[#154dbc]">
+                Or arrange instalments on WhatsApp
+              </a>
             </article>
           ))}
         </div>
