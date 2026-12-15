@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookOpen, Clock3, LayoutGrid, Users } from "lucide-react";
 import { CourseCard, lessonCount } from "@/components/academy/CourseCard";
+import { HeroOrbit } from "@/components/academy/HeroOrbit";
 import type { CatalogueCourse } from "@/lib/catalogue";
 import type { Coach } from "@/lib/coaches";
 
@@ -13,6 +14,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
 
   const paths = [
     {
+      id: "self-taught",
       title: "Self-taught",
       kicker: "On your own",
       body: "Work through the lessons yourself, on your own schedule.",
@@ -20,6 +22,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
       badge: "",
     },
     {
+      id: "live-class",
       title: "Live class",
       kicker: "With a cohort",
       body: "Join other learners for the live version of a course.",
@@ -27,6 +30,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
       badge: "",
     },
     {
+      id: "private",
       title: "Private 1-1",
       kicker: "With your coach",
       body: "The same course, with sessions your coach schedules with you.",
@@ -60,7 +64,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
 
   return (
     <div className="bg-white text-[#1c1c1b]">
-      <section className="relative overflow-hidden bg-white">
+      <section className="relative bg-white">
         <svg
           className="pointer-events-none absolute inset-x-0 top-0 h-[68%] w-full"
           viewBox="0 0 1440 640"
@@ -95,38 +99,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
           </div>
         </div>
 
-        <div className="relative mx-auto mt-12 hidden h-[340px] max-w-6xl px-8 md:block">
-          <div className="absolute left-8 top-14 w-[34%] -rotate-2 rounded-xl border border-[#e2e0db] bg-white p-4 text-left shadow-[0_18px_40px_rgba(3,69,53,0.12)]">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">Your learning</p>
-            <p className="mt-3 text-sm font-semibold">One dashboard</p>
-            <div className="mt-3 h-2 w-40 overflow-hidden rounded-full bg-[#e2e0db]">
-              <div className="h-full w-2/3 rounded-full bg-[#007755]" />
-            </div>
-            <p className="mt-2 text-xs text-[#555]">Lessons, notes, and quizzes</p>
-          </div>
-          <div className="absolute right-8 top-14 w-[34%] rotate-2 rounded-xl border border-[#e2e0db] bg-white p-4 text-right shadow-[0_18px_40px_rgba(3,69,53,0.12)]">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">How you learn</p>
-            <ul className="mt-3 space-y-2 text-sm font-semibold text-[#1c1c1b]">
-              <li>Self-taught</li>
-              <li>Live class</li>
-              <li>Private 1-1</li>
-            </ul>
-          </div>
-          <div className="absolute left-1/2 top-0 z-10 w-[40%] -translate-x-1/2 rounded-xl border border-[#e2e0db] bg-white p-5 text-left shadow-[0_28px_60px_rgba(3,69,53,0.2)]">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">The academy</p>
-            <p className="mt-2 text-lg font-bold leading-snug">AI, Automation, and Coding</p>
-            <p className="mt-3 text-sm text-[#555]">Courses with a coach. A live class, private sessions, or study on your own.</p>
-            <p className="mt-4 inline-flex rounded-lg bg-[#007755] px-4 py-2 text-sm font-semibold text-white">Explore courses</p>
-          </div>
-        </div>
-
-        <div className="relative mx-auto mt-8 max-w-sm px-4 md:hidden">
-          <div className="rounded-xl border border-[#e2e0db] bg-white p-5 text-left shadow-[0_20px_40px_rgba(3,69,53,0.14)]">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">The academy</p>
-            <p className="mt-2 text-lg font-bold leading-snug">AI, Automation, and Coding</p>
-            <p className="mt-2 text-sm text-[#555]">Live class, private coaching, or study on your own.</p>
-          </div>
-        </div>
+        <HeroOrbit />
 
         <dl className="relative z-10 mx-auto grid max-w-5xl grid-cols-2 gap-6 bg-white px-4 py-10 text-center md:grid-cols-4 md:px-6">
           {[
@@ -214,7 +187,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
           </p>
           <div className="mt-8 grid gap-4 lg:grid-cols-3">
             {paths.map((path) => (
-              <article key={path.title} className="flex flex-col rounded-lg border border-[#e2e0db] bg-white p-5">
+              <article id={path.id} key={path.title} className="flex scroll-mt-28 flex-col rounded-lg border border-[#e2e0db] bg-white p-5">
                 <div className="flex h-6 items-center justify-between gap-3">
                   <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[#007755]">{path.kicker}</p>
                   {path.badge ? (
