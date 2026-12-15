@@ -14,6 +14,15 @@ const NAV = [
   { href: "/#ebook", label: "Ebook" },
 ];
 
+const PROGRAMME_NAV = [
+  { href: "/#curriculum", label: "Curriculum" },
+  { href: "/#projects", label: "Projects" },
+  { href: "/#instructor", label: "Instructor" },
+  { href: "/#plans", label: "Fees" },
+  { href: "/#faq", label: "FAQ" },
+  { href: "/courses", label: "Other courses" },
+];
+
 function navIsCurrent(pathname: string, href: string) {
   if (href === "/courses") return pathname === "/courses" || pathname.startsWith("/courses/");
   if (href === "/coaches") return pathname === "/coaches";
@@ -33,8 +42,11 @@ export function Header({
 
   if (pathname.startsWith("/agency")) return null;
 
-  const enrolHref = whatsappHref(ACADEMY_WHATSAPP_MESSAGE);
-  const enrolLabel = "Chat on WhatsApp";
+  const onProgramme = pathname === "/";
+  const links = onProgramme ? PROGRAMME_NAV : NAV;
+  const enrolHref = onProgramme ? "/#plans" : whatsappHref(ACADEMY_WHATSAPP_MESSAGE);
+  const enrolLabel = onProgramme ? "Enrol now" : "Chat on WhatsApp";
+  const enrolExternal = !onProgramme;
   const returnPath = !pathname || pathname === "/" ? "/courses/vibe-coding" : pathname;
   const signInHref = `/sign-in?redirect_url=${encodeURIComponent(returnPath)}`;
 
@@ -46,7 +58,7 @@ export function Header({
         </Link>
 
         <nav className="hidden flex-1 items-center justify-center gap-4 text-sm font-medium text-text-secondary xl:gap-5 lg:flex">
-          {NAV.map((item) => {
+          {links.map((item) => {
             const current = navIsCurrent(pathname, item.href);
             return (
               <Link
@@ -64,9 +76,8 @@ export function Header({
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
           <a
             href={enrolHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden rounded-full bg-[#075E54] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#064e45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#075E54] focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:inline-flex"
+            {...(enrolExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+            className="hidden rounded-full bg-primary px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:inline-flex"
           >
             {enrolLabel}
           </a>
@@ -115,9 +126,8 @@ export function Header({
       <div className="px-4 pb-2.5 sm:hidden">
         <a
           href={enrolHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex w-full items-center justify-center rounded-xl bg-[#075E54] px-4 py-2.5 text-sm font-semibold text-white"
+          {...(enrolExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+          className="flex w-full items-center justify-center rounded-xl bg-primary px-4 py-2.5 text-sm font-semibold text-white"
         >
           {enrolLabel}
         </a>
@@ -126,7 +136,7 @@ export function Header({
       {open ? (
         <nav className="border-t border-border px-4 py-3 text-sm lg:hidden">
           <ul className="flex flex-col gap-2">
-            {NAV.map((item) => (
+            {links.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}
