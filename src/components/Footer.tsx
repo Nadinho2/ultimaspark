@@ -30,7 +30,7 @@ export function Footer() {
               <Logo id="footer" onDark />
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-white/70">
-              Courses in AI, automation, and coding. Study on your own, join a live class, or work one-on-one with a coach.
+              Courses in AI, Automation, and Coding. Study on your own, join a live class, or work one-on-one with a coach.
             </p>
             <SocialLinks onDark />
           </div>

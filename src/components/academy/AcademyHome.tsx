@@ -73,7 +73,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
         </svg>
         <div className="relative mx-auto max-w-6xl px-4 pb-4 pt-14 text-center md:px-6 md:pt-20">
           <h1 className="mx-auto max-w-5xl text-4xl font-extrabold leading-[1.12] tracking-tight text-[#1c1c1b] md:text-[46px] md:leading-[1.1]">
-            <span className="block">Learn AI, automation, and coding</span>
+            <span className="block">Learn AI, Automation, and Coding</span>
             <span className="mt-1 block text-[#007755]">at UltimaSpark Academy</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-7 text-[#5c5c5c]">
@@ -114,7 +114,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
           </div>
           <div className="absolute left-1/2 top-0 z-10 w-[40%] -translate-x-1/2 rounded-xl border border-[#e2e0db] bg-white p-5 text-left shadow-[0_28px_60px_rgba(3,69,53,0.2)]">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">The academy</p>
-            <p className="mt-2 text-lg font-bold leading-snug">AI, automation, and coding</p>
+            <p className="mt-2 text-lg font-bold leading-snug">AI, Automation, and Coding</p>
             <p className="mt-3 text-sm text-[#555]">Courses with a coach. A live class, private sessions, or study on your own.</p>
             <p className="mt-4 inline-flex rounded-lg bg-[#007755] px-4 py-2 text-sm font-semibold text-white">Explore courses</p>
           </div>
@@ -123,7 +123,7 @@ export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; 
         <div className="relative mx-auto mt-8 max-w-sm px-4 md:hidden">
           <div className="rounded-xl border border-[#e2e0db] bg-white p-5 text-left shadow-[0_20px_40px_rgba(3,69,53,0.14)]">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">The academy</p>
-            <p className="mt-2 text-lg font-bold leading-snug">AI, automation, and coding</p>
+            <p className="mt-2 text-lg font-bold leading-snug">AI, Automation, and Coding</p>
             <p className="mt-2 text-sm text-[#555]">Live class, private coaching, or study on your own.</p>
           </div>
         </div>
