@@ -186,23 +186,14 @@ body {
 }
 
 .hero-orbit-stage--over {
-  position: relative;
-  height: 180px;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 120px;
   pointer-events: none;
-  z-index: 20;
-  margin-bottom: -28px;
-}
-
-.hero-orbit-stage--over .hero-orbit-item {
-  pointer-events: auto;
-  transform: rotateY(var(--a)) translateZ(min(26vw, 190px));
-}
-
-.hero-orbit-stage--over .hero-orbit-face {
-  width: 76px;
-  height: 76px;
-  margin: 18px auto 0;
-  padding: 6px;
+  z-index: 30;
+  margin: 0;
 }
 
 .hero-card-row {
@@ -211,6 +202,7 @@ body {
   justify-content: center;
   gap: 18px;
   perspective: 1200px;
+  padding-top: 128px;
 }
 
 .hero-card {
@@ -292,6 +284,19 @@ body {
 .hero-orbit-stage:hover .hero-orbit-spin,
 .hero-orbit-stage:hover .hero-orbit-face {
   animation-play-state: paused;
+}
+
+.hero-orbit-stage--over .hero-orbit-item {
+  pointer-events: auto;
+  transform: rotateY(var(--a)) translateZ(150px) translateY(-24px);
+}
+
+.hero-orbit-stage--over .hero-orbit-face {
+  width: 72px;
+  height: 72px;
+  margin: 8px auto 0;
+  padding: 6px;
+  box-shadow: 0 8px 18px rgba(3, 69, 53, 0.12);
 }
 
 @keyframes hero-orbit-spin {

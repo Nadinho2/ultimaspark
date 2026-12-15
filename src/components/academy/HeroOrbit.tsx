@@ -29,7 +29,7 @@ function resetTilt(event: MouseEvent<HTMLElement>) {
 
 export function HeroOrbit() {
   return (
-    <div className="hero-scene mx-auto mt-8 max-w-5xl px-4 md:mt-10">
+    <div className="hero-scene relative mx-auto mt-8 max-w-5xl px-4 md:mt-10">
       <div className="hero-orbit-stage hero-orbit-stage--over">
         <div className="hero-orbit-spin">
           {APPS.map((app, index) => (
