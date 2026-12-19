@@ -16,7 +16,7 @@ const mocks = {
   "@/lib/site": 'export const SITE_URL = "https://academy.example"',
   "@/lib/current-user": "export const sessionUserId = () => null",
   "@/lib/catalogue":
-    'export const getPublishedCourses = () => [{slug:"ai-mastery", cohorts:["Feb 2027"]}]',
+    'export const getPublishedCourses = () => [{slug:"ai-mastery", groupEnabled:true,priceGroupNgn:200000,cohorts:["Feb 2027","Executive"]}]',
   "@/lib/pending-checkout":
     "export const rememberPendingCheckout = () => {throw Error('unexpected fallback')}",
   "@/lib/grant-course-access":
@@ -154,3 +154,49 @@ for (const portion of ["full", "deposit"])
     await claim();
     assert.equal(grants.length, portion === "full" ? 1 : 0);
   });
+
+const { POST } = await import("@/app/api/checkout/programme/route");
+function programme(params) {
+  return POST(
+    new Request("https://academy.example/api/checkout/programme", {
+      method: "POST",
+      headers: { origin: "https://academy.example", "x-programme-checkout": "1" },
+      body: new URLSearchParams(params),
+    }),
+  );
+}
+test("Programme requests guest details and rejects invalid plans", async () => {
+  const plan = {
+    learningType: "cohort",
+    currency: "USD",
+    cohort: "Feb 2027",
+    portion: "full",
+  };
+  assert.deepEqual(await (await programme(plan)).json(), { detailsRequired: true });
+  assert.equal((await programme({ ...plan, cohort: "Unknown" })).status, 400);
+});
+for (const [learningType, cohort, currency, fee] of [
+  ["cohort", "Feb 2027", "NGN", 200000],
+  ["cohort", "Feb 2027", "USD", 200],
+  ["cohort", "Executive", "USD", 300],
+  ["one_on_one", "", "USD", 700],
+])
+  for (const portion of ["full", "deposit"]) {
+    test(["Programme", learningType, cohort, currency, portion].join(" "), async () => {
+      const response = await programme({
+        learningType,
+        cohort,
+        currency,
+        portion,
+        name: "Ada",
+        email: "ada@example.com",
+      });
+      assert.deepEqual(await response.json(), { url: "https://example.com/pay" });
+      assert.equal(
+        session.pricing.amount,
+        (portion === "full" ? fee : fee / 2).toFixed(2),
+      );
+      assert.equal(session.pricing.currency, currency);
+      assert.equal(session.cancel_url, "https://academy.example/programme");
+    });
+  }

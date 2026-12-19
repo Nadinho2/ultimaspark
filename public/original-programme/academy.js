@@ -41,13 +41,64 @@ $('road').onclick=()=>{
  window.jumpToLesson(0);
 };
 
+async function openBachs(selection, form) {
+ const body = $('body');
+ if (body.dataset.busy) return;
+ const current = body.firstElementChild;
+ const params = new URLSearchParams(selection);
+ if (form) {
+  params.set('name', form.elements.namedItem('name').value.trim());
+  params.set('email', form.elements.namedItem('email').value.trim());
+ }
+ let note = body.querySelector('[role="status"]');
+ if (!note) {
+  note = document.createElement('p');
+  note.setAttribute('role','status');
+  body.append(note);
+ }
+ body.dataset.busy = 'true';
+ body.inert = true;
+ note.textContent = 'Opening checkout…';
+ try {
+  const response = await fetch('/api/checkout/programme', {
+   method:'POST', headers:{'X-Programme-Checkout':'1'}, body:params
+  });
+  const result = await response.json();
+  if (!modal.open || current !== body.firstElementChild) return;
+  if (result.detailsRequired) {
+   const i = plan;
+   screen(plans[i], '<p>Enter your details to pay through Bachs. After payment, verify this email when you create an account or sign in.</p>'+
+    '<form id="payer"><label>Full name<input name="name" autocomplete="name" maxlength="120" required></label>'+
+    '<label>Email address<input type="email" name="email" autocomplete="email" maxlength="254" required></label>'+
+    '<button class="btn btn-emerald" type="submit">Continue to Bachs ↗</button></form>'+action('back','Change payment option',true));
+   $('payer').onsubmit = event => { event.preventDefault(); openBachs(selection,event.currentTarget); };
+   $('back').onclick = () => checkout(i);
+  } else if (response.ok && result.url) {
+   window.location.assign(result.url);
+  } else {
+   note.textContent = result.error || 'Checkout is unavailable. Please try again.';
+   note.scrollIntoView({block:'nearest'});
+  }
+ } catch {
+  note.textContent = 'Could not connect to checkout. Please try again.';
+ } finally {
+  delete body.dataset.busy;
+  body.inert = false;
+  if (modal.open && $('payer') && !form) $('payer').elements.namedItem('name').focus();
+ }
+}
+
+$('body').addEventListener('click', event => {
+ const link = event.target.closest('a[href^="#bachs?"]');
+ if (!link) return;
+ event.preventDefault();
+ openBachs(link.getAttribute('href').slice(7));
+});
+
 function checkout(i){
  plan=i;
  const payOnSite=(learningType,cohort,currency,portion)=> {
-  const query=new URLSearchParams({start:learningType,currency});
-  if(cohort) query.set('cohort',cohort);
-  if(portion) query.set('portion',portion);
-  return '/courses/ai-mastery?'+query.toString();
+  return '#bachs?'+new URLSearchParams({learningType,cohort,currency,portion:portion||'full'});
  };
  const whatsapp=(total,part)=>{
   const msg='Hello Chibueze, I would like to join the '+plans[i]+' for AI Implementation and Automation Mastery at '+total+'. Please send me the payment and registration details for the first instalment of '+part+'.';
