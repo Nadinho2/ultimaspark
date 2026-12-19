@@ -1,0 +1,294 @@
+import Link from "next/link";
+import { BookOpen, Clock3, LayoutGrid, Users } from "lucide-react";
+import { CourseCard, lessonCount } from "@/components/academy/CourseCard";
+import { HeroOrbit } from "@/components/academy/HeroOrbit";
+import type { CatalogueCourse } from "@/lib/catalogue";
+import type { Coach } from "@/lib/coaches";
+
+export function AcademyHome({ courses, coaches }: { courses: CatalogueCourse[]; coaches: Coach[] }) {
+  const teachingCoaches = coaches.filter((coach) => courses.some((course) => course.coach?.id === coach.id));
+  const categories = [...new Set(courses.map((course) => course.category).filter(Boolean))];
+  const weeks = courses.reduce((sum, course) => sum + course.weekCount, 0);
+  const lessons = courses.reduce((sum, course) => sum + lessonCount(course), 0);
+  const preview = courses.slice(0, 8);
+
+  const paths = [
+    {
+      id: "self-taught",
+      title: "Self-taught",
+      kicker: "On your own",
+      body: "Work through the lessons yourself, on your own schedule.",
+      matches: courses.filter((course) => course.selfPacedEnabled),
+      badge: "",
+    },
+    {
+      id: "live-class",
+      title: "Live class",
+      kicker: "With a cohort",
+      body: "Join other learners for the live version of a course.",
+      matches: courses.filter((course) => course.groupEnabled),
+      badge: "",
+    },
+    {
+      id: "private",
+      title: "Private 1-1",
+      kicker: "With your coach",
+      body: "The same course, with sessions your coach schedules with you.",
+      matches: courses.filter((course) => course.oneOnOneEnabled),
+      badge: "Private 1-1",
+    },
+  ];
+
+  const reasons = [
+    {
+      icon: Clock3,
+      title: "Three ways to study",
+      body: "Take a course on your own, in a live class, or one-on-one. The course page shows which options are open.",
+    },
+    {
+      icon: Users,
+      title: "A coach on the course",
+      body: "Each course names who teaches it, so you know who you are learning from before you pay.",
+    },
+    {
+      icon: LayoutGrid,
+      title: "Lessons in one dashboard",
+      body: "After you enrol, weeks, notes, and quizzes are in your account. You do not hunt for them on WhatsApp.",
+    },
+    {
+      icon: BookOpen,
+      title: "Work you can show",
+      body: "The courses here are for building something: a website, an automation, or an agent that handles a real job.",
+    },
+  ];
+
+  return (
+    <div className="bg-white text-[#1c1c1b]">
+      <section className="relative bg-white">
+        <svg
+          className="pointer-events-none absolute inset-x-0 top-0 h-[68%] w-full"
+          viewBox="0 0 1440 640"
+          preserveAspectRatio="xMidYMax slice"
+          aria-hidden
+        >
+          {[160, 250, 340, 430, 520, 610].map((radius) => (
+            <circle key={radius} cx="720" cy="700" r={radius} fill="none" stroke="#ececec" strokeWidth="1.25" />
+          ))}
+        </svg>
+        <div className="relative mx-auto max-w-6xl px-4 pb-4 pt-14 text-center md:px-6 md:pt-20">
+          <h1 className="mx-auto max-w-5xl text-4xl font-extrabold leading-[1.12] tracking-tight text-[#1c1c1b] md:text-[46px] md:leading-[1.1]">
+            <span className="block">Learn AI, Automation, and Coding</span>
+            <span className="mt-1 block text-[#007755]">at UltimaSpark Academy</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-[17px] leading-7 text-[#5c5c5c]">
+            Courses, live classes, and private coaching live here. Pick what you want to learn, then study on your own, join a class, or work with a coach. Your lessons stay in one dashboard.
+          </p>
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/courses"
+              className="inline-flex items-center justify-center rounded-xl bg-[#007755] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#034535]"
+            >
+              Explore the academy
+            </Link>
+            <Link
+              href="/#paths"
+              className="inline-flex items-center justify-center rounded-xl border border-[#007755] bg-white px-6 py-3 text-sm font-medium text-[#007755] transition hover:bg-[#f3fbf7]"
+            >
+              See how you learn
+            </Link>
+          </div>
+        </div>
+
+        <HeroOrbit />
+
+        <dl className="relative z-10 mx-auto grid max-w-5xl grid-cols-2 gap-6 bg-white px-4 py-10 text-center md:grid-cols-4 md:px-6">
+          {[
+            ["Self-taught", "On your own"],
+            ["Live class", "With a cohort"],
+            ["Private 1-1", "With a coach"],
+            ["One dashboard", "For every course"],
+          ].map(([value, label]) => (
+            <div key={String(label)}>
+              <dt className="text-xl font-extrabold text-[#007755] sm:text-2xl">{value}</dt>
+              <dd className="mt-1 text-sm text-[#5c5c5c]">{label}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 py-14 md:px-6">
+        <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">Why learners stay</p>
+        <h2 className="mt-2 text-3xl font-bold text-[#1c1c1b]">The academy in one place</h2>
+        <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {reasons.map((item) => (
+            <li key={item.title}>
+              <item.icon className="h-6 w-6 text-[#007755]" aria-hidden />
+              <h3 className="mt-3 text-lg font-semibold">{item.title}</h3>
+              <p className="mt-2 text-sm leading-6 text-[#555]">{item.body}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {categories.length > 0 ? (
+        <section id="categories" className="scroll-mt-24 bg-[#f1f2f8]">
+          <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-10 md:flex-row md:items-center md:justify-between md:px-6">
+            <h2 className="text-2xl font-bold">Explore by category</h2>
+            <div className="flex flex-wrap items-center gap-2">
+              {categories.map((category) => (
+                <Link
+                  key={category}
+                  href={`/courses?category=${encodeURIComponent(category)}#catalogue`}
+                  className="rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#1c1c1b] ring-1 ring-[#e2e0db] transition hover:ring-[#007755]"
+                >
+                  {category}
+                </Link>
+              ))}
+              <Link
+                href="/courses"
+                className="rounded-lg border border-[#1c1c1b] px-4 py-2 text-sm font-semibold"
+              >
+                Browse all courses
+              </Link>
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section id="courses" className="scroll-mt-24">
+        <div className="mx-auto max-w-6xl px-4 py-14 md:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">Catalogue</p>
+              <h2 className="mt-2 text-3xl font-bold">Explore courses</h2>
+            </div>
+            <Link href="/courses" className="text-sm font-semibold text-[#007755] hover:underline">
+              Browse all courses
+            </Link>
+          </div>
+          {preview.length === 0 ? (
+            <p className="mt-6 text-sm text-[#555]">No courses are published yet.</p>
+          ) : (
+            <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {preview.map((course) => (
+                <CourseCard key={course.slug} course={course} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section id="paths" className="scroll-mt-24 bg-[#f1f2f8]">
+        <div className="mx-auto max-w-6xl px-4 py-14 md:px-6">
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">How you learn</p>
+          <h2 className="mt-2 text-3xl font-bold">Choose a way to study</h2>
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-[#555]">
+            These are not separate schools. They are the ways a course can be taken.
+          </p>
+          <div className="mt-8 grid gap-4 lg:grid-cols-3">
+            {paths.map((path) => (
+              <article id={path.id} key={path.title} className="flex scroll-mt-28 flex-col rounded-lg border border-[#e2e0db] bg-white p-5">
+                <div className="flex h-6 items-center justify-between gap-3">
+                  <p className="text-sm font-semibold uppercase tracking-[0.12em] text-[#007755]">{path.kicker}</p>
+                  {path.badge ? (
+                    <span className="rounded bg-[#ed0014] px-2 py-1 text-[11px] font-semibold text-white">{path.badge}</span>
+                  ) : (
+                    <span className="invisible rounded px-2 py-1 text-[11px]">Private 1-1</span>
+                  )}
+                </div>
+                <h3 className="mt-3 text-2xl font-bold">{path.title}</h3>
+                <p className="mt-2 flex-1 text-sm leading-6 text-[#555]">{path.body}</p>
+                <ul className="mt-4 space-y-2 text-sm">
+                  {path.matches.length === 0 ? (
+                    <li className="text-[#555]">No published course offers this yet.</li>
+                  ) : (
+                    path.matches.map((course) => (
+                      <li key={course.slug}>
+                        <Link href={`/courses/${course.slug}`} className="font-semibold text-[#1c1c1b] hover:text-[#007755]">
+                          {course.title}
+                        </Link>
+                      </li>
+                    ))
+                  )}
+                </ul>
+                <Link
+                  href="/courses"
+                  className="mt-5 inline-flex w-full items-center justify-center rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#034535]"
+                >
+                  See courses
+                </Link>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto grid max-w-6xl items-center gap-8 px-4 py-14 md:px-6 lg:grid-cols-[0.9fr_1.1fr]">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">The academy</p>
+          <h2 className="mt-2 text-3xl font-bold">What is on the site today</h2>
+          <p className="mt-3 text-sm leading-6 text-[#555]">
+            These counts come from the published courses and coaches. They are not estimates.
+          </p>
+        </div>
+        <dl className="grid grid-cols-2 gap-3">
+          {[
+            [courses.length, courses.length === 1 ? "Course" : "Courses"],
+            [teachingCoaches.length, teachingCoaches.length === 1 ? "Coach" : "Coaches"],
+            [weeks, weeks === 1 ? "Week of lessons" : "Weeks of lessons"],
+            [lessons, lessons === 1 ? "Lesson written" : "Lessons written"],
+          ].map(([value, label]) => (
+            <div key={String(label)} className="rounded-lg border border-[#e2e0db] bg-white p-4">
+              <dt className="text-3xl font-bold text-[#1c1c1b]">{value}</dt>
+              <dd className="mt-1 text-sm text-[#555]">{label}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="bg-[#f1f2f8]">
+        <div className="mx-auto max-w-6xl px-4 py-14 md:px-6">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">Instructors</p>
+              <h2 className="mt-2 text-3xl font-bold">Learn from the coaches</h2>
+            </div>
+            <Link href="/coaches" className="text-sm font-semibold text-[#007755] hover:underline">
+              All coaches
+            </Link>
+          </div>
+          {teachingCoaches.length === 0 ? (
+            <p className="mt-6 text-sm text-[#555]">No coach is attached to a published course yet.</p>
+          ) : (
+            <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {teachingCoaches.map((coach) => {
+                const teaching = courses.filter((course) => course.coach?.id === coach.id);
+                const initial = coach.name.trim().slice(0, 1).toUpperCase() || "?";
+                return (
+                  <li key={coach.id} className="rounded-lg border border-[#e2e0db] bg-white p-4">
+                    {coach.photoUrl ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={coach.photoUrl} alt="" className="h-16 w-16 rounded-lg object-cover" />
+                    ) : (
+                      <div className="flex h-16 w-16 items-center justify-center rounded-lg bg-[#007755] text-xl font-bold text-white">
+                        {initial}
+                      </div>
+                    )}
+                    <h3 className="mt-3 font-semibold">{coach.name}</h3>
+                    {coach.role ? <p className="text-sm text-[#555]">{coach.role}</p> : null}
+                    <p className="mt-2 text-sm text-[#555]">
+                      {teaching.length} {teaching.length === 1 ? "course" : "courses"}
+                    </p>
+                    <Link href={`/coaches#${coach.id}`} className="mt-3 inline-flex text-sm font-semibold text-[#007755] hover:underline">
+                      View profile
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+      </section>
+    </div>
+  );
+}

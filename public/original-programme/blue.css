@@ -1,0 +1,88 @@
+.sun{background:linear-gradient(104deg,#f8fbff 6%,#eef5ff 48%,#c7dfff)}
+.sun .art{mask-image:none;background:radial-gradient(ellipse,#b3d3ff88,transparent 70%);isolation:isolate;z-index:2}
+.art canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+.art canvas:active{cursor:grabbing}
+.art.static{background:url(ai-lab.png) center 32%/cover;mask-image:linear-gradient(90deg,transparent,#000 12%)}
+.art .motion{position:absolute;bottom:12px;right:6%;background:#fff;color:#063269;border-radius:30px;padding:9px 14px;box-shadow:0 2px 12px #12478a18;font:600 13px 'Segoe UI';border:1px solid #aac7ed}
+.programme{color:#072e61}.programme:after{background:#b0cae9}
+.copy h1{color:#072956;font-weight:800;letter-spacing:-.045em}.copy h1 span{color:#144db2}
+.copy .btn-secondary{background:white;border:1px solid #a1bce5;color:#0b387a}
+.btn-emerald,nav .btn{background:#124cc0;color:white}.btn-emerald:hover,nav .btn:hover{background:#082f87}
+.band{background:linear-gradient(106deg,#062653,#103f93)}.band .stats b{color:white}
+.band .stats div{border-left:3px solid #28cc9c;padding-left:14px;color:#dfeeff}
+body>.contacts,footer .contacts,.clips{background:#061f49}
+.player.card,.portfolio a,.calc,.bonus .perks b{background:#edf4ff;border-color:#ccdffb}
+h2,h3,summary,nav .links{color:#092e63}.clips h3{color:white}#plans strong,.portfolio b{color:#15489e}
+:root{--accent:#007256;--border-subtle:#cedef3}
+#plans article:first-child{border-color:#2361c4}#plans article:last-child{background:#f0f6ff}
+#tracks .on{background:#1955c2}
+@media(max-width:850px){body{background:#f5f8ff}.sun .programme{background:#edf4ff}.sun .art{height:clamp(255px,76vw,370px);top:0}.dock a[aria-current]{background:#e2eeff;color:#174ab1}.band .stats div{border:none;padding:0}.art .motion{font-size:11px;padding:7px 10px;bottom:3px;right:2%}}
+@media(min-width:851px) and (max-width:1190px){.sun .art{width:46%}.copy .tools{max-width:92%}}
+.sun,body,main{background:transparent}
+html{background:#eaf8f1}
+body{background:linear-gradient(112deg,#fcfffd 0%,#effaf4 42%,#c1f0dc 100%) fixed}
+.sun .art{background:none;mask-image:none;isolation:auto;z-index:auto;overflow:visible}
+.sun .art canvas{position:fixed;inset:auto;top:0;left:0;z-index:0;transform-origin:center;touch-action:pan-y}
+.sun .art .motion{z-index:4;color:#1246b3}
+.programme,.copy h1,h2,h3{color:#003b39}
+.programme:after{background:#96d5bd}
+.copy h1 span,#plans strong{color:#007755}
+.copy h1,.copy p,.copy .actions,.copy .date,.copy .tools,.programme,body>.contacts,.band,main>.container{position:relative;z-index:1}
+.band,body>.contacts,footer .contacts,.clips{background:#034535}
+.band{background:linear-gradient(105deg,#023d34,#006146)}
+.band .stats div{color:#e3fff3}.band .stats b{color:#8ef5c5}
+.player.card,.portfolio a,.calc,.bonus .perks b,#plans article:last-child{background:#f5fffaeb;border-color:#b4decc}
+#plans article:first-child{border-color:#008364}
+:root{--accent:#00704e;--border-subtle:#b8dece}
+header .links a,.social a,summary:after,.portfolio b,footer .row a,#play,#prev,#next{color:#154dbc}
+.btn-secondary,.copy .btn-secondary{color:#134abb;background:#f8fbff;border:1px solid #92afe1}
+.btn-secondary:hover,.copy .btn-secondary:hover{color:white;background:#123f9e}
+.clips .studentCover a,#externalPost:not([hidden]){background:#124cc0;color:white}
+.dock a[aria-current]{background:#e2eeff;color:#174ab1}
+#course details,#faq details{background:#ffffffed}
+.clips h3{color:white}
+.academyIntro .lessonInfo,.bonus,.portfolio,.calc,#plans,#faq,#course,footer{position:relative}
+@media(min-width:851px){
+ .sun .art{mask-image:none}
+ .academyIntro .lessonInfo{padding:24px;background:#fafffccf;border-radius:20px}
+ main>.container section:is(#course,#projects,#faq),.bonus,.calc{width:64%}
+ .capstones{grid-template-columns:1fr}.capstones article{background:none;padding:12px 0;display:grid;grid-template-columns:42px auto}.capstones article p{grid-column:2}
+ .calc{grid-template-columns:1fr;gap:18px}
+ #plans,footer{background:#f4fff9e8;padding:32px;border-radius:22px;margin:36px 0}
+}
+@media(max-width:850px){
+ .sun .programme{background:#e8faf2}
+ .sun .copy>:is(h1,p,.actions,.tools,.date){position:relative}
+ .sun .art{background:transparent}
+ .sun{background:linear-gradient(180deg,#e6faf0,#d8f5e7)}
+ .band .stats div{border:none}
+ .lessonInfo>div:first-child,.bonus,.portfolio,#course,#plans,#faq,footer{background:#f6fff9b8;border-radius:18px;padding:16px;margin:12px 0}
+ main>.container #course,main>.container #faq{background:transparent;padding:14px 0;margin:52px 0}
+ #course details,#faq details{background:#ffffffdb;margin:14px 0}
+ #course details[open],#faq details[open]{background:#fffffff5}
+ .portfolio,.bonus{margin:36px 0}
+ .capstones article{background:transparent}
+ .copy .tools{padding-bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){.sun .art canvas{transition:none}}
+.robotStory{height:244vh;position:relative;margin:0 auto;max-width:1220px;z-index:1;pointer-events:none}
+.storyPanel{position:sticky;top:22vh;margin-left:24px;width:42%;padding-top:10vh}
+.storyCopy h2{font-size:clamp(38px,4.1vw,64px);line-height:1.01;letter-spacing:-.05em;margin:18px 0;color:#003c36}
+.storyCopy p{font-size:clamp(16px,1.45vw,21px);max-width:450px}
+.storyCopy small{color:#0b4dbc;font:700 14px monospace;letter-spacing:1.4px;text-transform:uppercase}
+.sceneBar{height:5px;border-radius:6px;width:85%;background:#c5e4d6;overflow:hidden;margin:28px 0 14px}
+.sceneBar i{display:block;width:100%;height:100%;border-radius:6px;transform-origin:left;background:#1054c9;box-shadow:none}
+.storyPanel a{pointer-events:auto;color:#1249b2;font-size:14px;font-weight:650}
+@media(max-width:850px){.storyPanel{top:11svh;margin:0 auto;width:89%;padding:0}.storyCopy h2{font-size:clamp(26px,7vw,35px);margin:7px 0}.storyCopy p{font-size:15px;line-height:1.35;margin:5px 0}.sceneBar{margin:12px 0 6px}.storyCopy small{font-size:11px}.robotStory{height:215svh}}
+@media(max-height:610px) and (max-width:850px){.storyPanel{top:74px;width:45%;margin-left:14px}.storyCopy h2{font-size:23px}.storyCopy p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.robotStory{height:auto}.storyPanel{position:relative;top:0;padding:28px 0}.sceneBar{display:none}}
+.robotControls,.robotHint,.robotHandle{position:fixed;z-index:7;transform:translateX(-50%);user-select:none}
+.robotHandle{transform:translate(-50%,-50%);touch-action:none;cursor:grab;border-radius:48%}
+.robotHandle:active{cursor:grabbing}
+.robotHint{z-index:8;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg);background:#fff;color:#1049bf;border-radius:18px 18px 3px 18px;border:1px solid #bfd6ec;box-shadow:0 5px 16px #0026521a;padding:6px 13px;font-size:13px;font-weight:700}
+.robotControls:not([hidden]){display:flex;z-index:10;background:#fff;border:1px solid #c8ded7;box-shadow:0 5px 14px #072e5214;border-radius:24px;padding:3px}
+.robotControls button{font:650 13px 'Segoe UI',sans-serif;color:#1049be;padding:8px 11px;border-radius:20px;white-space:nowrap}
+.robotControls button[aria-pressed=true]{background:#124cc0;color:white}
+.robotControls button:hover{background:#dceaff;color:#0845a5}
+@media(min-width:851px){.sun .art{height:calc(100% - 130px)}}
+@media(max-width:850px){.sun .copy h1{margin-top:53px}.robotControls button{padding:9px 7px;font-size:12px}.robotHint{font-size:11px;padding:5px 10px}}

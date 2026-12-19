@@ -89,7 +89,11 @@ export default async function AdminPaymentsPage({
                 <td className="px-3 py-2">{row.course_slug}</td>
                 <td className="px-3 py-2">{learningTypeLabel(row.learning_type as LearningType)}</td>
                 <td className="px-3 py-2">{row.preferred_cohort ?? ""}</td>
-                <td className="px-3 py-2">{formatNaira(Number(row.amount_ngn))}</td>
+                <td className="px-3 py-2">
+                  {row.currency === "USD"
+                    ? `US$${Number(row.amount_ngn).toLocaleString("en-US")}`
+                    : formatNaira(Number(row.amount_ngn))}
+                </td>
                 <td className="px-3 py-2">
                   {row.status}
                   {row.learning_type === "one_on_one" && row.status === "paid" ? " · Needs scheduling" : ""}

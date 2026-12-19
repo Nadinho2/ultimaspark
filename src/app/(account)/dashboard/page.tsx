@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { claimPayments } from "@/lib/claim-payments";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { userHasAdminRole } from "@/lib/admin-role";
 import { normalizeEnrolledCourseSlugs } from "@/lib/course-enrollment";
@@ -31,6 +33,10 @@ import {
   topicNoteKey,
   topicVideoNoteKey,
 } from "@/lib/topic-notes-keys";
+import { startCourseCheckout } from "@/app/actions/checkout";
+import { type PaymentRow } from "@/lib/payments";
+import { listPaidPendingCheckouts } from "@/lib/pending-checkout";
+import { formatTuition, masteryFullFee, paidToward } from "@/lib/tuition";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +47,9 @@ export default async function DashboardPage() {
   }
 
   const client = await clerkClient();
-  const user = await client.users.getUser(userId);
+  const account = await client.users.getUser(userId);
+  const { payments: paidPayments, changed } = await claimPayments(account);
+  const user = changed ? await client.users.getUser(userId) : account;
 
   const displayName = user.firstName || user.username || "there";
 
@@ -87,6 +95,48 @@ export default async function DashboardPage() {
 
   const isAdmin = userHasAdminRole(user);
 
+  const clerkPaid = paidPayments.length > 0 ? [] : await listPaidPendingCheckouts(userId);
+  const ledger: PaymentRow[] = paidPayments.length > 0
+    ? paidPayments
+    : clerkPaid.map((item) => ({
+        id: item.reference,
+        reference: item.reference,
+        provider: "bachs",
+        checkout_id: item.checkoutId,
+        clerk_user_id: userId,
+        email: null,
+        course_slug: item.courseSlug,
+        amount_ngn: item.amount,
+        currency: item.currency,
+        status: "paid",
+        learning_type: item.learningType,
+        preferred_cohort: item.cohort,
+        created_at: "",
+        paid_at: null,
+        checkoutUrl: null,
+      }));
+  const balanceKeys = new Set<string>();
+  const openBalances = ledger.flatMap((payment) => {
+    const cohort = payment.preferred_cohort ?? "";
+    const key = `${payment.course_slug}|${payment.learning_type}|${cohort}|${payment.currency}`;
+    if (balanceKeys.has(key) || enrolledCourses.includes(payment.course_slug)) return [];
+    balanceKeys.add(key);
+    const full = payment.course_slug === "ai-mastery"
+      ? masteryFullFee(payment.learning_type, cohort, payment.currency === "USD" ? "USD" : "NGN")
+      : null;
+    if (!full) return [];
+    const paid = paidToward(ledger, payment.course_slug, payment.learning_type, payment.preferred_cohort, payment.currency);
+    if (paid <= 0 || paid >= full) return [];
+    return [{
+      courseSlug: payment.course_slug,
+      learningType: payment.learning_type,
+      cohort,
+      currency: payment.currency,
+      paid,
+      remaining: full - paid,
+    }];
+  });
+
   const allCourses = await getCourses();
 
   // Learner dashboard always reflects Clerk enrollments only (including for admins).
@@ -130,23 +180,49 @@ export default async function DashboardPage() {
   };
 
   return (
-    <section className="min-h-screen bg-bg py-12 px-4 sm:px-6 md:px-10 lg:px-12">
+    <section className="text-[#1c1c1b]">
       <div className="mx-auto max-w-5xl">
         <header className="mb-10">
-          <h1 className="bg-gradient-to-r from-primary to-spark bg-clip-text text-3xl font-bold tracking-tight text-transparent sm:text-4xl lg:text-5xl">
-            Welcome back, {displayName}!
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#007755]">Your learning</p>
+          <h1 className="mt-2 text-4xl font-extrabold tracking-tight text-[#1c1c1b] sm:text-5xl">
+            Welcome back, {displayName}
           </h1>
-          <p className="mt-3 max-w-2xl text-sm text-text-secondary sm:text-base">
-            Your UltimaSpark Academy dashboard. Access your enrolled courses,
-            progress, and recordings here.
+          <p className="mt-3 max-w-2xl text-sm text-[#555555] sm:text-base">
+            Your courses, progress, and live recordings are here. Self-taught lessons stay open. A live cohort also shows that cohort’s classes.
           </p>
         </header>
 
+        {openBalances.length > 0 ? (
+          <section className="mb-8 space-y-3">
+            {openBalances.map((balance) => (
+              <div key={`${balance.courseSlug}-${balance.cohort}-${balance.currency}`} className="rounded-lg border border-[#e2e0db] bg-white p-5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">Instalment</p>
+                <h2 className="mt-2 text-xl font-extrabold text-[#1c1c1b]">
+                  {balance.cohort || "One-on-one"} · {balance.currency}
+                </h2>
+                <p className="mt-2 text-sm text-[#555]">
+                  You have paid {formatTuition(balance.paid, balance.currency)}. Pay {formatTuition(balance.remaining, balance.currency)} to open the lessons.
+                </p>
+                <form action={startCourseCheckout} className="mt-4">
+                  <input type="hidden" name="courseSlug" value={balance.courseSlug} />
+                  <input type="hidden" name="learningType" value={balance.learningType} />
+                  <input type="hidden" name="cohort" value={balance.cohort} />
+                  <input type="hidden" name="currency" value={balance.currency} />
+                  <input type="hidden" name="portion" value="balance" />
+                  <button type="submit" className="inline-flex rounded-lg bg-[#007755] px-4 py-3 text-sm font-semibold text-white hover:bg-[#034535]">
+                    Pay the remaining {formatTuition(balance.remaining, balance.currency)}
+                  </button>
+                </form>
+              </div>
+            ))}
+          </section>
+        ) : null}
+
         {hasAnyCourses && (
           <section className="mb-8">
-            <Card className="bg-surface border border-border shadow-sm">
+            <Card className="rounded-lg border border-[#e2e0db] bg-white">
               <CardHeader>
-                <CardTitle className="text-primary">Progress Overview</CardTitle>
+                <CardTitle className="text-[#1c1c1b]">Progress Overview</CardTitle>
                 <CardDescription className="text-text-secondary">
                   Snapshot of your progress across enrolled courses.
                 </CardDescription>
@@ -193,18 +269,18 @@ export default async function DashboardPage() {
 
         <div className="grid gap-8 lg:grid-cols-[2fr,1fr]">
           <section className="space-y-6">
-            <h2 className="text-2xl font-semibold text-primary">My Courses</h2>
+            <h2 className="text-2xl font-extrabold tracking-tight text-[#1c1c1b]">My courses</h2>
 
             {!hasAnyCourses ? (
               <p className="mt-2 text-sm text-text-secondary sm:text-base">
-                No courses enrolled yet. <a href="/courses" className="font-medium text-primary hover:text-spark-ink">Browse courses</a> to get started.
+                No courses enrolled yet. <Link href="/courses" className="font-medium text-primary hover:text-spark-ink">Browse courses</Link> to get started.
               </p>
             ) : (
               <>
                 {subscriptionCourses.length > 0 && (
                   <div className="space-y-4">
-                    <h3 className="text-sm font-semibold uppercase tracking-wide text-spark-ink">
-                      Pre-Recorded Library
+                    <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#007755]">
+                      Self-taught lessons
                     </h3>
                     {subscriptionCourses.map((course) => {
                       const courseProgress = progress[course.slug];
@@ -228,10 +304,10 @@ export default async function DashboardPage() {
                       return (
                         <div
                           key={`subscription-${course.slug}`}
-                          className="rounded-xl border border-border bg-surface p-6 shadow-sm"
+                          className="rounded-lg border border-[#e2e0db] bg-white p-6"
                         >
-                          <h4 className="text-xl font-semibold text-primary">
-                            {course.title} Library
+                          <h4 className="text-xl font-extrabold tracking-tight text-[#1c1c1b]">
+                            {course.title}
                           </h4>
                           {enrollmentTypes[course.slug] === "one_on_one" ? (
                             <p className="mt-2 text-sm text-text-secondary">
@@ -274,7 +350,7 @@ export default async function DashboardPage() {
                                   </AccordionTrigger>
                                   <AccordionContent className="space-y-3">
                                     {!unlocked ? (
-                                      <div className="space-y-2 rounded-lg border border-dashed border-border bg-bg/40 p-4 text-xs text-text-secondary">
+                                      <div className="space-y-2 rounded-lg border border-dashed border-[#e2e0db] bg-[#f1f2f8] p-4 text-xs text-text-secondary">
                                         <p className="flex items-center gap-2 font-medium text-text-primary">
                                           <Lock className="h-4 w-4 text-text-secondary" />
                                           <span>Week {weekNumber} is locked</span>
@@ -287,7 +363,7 @@ export default async function DashboardPage() {
                                       topics.map((topic) => (
                                         <div
                                           key={topic.id}
-                                          className="rounded-lg border border-border bg-surface p-4 shadow-sm"
+                                          className="rounded-lg border border-[#e2e0db] bg-white p-4"
                                         >
                                           <div className="flex items-center justify-between gap-3">
                                             <p className="text-sm font-medium text-text-primary">
@@ -302,7 +378,7 @@ export default async function DashboardPage() {
 
                                           {topic.videoId ? (
                                             <>
-                                              <div className="mt-3 aspect-video overflow-hidden rounded-lg border border-border shadow-sm">
+                                              <div className="mt-3 aspect-video overflow-hidden rounded-lg border border-[#e2e0db]">
                                                 <iframe
                                                   width="100%"
                                                   height="100%"
@@ -314,7 +390,7 @@ export default async function DashboardPage() {
                                                 />
                                               </div>
                                               {course.topicInstructorNotes?.[topic.id] ? (
-                                                <div className="mt-3 rounded-lg border border-spark/25 bg-spark/5 p-3">
+                                                <div className="mt-3 rounded-lg border border-[#007755]/25 bg-[#f1f2f8] p-3">
                                                   <p className="text-xs font-semibold uppercase tracking-wide text-spark-ink">
                                                     From your instructor
                                                   </p>
@@ -334,7 +410,7 @@ export default async function DashboardPage() {
                                               />
                                             </>
                                           ) : (
-                                            <p className="mt-3 rounded-md border border-dashed border-border bg-bg/40 px-3 py-2 text-xs text-text-secondary">
+                                            <p className="mt-3 rounded-md border border-dashed border-[#e2e0db] bg-[#f1f2f8] px-3 py-2 text-xs text-text-secondary">
                                               Video coming soon for this topic.
                                             </p>
                                           )}
@@ -366,8 +442,8 @@ export default async function DashboardPage() {
 
                 {cohortCourses.length > 0 && (
                   <div className="space-y-4">
-                    <h3 className="text-sm font-semibold uppercase tracking-wide text-primary">
-                      Live Session Recordings
+                    <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-[#007755]">
+                      Live cohort
                     </h3>
                     {cohortCourses.map((course) => {
                       const courseProgress = progress[course.slug];
@@ -407,10 +483,11 @@ export default async function DashboardPage() {
                       return (
                         <div
                           key={`cohort-${course.slug}`}
-                          className="rounded-xl border border-border bg-surface p-6 shadow-sm"
+                          className="rounded-lg border border-[#e2e0db] bg-white p-6"
                         >
-                          <h4 className="text-xl font-semibold text-primary">
-                            {course.title} Cohort Recordings
+                          <h4 className="text-xl font-extrabold tracking-tight text-[#1c1c1b]">
+                            {course.title}
+                            {cohortAssignments[course.slug] ? ` · ${cohortAssignments[course.slug]}` : ""}
                           </h4>
                           <div className="mt-2 space-y-1">
                             <p className="text-xs font-medium uppercase tracking-wide text-growth">
@@ -448,7 +525,7 @@ export default async function DashboardPage() {
                                   </AccordionTrigger>
                                   <AccordionContent className="space-y-3">
                                     {!unlocked ? (
-                                      <div className="space-y-2 rounded-lg border border-dashed border-border bg-bg/40 p-4 text-xs text-text-secondary">
+                                      <div className="space-y-2 rounded-lg border border-dashed border-[#e2e0db] bg-[#f1f2f8] p-4 text-xs text-text-secondary">
                                         <p className="flex items-center gap-2 font-medium text-text-primary">
                                           <Lock className="h-4 w-4 text-text-secondary" />
                                           <span>Week {weekNumber} is locked</span>
@@ -460,7 +537,7 @@ export default async function DashboardPage() {
                                     ) : (
                                       <>
                                         {!assignedCohortId ? (
-                                          <p className="rounded-md border border-dashed border-border bg-bg/40 px-3 py-2 text-xs text-text-secondary">
+                                          <p className="rounded-md border border-dashed border-[#e2e0db] bg-[#f1f2f8] px-3 py-2 text-xs text-text-secondary">
                                             Waiting for cohort assignment. Your admin needs to assign you to a cohort for this course.
                                           </p>
                                         ) : (
@@ -470,7 +547,7 @@ export default async function DashboardPage() {
                                               return (
                                                 <div
                                                   key={`${course.slug}-${weekKey}-${topic.id}-cohort-card`}
-                                                  className="rounded-lg border border-border bg-surface p-4 shadow-sm"
+                                                  className="rounded-lg border border-[#e2e0db] bg-white p-4"
                                                 >
                                                   <div className="flex items-center justify-between gap-3">
                                                     <p className="text-sm font-medium text-text-primary">
@@ -484,7 +561,7 @@ export default async function DashboardPage() {
                                                   </div>
 
                                                   {course.topicInstructorNotes?.[topic.id] ? (
-                                                    <div className="mt-3 rounded-lg border border-spark/25 bg-spark/5 p-3">
+                                                    <div className="mt-3 rounded-lg border border-[#007755]/25 bg-[#f1f2f8] p-3">
                                                       <p className="text-xs font-semibold uppercase tracking-wide text-spark-ink">
                                                         From your instructor
                                                       </p>
@@ -508,7 +585,7 @@ export default async function DashboardPage() {
                                                           <p className="text-xs font-medium text-text-secondary">
                                                             Live session video {idx + 1}
                                                           </p>
-                                                          <div className="aspect-video overflow-hidden rounded-lg border border-border shadow-sm">
+                                                          <div className="aspect-video overflow-hidden rounded-lg border border-[#e2e0db]">
                                                             <iframe
                                                               width="100%"
                                                               height="100%"
@@ -532,7 +609,7 @@ export default async function DashboardPage() {
                                                       })}
                                                     </div>
                                                   ) : (
-                                                    <p className="mt-3 rounded-md border border-dashed border-border bg-bg/40 px-3 py-2 text-xs text-text-secondary">
+                                                    <p className="mt-3 rounded-md border border-dashed border-[#e2e0db] bg-[#f1f2f8] px-3 py-2 text-xs text-text-secondary">
                                                       Live session video will appear here after the class.
                                                     </p>
                                                   )}
@@ -572,11 +649,11 @@ export default async function DashboardPage() {
           </section>
 
           <aside className="space-y-4">
-            <div className="rounded-xl border border-border bg-surface p-6 shadow-sm">
-              <h2 className="text-sm font-semibold text-primary">
-                Quick Links
+            <div className="rounded-lg border border-[#e2e0db] bg-white p-6">
+              <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#007755]">
+                Quick links
               </h2>
-              <ul className="mt-3 space-y-2 text-sm text-text-secondary">
+              <ul className="mt-3 space-y-2 text-sm text-[#555555]">
                 <li>
                   <a
                     href="/user"
@@ -594,30 +671,30 @@ export default async function DashboardPage() {
                   </a>
                 </li>
                 <li>
-                  <a
+                  <Link
                     href="/courses"
                     className="transition-colors hover:text-spark-ink"
                   >
                     Browse Courses
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>
 
             {!hasAnyCourses && (
-              <div className="rounded-xl border border-border bg-surface p-6 text-sm text-text-secondary shadow-sm">
+              <div className="rounded-lg border border-[#e2e0db] bg-white p-6 text-sm text-[#555555]">
                 <p className="font-medium text-text-primary">
                   No active enrollments yet
                 </p>
                 <p className="mt-2">
                   Get started by exploring our courses and cohorts.
                 </p>
-                <a
+                <Link
                   href="/courses"
-                  className="mt-3 inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-xs font-semibold text-white transition hover:bg-primary/90"
+                  className="mt-3 inline-flex items-center justify-center rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#034535]"
                 >
                   Browse Courses
-                </a>
+                </Link>
               </div>
             )}
           </aside>

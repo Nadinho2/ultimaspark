@@ -1,11 +1,13 @@
 import Link from "next/link";
-import { startCourseCheckout } from "@/app/actions/checkout";
+import { CheckoutForm } from "@/components/CheckoutForm";
 import { CourseOutline } from "@/components/CourseOutline";
 import { PlaceholderNote } from "@/components/PlaceholderNote";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import type { CatalogueCourse } from "@/lib/catalogue";
 import type { CourseEnrollmentSnapshot } from "@/lib/course-enrollment";
 import type { LearningType } from "@/lib/learning-offers";
+import { PLANS, programmeWhatsApp } from "@/lib/ai-academy-programme";
+import { firstInstalment, formatTuition, masteryFullFee } from "@/lib/tuition";
 import { courseEnquiryMessage, formatNaira, whatsappHref } from "@/lib/site";
 
 function Detail({ label, value }: { label: string; value: string }) {
@@ -34,18 +36,35 @@ function Agreement() {
   );
 }
 
+const CHECKOUT_ERRORS: Record<string, string> = {
+  bachs: "Payment did not start. Try that fee again, or ask on WhatsApp.",
+  storage: "Payment could not be saved. Try again in a moment.",
+  email: "Enter your name and a valid email address to continue.",
+  cohort: "That class option could not be opened. Choose the fee again.",
+};
+
+function masteryCheckout(planId: string, currency: "NGN" | "USD"): { learningType: LearningType; cohort: string } {
+  if (planId === "vip") return { learningType: "one_on_one", cohort: "" };
+  if (planId === "executive") return { learningType: "cohort", cohort: "Executive" };
+  return { learningType: "cohort", cohort: "Feb 2027" };
+}
+
 export function CoursePageTemplate({
   course,
   enrollment,
   bachsReady,
   pendingTypes,
+  checkoutError,
 }: {
   course: CatalogueCourse;
   enrollment: CourseEnrollmentSnapshot;
   bachsReady: boolean;
   pendingTypes: LearningType[];
+  checkoutError?: string | null;
 }) {
   const message = courseEnquiryMessage(course.title);
+  const mastery = course.slug === "ai-mastery";
+  const checkoutMessage = checkoutError ? CHECKOUT_ERRORS[checkoutError] ?? "Payment did not start. Try again." : null;
   const offers: { type: LearningType; title: string; body: string; price: number; button: string }[] = [];
   if (bachsReady && course.selfPacedEnabled && course.priceSelfPacedNgn !== null) {
     offers.push({
@@ -88,6 +107,7 @@ export function CoursePageTemplate({
           <p className="mt-3 max-w-2xl text-base leading-relaxed text-text-secondary sm:text-lg">
             {course.summary}
           </p>
+          {mastery ? null : <p className="mt-4 text-3xl font-bold text-[#007755]">{course.startingPriceLabel}</p>}
           <div className="mt-4 space-y-1">
             <Detail label="Coach" value={course.coach?.name ?? ""} />
             <Detail label="Duration" value={course.duration} />
@@ -102,12 +122,88 @@ export function CoursePageTemplate({
         </div>
       </header>
 
+      {checkoutMessage ? (
+        <p className="rounded-lg border border-[#e2e0db] bg-[#f1f2f8] px-4 py-3 text-sm text-[#1c1c1b]">{checkoutMessage}</p>
+      ) : null}
+
       {enrollment.isEnrolled ? (
         <div className="rounded-2xl border border-primary/30 bg-surface p-4 sm:max-w-md">
           <p className="text-sm font-semibold text-text-primary">You already have this course.</p>
           <Link href="/dashboard" className="mt-3 inline-flex w-full items-center justify-center rounded-lg bg-primary px-4 py-3 text-sm font-semibold text-white">
             Go to your lessons
           </Link>
+        </div>
+      ) : mastery ? (
+        <div className="space-y-3">
+          <p className="text-sm text-[#555]">
+            {bachsReady ? "Pay through Bachs. You can create your account after payment." : "Online payment is currently unavailable."}{" "}
+            <Link href="/programme" className="font-semibold text-[#007755] underline-offset-4 hover:underline">
+              See the programme
+            </Link>{" "}
+            if you want the full sales page first.
+          </p>
+        <div className="grid gap-4 lg:grid-cols-3">
+          {PLANS.map((plan) => {
+            return (
+              <article key={plan.id} className="flex flex-col rounded-lg border border-[#e2e0db] bg-white p-5">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#007755]">{plan.kicker}</p>
+                <h2 className="mt-2 text-xl font-bold text-[#1c1c1b]">{plan.title}</h2>
+                <p className="mt-2 text-sm leading-6 text-[#555]">{plan.body}</p>
+                <p className="mt-3 text-2xl font-extrabold text-[#007755]">{plan.price}</p>
+                {plan.regular ? <p className="mt-1 text-xs text-[#555]">{plan.regular}</p> : null}
+                <div className="mt-4 space-y-2">
+                  {plan.payments.map((payment) => {
+                    const pay = masteryCheckout(plan.id, payment.currency === "USD" ? "USD" : "NGN");
+                    return (
+                      <CheckoutForm key={payment.currency} signedIn={enrollment.isSignedIn}>
+                        <input type="hidden" name="courseSlug" value={course.slug} />
+                        <input type="hidden" name="learningType" value={pay.learningType} />
+                        <input type="hidden" name="cohort" value={pay.cohort} />
+                        <input type="hidden" name="currency" value={payment.currency} />
+                        <input type="hidden" name="portion" value="full" />
+                        <button
+                          type="submit"
+                          className="inline-flex w-full items-center justify-center rounded-lg bg-[#007755] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#034535]"
+                        >
+                          {`Pay ${payment.amount} in full`}
+                        </button>
+                      </CheckoutForm>
+                    );
+                  })}
+                  {plan.payments.map((payment) => {
+                    const currency = payment.currency === "USD" ? "USD" : "NGN";
+                    const pay = masteryCheckout(plan.id, currency);
+                    const full = masteryFullFee(pay.learningType, pay.cohort, currency);
+                    const half = full === null ? payment.amount : formatTuition(firstInstalment(full), currency);
+                    return (
+                      <CheckoutForm key={`${payment.currency}-deposit`} signedIn={enrollment.isSignedIn}>
+                        <input type="hidden" name="courseSlug" value={course.slug} />
+                        <input type="hidden" name="learningType" value={pay.learningType} />
+                        <input type="hidden" name="cohort" value={pay.cohort} />
+                        <input type="hidden" name="currency" value={payment.currency} />
+                        <input type="hidden" name="portion" value="deposit" />
+                        <button
+                          type="submit"
+                          className="inline-flex w-full items-center justify-center rounded-lg border border-[#007755] bg-white px-4 py-3 text-sm font-semibold text-[#007755] transition hover:bg-[#f3fbf7]"
+                        >
+                          {`Pay first half ${half}`}
+                        </button>
+                      </CheckoutForm>
+                    );
+                  })}
+                </div>
+                <a
+                  href={programmeWhatsApp(plan.instalment)}
+                  className="mt-3 text-sm font-semibold text-[#007755] underline-offset-4 hover:underline"
+                >
+                  Ask about instalments
+                </a>
+                <p className="mt-3 text-xs leading-5 text-[#555]">{plan.deposit}</p>
+                <Agreement />
+              </article>
+            );
+          })}
+        </div>
         </div>
       ) : offers.length > 0 ? (
         <div className="space-y-3">
@@ -117,16 +213,16 @@ export function CoursePageTemplate({
               const needsCohort = offer.type === "cohort";
               const canPickCohort = !needsCohort || course.cohorts.length > 0;
               return (
-                <div key={offer.type} className="rounded-2xl border-2 border-primary bg-surface p-4">
+                <div key={offer.type} className="rounded-lg border border-[#e2e0db] bg-white p-4">
                   <h2 className="text-lg font-bold text-text-primary">{offer.title}</h2>
                   <p className="mt-1 text-sm text-text-secondary">{offer.body}</p>
-                  <p className="mt-3 text-3xl font-bold text-text-primary">{formatNaira(offer.price)}</p>
+                  <p className="mt-3 text-3xl font-bold text-[#007755]">{formatNaira(offer.price)}</p>
                   {pending ? (
                     <p className="mt-3 rounded-lg border border-dashed border-[#0f766e] bg-[#f0fdfa] px-3 py-2 text-sm text-[#134e4a]">
                       Payment pending. If you already paid, it can take a moment to open your lessons.
                     </p>
                   ) : canPickCohort ? (
-                    <form action={startCourseCheckout} className="mt-3 space-y-2">
+                    <CheckoutForm signedIn={enrollment.isSignedIn} className="mt-3 space-y-2">
                       <input type="hidden" name="courseSlug" value={course.slug} />
                       <input type="hidden" name="learningType" value={offer.type} />
                       {needsCohort ? (
@@ -145,17 +241,8 @@ export function CoursePageTemplate({
                       <button type="submit" className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">
                         {offer.button}
                       </button>
-                      {enrollment.isSignedIn ? null : (
-                        <p className="text-center text-sm text-text-secondary">
-                          New here?{" "}
-                          <Link href={`/sign-up?redirect_url=${encodeURIComponent(`/courses/${course.slug}`)}`} className="font-semibold text-text-primary underline-offset-4 hover:underline">
-                            Create an account
-                          </Link>
-                          . If you already have one, payment will ask you to sign in.
-                        </p>
-                      )}
                       <Agreement />
-                    </form>
+                    </CheckoutForm>
                   ) : (
                     <p className="mt-3 text-sm text-text-secondary">Cohort dates are not listed yet. Ask on WhatsApp.</p>
                   )}
@@ -270,27 +357,35 @@ export function CoursePageTemplate({
       <section id="pricing">
         <h2 className="text-2xl font-bold text-text-primary">Pricing and schedule</h2>
         <div className="mt-4 grid gap-3 md:grid-cols-2">
-          {course.priceSelfPacedNgn !== null ? (
+          {mastery ? (
+            PLANS.map((plan) => (
+              <article key={plan.id} className="rounded-lg border border-[#e2e0db] bg-white p-4">
+                <h3 className="font-bold text-text-primary">{plan.title}</h3>
+                <p className="mt-2 text-2xl font-bold text-[#007755]">{plan.price}</p>
+              </article>
+            ))
+          ) : null}
+          {!mastery && course.priceSelfPacedNgn !== null ? (
             <article className="rounded-2xl border border-border bg-surface p-4">
               <h3 className="font-bold text-text-primary">Self-paced</h3>
               <p className="mt-2 text-3xl font-bold">{formatNaira(course.priceSelfPacedNgn)}</p>
             </article>
           ) : null}
-          {course.priceGroupNgn !== null ? (
+          {!mastery && course.priceGroupNgn !== null ? (
             <article className="rounded-2xl border border-border bg-surface p-4">
               <h3 className="font-bold text-text-primary">Group</h3>
               <p className="mt-2 text-3xl font-bold">{formatNaira(course.priceGroupNgn)}</p>
               <p className="text-sm text-text-secondary">per student</p>
             </article>
           ) : null}
-          {course.priceOneOnOneNgn !== null ? (
+          {!mastery && course.priceOneOnOneNgn !== null ? (
             <article className="rounded-2xl border border-border bg-surface p-4">
               <h3 className="font-bold text-text-primary">One-on-one</h3>
               <p className="mt-2 text-3xl font-bold">{formatNaira(course.priceOneOnOneNgn)}</p>
             </article>
           ) : null}
         </div>
-        {course.priceGroupNgn === null && course.priceOneOnOneNgn === null && course.priceSelfPacedNgn === null ? (
+        {!mastery && course.priceGroupNgn === null && course.priceOneOnOneNgn === null && course.priceSelfPacedNgn === null ? (
           <div className="mt-3">
             <PlaceholderNote>Add a group price, a one-on-one price, or both. Leave a price blank if that option is not offered.</PlaceholderNote>
           </div>
@@ -300,7 +395,7 @@ export function CoursePageTemplate({
           {course.schedule ? (
             <Detail label="Schedule" value={course.schedule} />
           ) : (
-            <PlaceholderNote>Schedule is not listed yet. Add days and time in the admin dashboard, or students can ask on WhatsApp.</PlaceholderNote>
+            <p className="text-sm text-text-secondary">Days and time are not listed yet. Ask on WhatsApp.</p>
           )}
         </div>
       </section>

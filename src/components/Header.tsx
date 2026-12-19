@@ -10,13 +10,15 @@ import { ACADEMY_WHATSAPP_MESSAGE, whatsappHref } from "@/lib/site";
 
 const NAV = [
   { href: "/courses", label: "Courses" },
+  { href: "/#categories", label: "Categories" },
   { href: "/coaches", label: "Coaches" },
-  { href: "/#ebook", label: "Ebook" },
+  { href: "/about", label: "About" },
 ];
 
 function navIsCurrent(pathname: string, href: string) {
   if (href === "/courses") return pathname === "/courses" || pathname.startsWith("/courses/");
   if (href === "/coaches") return pathname === "/coaches";
+  if (href === "/about") return pathname === "/about";
   return false;
 }
 
@@ -33,27 +35,50 @@ export function Header({
 
   if (pathname.startsWith("/agency")) return null;
 
-  const enrolHref = whatsappHref(ACADEMY_WHATSAPP_MESSAGE);
-  const enrolLabel = "Chat on WhatsApp";
-  const returnPath = !pathname || pathname === "/" ? "/courses/vibe-coding" : pathname;
+  const links = NAV;
+  const returnPath = !pathname || pathname === "/" ? "/courses" : pathname;
   const signInHref = `/sign-in?redirect_url=${encodeURIComponent(returnPath)}`;
+  const signUpHref = `/sign-up?redirect_url=${encodeURIComponent(returnPath)}`;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-border bg-surface/95 text-text-primary backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 md:px-6">
+    <header className="sticky top-0 z-30 border-b border-[#e2e0db] bg-white text-[#1c1c1b]">
+      <div className="hidden border-b border-[#e2e0db] bg-[#f1f2f8] text-xs text-[#555] sm:block">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-2 md:px-6">
+          <a href={whatsappHref(ACADEMY_WHATSAPP_MESSAGE)} className="hover:text-[#1c1c1b]">
+            Chat on WhatsApp
+          </a>
+          <div className="flex items-center gap-4">
+            {signedIn ? (
+              <Link href="/dashboard" className="font-semibold text-[#1c1c1b]">
+                My learning
+              </Link>
+            ) : (
+              <>
+                <Link href={signUpHref} className="hover:text-[#1c1c1b]">
+                  Register
+                </Link>
+                <Link href={signInHref} className="font-semibold text-[#1c1c1b]">
+                  Login
+                </Link>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 md:px-6">
         <Link href="/" aria-label="UltimaSpark Academy home" className="min-w-0 shrink">
           <Logo id="header" />
         </Link>
 
         <nav className="hidden flex-1 items-center justify-center gap-4 text-sm font-medium text-text-secondary xl:gap-5 lg:flex">
-          {NAV.map((item) => {
+          {links.map((item) => {
             const current = navIsCurrent(pathname, item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={current ? "page" : undefined}
-                className={current ? "text-spark-ink" : "transition-colors hover:text-spark-ink"}
+                className={current ? "text-[#007755]" : "text-[#1c1c1b] transition-colors hover:text-[#007755]"}
               >
                 {item.label}
               </Link>
@@ -62,14 +87,12 @@ export function Header({
         </nav>
 
         <div className="ml-auto flex items-center gap-2 lg:ml-0">
-          <a
-            href={enrolHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hidden rounded-full bg-[#075E54] px-3.5 py-2 text-sm font-semibold text-white transition hover:bg-[#064e45] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#075E54] focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:inline-flex"
+          <Link
+            href="/courses"
+            className="hidden rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#034535] sm:inline-flex"
           >
-            {enrolLabel}
-          </a>
+            Explore courses
+          </Link>
 
           <button
             type="button"
@@ -85,20 +108,7 @@ export function Header({
             <Moon className="h-4 w-4 dark:hidden" />
           </button>
 
-          {accountSlot ? (
-            accountSlot
-          ) : signedIn ? (
-            <Link href="/dashboard" className="hidden text-sm font-medium text-text-secondary hover:text-spark-ink sm:inline">
-              My learning
-            </Link>
-          ) : (
-            <Link
-              href={signInHref}
-              className="hidden text-sm text-text-secondary underline-offset-4 hover:text-spark-ink hover:underline sm:inline"
-            >
-              Sign in
-            </Link>
-          )}
+          {accountSlot}
 
           <button
             type="button"
@@ -112,21 +122,19 @@ export function Header({
         </div>
       </div>
 
-      <div className="px-4 pb-2.5 sm:hidden">
-        <a
-          href={enrolHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex w-full items-center justify-center rounded-xl bg-[#075E54] px-4 py-2.5 text-sm font-semibold text-white"
+      <div className="px-4 pb-3 sm:hidden">
+        <Link
+          href="/courses"
+          className="flex w-full items-center justify-center rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white"
         >
-          {enrolLabel}
-        </a>
+          Explore courses
+        </Link>
       </div>
 
       {open ? (
         <nav className="border-t border-border px-4 py-3 text-sm lg:hidden">
           <ul className="flex flex-col gap-2">
-            {NAV.map((item) => (
+            {links.map((item) => (
               <li key={item.href}>
                 <Link
                   href={item.href}

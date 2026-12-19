@@ -62,16 +62,15 @@ body {
 }
 
 :root {
-  --app-bg: #f9fafb;
+  --app-bg: #ffffff;
   --app-surface: #ffffff;
-  --app-text-primary: #111827;
-  --app-text-secondary: #4b5563;
-  --app-primary: #047857;
-  --app-spark: #00C9B1;
-  /* Small labels on light backgrounds. #0f766e is about 5.5:1 on white. */
-  --app-spark-ink: #0f766e;
-  --app-growth: #059669;
-  --app-border: #d1d5db;
+  --app-text-primary: #1c1c1b;
+  --app-text-secondary: #555555;
+  --app-primary: #007755;
+  --app-spark: #00c9b1;
+  --app-spark-ink: #007755;
+  --app-growth: #007755;
+  --app-border: #e2e0db;
 }
 
 .dark {
@@ -175,6 +174,165 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .whatsapp-fab {
+    animation: none !important;
+  }
+}
+
+.hero-orbit-stage {
+  height: 340px;
+  display: grid;
+  place-items: center;
+  perspective: 1100px;
+}
+
+.hero-orbit-stage--over {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 120px;
+  pointer-events: none;
+  z-index: 30;
+  margin: 0;
+}
+
+.hero-card-row {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 18px;
+  perspective: 1200px;
+  padding-top: 128px;
+}
+
+.hero-card {
+  width: 30%;
+  border-radius: 16px;
+  border: 1px solid #e2e0db;
+  background: #fff;
+  padding: 20px;
+  box-shadow: 0 18px 40px rgba(3, 69, 53, 0.12);
+  transform-style: preserve-3d;
+  transition: box-shadow 180ms ease;
+}
+
+.hero-card--left {
+  transform: perspective(900px) rotateY(14deg);
+}
+
+.hero-card--center {
+  z-index: 2;
+  width: 34%;
+  transform: perspective(900px) translateY(-18px);
+}
+
+.hero-card--right {
+  transform: perspective(900px) rotateY(-14deg);
+}
+
+.hero-card:hover {
+  box-shadow: 0 28px 54px rgba(3, 69, 53, 0.22);
+  z-index: 5;
+}
+
+@media (max-width: 767px) {
+  .hero-card-row {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .hero-card,
+  .hero-card--left,
+  .hero-card--center,
+  .hero-card--right {
+    width: 100%;
+    max-width: 420px;
+    transform: none;
+  }
+}
+
+.hero-orbit-spin {
+  position: relative;
+  width: 132px;
+  height: 148px;
+  transform-style: preserve-3d;
+  animation: hero-orbit-spin 32s linear infinite;
+}
+
+.hero-orbit-item {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(var(--a)) translateZ(min(34vw, 280px));
+  transform-style: preserve-3d;
+}
+
+.hero-orbit-face {
+  display: flex;
+  height: 100%;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  border: 1px solid #e2e0db;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(3, 69, 53, 0.14);
+  animation: hero-orbit-face 32s linear infinite;
+  backface-visibility: hidden;
+}
+
+.hero-orbit-stage:hover .hero-orbit-spin,
+.hero-orbit-stage:hover .hero-orbit-face {
+  animation-play-state: paused;
+}
+
+.hero-orbit-stage--over .hero-orbit-item {
+  pointer-events: auto;
+  transform: rotateY(var(--a)) translateZ(150px) translateY(-24px);
+}
+
+.hero-orbit-stage--over .hero-orbit-face {
+  width: 72px;
+  height: 72px;
+  margin: 8px auto 0;
+  padding: 6px;
+  box-shadow: 0 8px 18px rgba(3, 69, 53, 0.12);
+}
+
+@keyframes hero-orbit-spin {
+  to {
+    transform: rotateY(360deg);
+  }
+}
+
+@keyframes hero-orbit-face {
+  to {
+    transform: rotateY(-360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-orbit-stage {
+    height: auto;
+    perspective: none;
+  }
+
+  .hero-orbit-spin {
+    display: flex;
+    width: 100%;
+    height: auto;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    animation: none;
+  }
+
+  .hero-orbit-item,
+  .hero-orbit-face {
+    position: relative;
+    width: 132px;
+    height: 148px;
+    transform: none !important;
     animation: none !important;
   }
 }

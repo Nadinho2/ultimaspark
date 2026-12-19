@@ -1,20 +1,27 @@
 "use client";
 
-import { SignUp } from "@clerk/nextjs";
+import { SignUp, useAuth } from "@clerk/nextjs";
+import { useEffect } from "react";
 
 type Props = {
   forceRedirectUrl?: string;
 };
 
-/**
- * Hash routing — see SignInClient comment (avoids blank embedded flows).
- */
+/** After sign-up, leave this page for the fee the learner chose. */
 export function SignUpClient({ forceRedirectUrl }: Props) {
+  const { isLoaded, isSignedIn } = useAuth();
+
+  useEffect(() => {
+    if (!isLoaded || !isSignedIn || !forceRedirectUrl) return;
+    window.location.assign(forceRedirectUrl);
+  }, [isLoaded, isSignedIn, forceRedirectUrl]);
+
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4">
       <SignUp
         routing="hash"
-        {...(forceRedirectUrl ? { forceRedirectUrl } : {})}
+        forceRedirectUrl={forceRedirectUrl}
+        fallbackRedirectUrl={forceRedirectUrl ?? "/dashboard"}
       />
     </div>
   );

@@ -1,7 +1,8 @@
 import { decideFulfilment } from "@/lib/bachs-signature";
 import { retrieveBachsCheckout } from "@/lib/bachs";
 import { grantCourseAccess } from "@/lib/grant-course-access";
-import { getPaymentByCheckoutId, getPaymentByReference, markPayment, type PaymentRow } from "@/lib/payments";
+import { getPaymentByCheckoutId, getPaymentByReference, listPaidPaymentsForUser, markPayment, type PaymentRow } from "@/lib/payments";
+import { lessonsOpen, masteryFullFee, paidToward } from "@/lib/tuition";
 
 export type FulfilInput = {
   eventType: string;
@@ -29,6 +30,7 @@ async function confirmedByApi(payment: PaymentRow, checkoutId: string | null): P
       currentStatus: "pending",
       eventType: "collection.succeeded",
       expectedAmountNgn: payment.amount_ngn,
+      expectedCurrency: payment.currency,
       eventAmount: session.amount,
       eventCurrency: session.currency,
     });
@@ -49,6 +51,7 @@ export async function fulfilPayment(input: FulfilInput): Promise<FulfilResult> {
     currentStatus: payment.status,
     eventType: input.eventType,
     expectedAmountNgn: Number(payment.amount_ngn),
+    expectedCurrency: payment.currency,
     eventAmount: input.amount ?? null,
     eventCurrency: input.currency ?? null,
     chargeStatus: input.chargeStatus,
@@ -65,11 +68,28 @@ export async function fulfilPayment(input: FulfilInput): Promise<FulfilResult> {
     return "marked";
   }
 
-  const checkoutId = input.checkoutId ?? payment.checkout_id;
+  if (payment.checkout_id && input.checkoutId && payment.checkout_id !== input.checkoutId) return "rejected";
+  const checkoutId = payment.checkout_id ?? input.checkoutId ?? null;
+  if (!payment.checkout_id && payment.clerk_user_id.startsWith("guest:")) return "unverified";
   const confirmed = await confirmedByApi(payment, checkoutId);
   if (!confirmed) return "unverified";
 
   await markPayment(payment.reference, "paid", input.raw);
+  if (payment.clerk_user_id.startsWith("guest:")) return "marked";
+  const fullFee =
+    payment.course_slug === "ai-mastery"
+      ? masteryFullFee(payment.learning_type, payment.preferred_cohort ?? "", payment.currency === "USD" ? "USD" : "NGN")
+      : null;
+  if (fullFee !== null) {
+    const paid = paidToward(
+      await listPaidPaymentsForUser(payment.clerk_user_id),
+      payment.course_slug,
+      payment.learning_type,
+      payment.preferred_cohort,
+      payment.currency,
+    );
+    if (!lessonsOpen(paid, fullFee)) return "marked";
+  }
   await grantCourseAccess(
     payment.clerk_user_id,
     payment.course_slug,

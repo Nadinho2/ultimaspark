@@ -1,5 +1,10 @@
-import { verifyBachsSignatureV2 } from "@/lib/bachs-signature";
+import { amountsMatch, verifyBachsSignatureV2 } from "@/lib/bachs-signature";
+import { retrieveBachsCheckout } from "@/lib/bachs";
 import { fulfilPayment } from "@/lib/fulfil-payment";
+import { grantCourseAccess } from "@/lib/grant-course-access";
+import { isLearningType } from "@/lib/learning-offers";
+import { findPendingCheckout, markPendingCheckoutPaid, paidPendingToward } from "@/lib/pending-checkout";
+import { masteryFullFee } from "@/lib/tuition";
 
 export const runtime = "nodejs";
 
@@ -22,6 +27,12 @@ export async function POST(request: Request) {
       currency?: string | null;
       status?: string | null;
       payment_status?: string | null;
+      metadata?: {
+        clerk_user_id?: string;
+        course_slug?: string;
+        learning_type?: string;
+        preferred_cohort?: string;
+      };
     };
   };
   try {
@@ -30,16 +41,56 @@ export async function POST(request: Request) {
     return new Response("Invalid JSON", { status: 400 });
   }
 
-  const result = await fulfilPayment({
-    eventType: event.type ?? "",
-    eventId: event.id,
-    reference: event.data?.reference,
-    checkoutId: event.data?.checkout_id,
-    amount: event.data?.amount,
-    currency: event.data?.currency,
-    chargeStatus: event.type === "checkout.completed" ? event.data?.payment_status : event.data?.status,
-    raw: event,
-  });
+  let result: Awaited<ReturnType<typeof fulfilPayment>> = "not_found";
+  try {
+    result = await fulfilPayment({
+      eventType: event.type ?? "",
+      eventId: event.id,
+      reference: event.data?.reference,
+      checkoutId: event.data?.checkout_id,
+      amount: event.data?.amount,
+      currency: event.data?.currency,
+      chargeStatus: event.type === "checkout.completed" ? event.data?.payment_status : event.data?.status,
+      raw: event,
+    });
+  } catch {
+    result = "not_found";
+  }
+
+  if (result === "not_found") {
+    const meta = event.data?.metadata;
+    const clerkUserId = meta?.clerk_user_id?.trim() ?? "";
+    const checkoutId = event.data?.checkout_id?.trim() ?? "";
+    const learningType = meta?.learning_type && isLearningType(meta.learning_type) ? meta.learning_type : null;
+    if (clerkUserId && checkoutId && learningType && meta?.course_slug) {
+      const pending = await findPendingCheckout(clerkUserId, checkoutId).catch(() => null);
+      const session = await retrieveBachsCheckout(checkoutId);
+      const confirmed =
+        pending &&
+        pending.status !== "paid" &&
+        session?.status === "completed" &&
+        (!session.paymentStatus || session.paymentStatus === "succeeded") &&
+        session.amount &&
+        session.currency &&
+        amountsMatch(pending.amount, session.amount, session.currency, pending.currency);
+      if (confirmed && pending) {
+        await markPendingCheckoutPaid(clerkUserId, pending.reference);
+        const recorded = await paidPendingToward(
+          clerkUserId,
+          pending.courseSlug,
+          learningType,
+          pending.cohort,
+          pending.currency,
+        );
+        const full = pending.courseSlug === "ai-mastery"
+          ? masteryFullFee(learningType, pending.cohort ?? "", pending.currency)
+          : null;
+        if (full === null || recorded >= full) {
+          await grantCourseAccess(clerkUserId, pending.courseSlug, learningType, pending.cohort);
+        }
+      }
+    }
+  }
 
   if (result === "unverified") return new Response("Payment not confirmed yet", { status: 503 });
   return new Response(null, { status: 200 });

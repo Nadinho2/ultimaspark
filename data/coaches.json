@@ -18,6 +18,9 @@
     "role": "n8n Automation coach",
     "bio": "",
     "photoUrl": "",
-    "socials": []
+    "socials": [
+      { "label": "LinkedIn", "href": "https://www.linkedin.com/in/chibuezeamuchiec/" },
+      { "label": "TikTok", "href": "https://www.tiktok.com/@whizzchibz" }
+    ]
   }
 ]

@@ -9,17 +9,24 @@ export const metadata = pageMetadata({
   path: "/courses",
 });
 
-export default async function CoursesPage() {
+export default async function CoursesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ category?: string }>;
+}) {
+  const { category } = await searchParams;
   const courses = await getPublishedCourses();
 
   return (
-    <section className="space-y-4">
-      <p className="text-sm font-semibold text-spark-ink">Catalogue</p>
-      <h1 className="text-3xl font-bold tracking-tight text-text-primary sm:text-4xl">All courses</h1>
-      <p className="max-w-2xl text-base leading-relaxed text-text-secondary">
+    <section id="catalogue" className="scroll-mt-28 space-y-4">
+      <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#007755]">Catalogue</p>
+      <h1 className="text-3xl font-bold tracking-tight text-[#1c1c1b] sm:text-4xl">
+        {category ? category : "All courses"}
+      </h1>
+      <p className="max-w-2xl text-base leading-relaxed text-[#555]">
         Every published course is listed here. Prices and coaches come from the course record.
       </p>
-      <CourseBrowser courses={courses} showFilters />
+      <CourseBrowser courses={courses} showFilters initialCategory={category || "all"} />
     </section>
   );
 }

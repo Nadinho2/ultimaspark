@@ -108,11 +108,14 @@ export function toCatalogueCourse(course: Course, coaches: Coach[]): CatalogueCo
   };
 }
 
+/** Older courses. Hidden from the public site even if a database row is still there. */
+export const RETIRED_COURSE_SLUGS = new Set(["ai-automation", "vibe-coding", "n8n"]);
+
 export async function getPublishedCourses(): Promise<CatalogueCourse[]> {
   const [courses, coaches] = await Promise.all([getCourses(), getCoaches()]);
   return courses
     .map((course) => toCatalogueCourse(course, coaches))
-    .filter((course) => course.published)
+    .filter((course) => course.published && !RETIRED_COURSE_SLUGS.has(course.slug))
     .sort((a, b) => a.displayOrder - b.displayOrder || a.title.localeCompare(b.title));
 }
 

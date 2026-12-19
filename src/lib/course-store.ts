@@ -254,7 +254,10 @@ export async function readCourses(): Promise<Course[]> {
     try {
       const fromDb = await readCoursesFromSupabase();
       if (fromDb.length > 0) {
-        return fromDb.sort((a, b) => a.slug.localeCompare(b.slug));
+        const fromFile = await readCoursesFromFile().catch(() => [] as Course[]);
+        const slugs = new Set(fromDb.map((course) => course.slug));
+        const extras = fromFile.filter((course) => !slugs.has(course.slug));
+        return [...fromDb, ...extras].sort((a, b) => a.slug.localeCompare(b.slug));
       }
     } catch (e) {
       console.error("readCourses Supabase error:", e);

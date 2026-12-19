@@ -1,8 +1,8 @@
 # Course checkout with Bachs
 
-A learner can pay for self-paced, a group cohort, or one-on-one and get access as soon as Bachs confirms the payment. A small WhatsApp link stays on the course page for questions. Bachs is not Paystack.
+Guests enter a name and email before opening Bachs. A guest purchase requires the existing Supabase payments table and a working Clerk setup. The temporary owner is `guest:<reference>`. Only a confirmed paid row matching a verified Clerk email can transfer to that account on dashboard load. A deposit shows the remaining balance without opening lessons.
 
-The site builds and runs with no Bachs keys. Every pay button stays hidden until `BACHS_SECRET_KEY` is set, and that option is switched on with a price. WhatsApp is the only join path until then.
+Test in a private browser with a sandbox key. Choose a fee at /courses/ai-mastery, pay, then sign up using the same address. Verify a different address first to check that it receives no access. Repeat with a deposit and confirm that only paying the remaining balance opens lessons. Test a delayed webhook by revisiting the dashboard after settlement. Set NEXT_PUBLIC_SITE_URL to the environment under test.
 
 ## 1. Sandbox keys
 
@@ -44,6 +44,16 @@ npm run seed:courses
 ```
 
 If the columns are missing, the public pages still read the JSON on each course. Checkout cannot store a payment until this migration has been applied.
+
+## Programme homepage
+
+The homepage sells **AI Implementation & Automation Mastery** (`ai-mastery`).
+
+- **General Cohort** uses this checkout at the naira price on the course (early bird ₦200,000) and cohort `Feb 2027`. A confirmed payment sets `enrollmentTypes` to `cohort`.
+- **Self-taught** uses the same checkout once `price_self_paced_ngn` is saved. Until then the button asks on WhatsApp. A confirmed payment sets `enrollmentTypes` to `subscription`.
+- Dollar payments for General (US$200), Executive (US$300) and VIP (US$700) also go through Bachs checkout. Instalments stay on WhatsApp and do not open lessons by themselves.
+
+If Supabase already has courses, this new course is still read from `data/courses.json` until you run `npm run seed:courses`.
 
 ## 4. Turn on a course
 

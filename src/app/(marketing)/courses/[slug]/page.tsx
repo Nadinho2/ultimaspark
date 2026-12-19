@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { startCourseCheckout } from "@/app/actions/checkout";
 import { CoursePageTemplate } from "@/components/CoursePageTemplate";
 import { isBachsConfigured } from "@/lib/bachs";
-import { getPublishedCourses } from "@/lib/catalogue";
+import { getPublishedCourses, RETIRED_COURSE_SLUGS } from "@/lib/catalogue";
 import { getCourseEnrollmentSnapshot } from "@/lib/course-enrollment";
 import { currentUserOrNull, sessionUserId } from "@/lib/current-user";
 import { isLearningType, type LearningType } from "@/lib/learning-offers";
@@ -16,6 +16,7 @@ type Params = { slug: string };
 
 export async function generateMetadata(props: { params: Promise<Params> }): Promise<Metadata> {
   const { slug } = await props.params;
+  if (RETIRED_COURSE_SLUGS.has(slug)) redirect("/courses/ai-mastery");
   const courses = await getPublishedCourses();
   const course = courses.find((item) => item.slug === slug);
   if (!course) {
@@ -34,9 +35,10 @@ export async function generateMetadata(props: { params: Promise<Params> }): Prom
 
 export default async function CourseSlugPage(props: {
   params: Promise<Params>;
-  searchParams: Promise<{ start?: string; cohort?: string }>;
+  searchParams: Promise<{ start?: string; cohort?: string; currency?: string; portion?: string; checkout_error?: string }>;
 }) {
   const { slug } = await props.params;
+  if (RETIRED_COURSE_SLUGS.has(slug)) redirect("/courses/ai-mastery");
   const search = await props.searchParams;
   const courses = await getPublishedCourses();
   const course = courses.find((item) => item.slug === slug);
@@ -56,12 +58,16 @@ export default async function CourseSlugPage(props: {
   }
 
   const start = search.start === "1" ? "self_paced" : search.start;
-  if (start && isLearningType(start) && user && !enrollment.isEnrolled && isBachsConfigured()) {
-    const formData = new FormData();
-    formData.set("courseSlug", course.slug);
-    formData.set("learningType", start);
-    if (search.cohort) formData.set("cohort", search.cohort);
-    await startCourseCheckout(formData);
+  if (start && isLearningType(start) && !enrollment.isEnrolled) {
+    if (signedInId && isBachsConfigured()) {
+      const formData = new FormData();
+      formData.set("courseSlug", course.slug);
+      formData.set("learningType", start);
+      if (search.cohort) formData.set("cohort", search.cohort);
+      if (search.currency) formData.set("currency", search.currency);
+      if (search.portion === "deposit" || search.portion === "balance") formData.set("portion", search.portion);
+      await startCourseCheckout(formData);
+    }
   }
 
   return (
@@ -70,6 +76,7 @@ export default async function CourseSlugPage(props: {
       enrollment={enrollment}
       bachsReady={isBachsConfigured()}
       pendingTypes={pendingTypes}
+      checkoutError={search.checkout_error ?? null}
     />
   );
 }
