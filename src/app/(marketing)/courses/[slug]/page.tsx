@@ -59,15 +59,7 @@ export default async function CourseSlugPage(props: {
 
   const start = search.start === "1" ? "self_paced" : search.start;
   if (start && isLearningType(start) && !enrollment.isEnrolled) {
-    const resume = new URLSearchParams({ start });
-    if (search.cohort) resume.set("cohort", search.cohort);
-    if (search.currency) resume.set("currency", search.currency);
-    if (search.portion === "deposit" || search.portion === "balance") resume.set("portion", search.portion);
-    const returnPath = `/courses/${course.slug}?${resume.toString()}`;
-    if (!user && !userId) {
-      redirect(`/sign-in?redirect_url=${encodeURIComponent(returnPath)}`);
-    }
-    if (isBachsConfigured()) {
+    if (signedInId && isBachsConfigured()) {
       const formData = new FormData();
       formData.set("courseSlug", course.slug);
       formData.set("learningType", start);

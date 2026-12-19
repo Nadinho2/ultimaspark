@@ -186,7 +186,7 @@ export async function markPayment(
   const supabase = client();
   const patch: Record<string, unknown> = { status, raw_event: rawEvent ?? null };
   if (status === "paid") patch.paid_at = new Date().toISOString();
-  const { error } = await supabase.from(PAYMENTS_TABLE).update(patch).eq("reference", reference);
+  const { error } = await supabase.from(PAYMENTS_TABLE).update(patch).eq("reference", reference).neq("status", "paid");
   if (error) throw new Error(error.message);
 }
 
@@ -206,4 +206,24 @@ export async function listPayments(filters?: { status?: string; learningType?: s
     if (error instanceof PaymentsUnavailableError) throw error;
     throw error;
   }
+}
+
+/** Transfer only settled guest purchases. Concurrent claimants cannot overwrite an owner. */
+export async function claimPaidGuests(userId: string, emails: string[]) {
+  if (!emails.length || !isSupabaseCoursesConfigured()) return [];
+  const { data, error } = await client().from(PAYMENTS_TABLE)
+    .update({ clerk_user_id: userId })
+    .eq("provider", "bachs")
+    .eq("status", "paid")
+    .like("clerk_user_id", "guest:%")
+    .in("email", emails).select("*");
+  if (error && !missing(error.message)) throw new Error(error.message);
+  return (data ?? []).map(asRow).filter((row): row is PaymentRow => row !== null);
+}
+
+export async function retryGuestClaim(row: PaymentRow) {
+  const { error } = await client().from(PAYMENTS_TABLE)
+    .update({ clerk_user_id: "guest:" + row.reference })
+    .eq("reference", row.reference).eq("clerk_user_id", row.clerk_user_id);
+  if (error) throw new Error(error.message);
 }

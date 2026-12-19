@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { startCourseCheckout } from "@/app/actions/checkout";
+import { CheckoutForm } from "@/components/CheckoutForm";
 import {
   AUDIENCE,
   BY_HAND,
@@ -32,13 +32,6 @@ const payBtnGhost = "flex w-full flex-col items-start rounded-xl border-2 border
 
 const MASTERY_SLUG = "ai-mastery";
 
-function signInForPayment(fields: Record<string, string>) {
-  const query = new URLSearchParams({ start: fields.learningType });
-  if (fields.cohort) query.set("cohort", fields.cohort);
-  if (fields.currency) query.set("currency", fields.currency);
-  return `/sign-in?redirect_url=${encodeURIComponent(`/courses/${MASTERY_SLUG}?${query.toString()}`)}`;
-}
-
 function PayFee({
   signedIn,
   className,
@@ -58,18 +51,11 @@ function PayFee({
         {kicker}
       </span>
       <span className="mt-1 text-2xl font-bold">{amount}</span>
-      <span className="mt-1 text-sm font-semibold">{signedIn ? "Continue to payment" : "Sign in to pay"}</span>
+      <span className="mt-1 text-sm font-semibold">Continue to payment</span>
     </>
   );
-  if (!signedIn) {
-    return (
-      <Link href={signInForPayment(fields)} className={className}>
-        {label}
-      </Link>
-    );
-  }
   return (
-    <form action={startCourseCheckout}>
+    <CheckoutForm signedIn={signedIn}>
       <input type="hidden" name="courseSlug" value={MASTERY_SLUG} />
       {Object.entries(fields).map(([name, value]) => (
         <input key={name} type="hidden" name={name} value={value} />
@@ -77,7 +63,7 @@ function PayFee({
       <button type="submit" className={className}>
         {label}
       </button>
-    </form>
+    </CheckoutForm>
   );
 }
 
@@ -114,7 +100,7 @@ export function ProgrammeHome({
             In 11 weeks of live classes with Chibueze, you’ll launch a website, produce an AI advert with original music, and build agents that handle real customer enquiries.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <a href="/courses/ai-mastery" className={`${btn} w-full sm:w-auto`}>Pay on the website</a>
+            <Link href="/courses/ai-mastery" className={`${btn} w-full sm:w-auto`}>Pay on the website</Link>
             <a href="#plans" className={`${btnGhost} w-full sm:w-auto`}>View fees</a>
           </div>
           <p className="mt-4 text-sm font-semibold text-[#003b39]">General Cohort · {PROGRAMME.startLabel}</p>
@@ -267,11 +253,11 @@ export function ProgrammeHome({
       </section>
 
       <section id="plans">
-        <Label>Payment is open now</Label>
+        <Label>Programme fees</Label>
         <h2 className={`${displayClass} mt-2 text-4xl font-extrabold tracking-tight text-[#003b39] sm:text-5xl`}>Choose a fee and pay</h2>
         <p className="mt-3 max-w-2xl text-base leading-relaxed text-[#294a59]">
-          Tap a price. {signedIn ? "You are signed in, so that continues straight to payment." : "That opens the sign-in page first."} After you sign in, Bachs takes the payment and your lessons open when it is confirmed.
-          {bachsReady ? "" : " The payment connection is still being switched on, so sign-in is ready and the charge follows once that is live."}
+          {signedIn ? "Choose a fee to continue to Bachs." : "Choose a fee and enter your name and email. After payment, create an account or sign in with the same email."} Lessons open after full payment.
+          {!bachsReady && " Online payments are currently unavailable."}
         </p>
         <div className="mt-6 grid gap-3 lg:grid-cols-2">
           <article className={card}>
@@ -285,7 +271,7 @@ export function ProgrammeHome({
                 <PayFee
                   signedIn={signedIn}
                   className={payBtn}
-                  kicker={signedIn ? "Tap to pay and start" : "Sign in to pay and start"}
+                  kicker="Tap to pay and start"
                   amount={`₦${selfPacedNgn.toLocaleString("en-NG")}`}
                   fields={{ learningType: "self_paced", currency: "NGN" }}
                 />
@@ -302,7 +288,7 @@ export function ProgrammeHome({
             <p className="mt-3 text-xs leading-relaxed text-[#294a59]">
               {selfPacedNgn === null
                 ? "A self-taught price is not published yet. The live class is the General Cohort."
-                : "You sign in if you need to. Lessons open when Bachs confirms the payment."}
+                : "Verify your checkout email after payment to access your lessons."}
             </p>
           </article>
           <article className={`${card} border-2 border-[#008364]`}>

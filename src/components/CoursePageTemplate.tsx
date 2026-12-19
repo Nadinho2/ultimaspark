@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { startCourseCheckout } from "@/app/actions/checkout";
+import { CheckoutForm } from "@/components/CheckoutForm";
 import { CourseOutline } from "@/components/CourseOutline";
 import { PlaceholderNote } from "@/components/PlaceholderNote";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
@@ -39,7 +39,7 @@ function Agreement() {
 const CHECKOUT_ERRORS: Record<string, string> = {
   bachs: "Payment did not start. Try that fee again, or ask on WhatsApp.",
   storage: "Payment could not be saved. Try again in a moment.",
-  email: "Your account has no email address, so payment cannot start.",
+  email: "Enter your name and a valid email address to continue.",
   cohort: "That class option could not be opened. Choose the fee again.",
 };
 
@@ -136,7 +136,7 @@ export function CoursePageTemplate({
       ) : mastery ? (
         <div className="space-y-3">
           <p className="text-sm text-[#555]">
-            These fees are paid on this website.{" "}
+            {bachsReady ? "Pay through Bachs. You can create your account after payment." : "Online payment is currently unavailable."}{" "}
             <Link href="/programme" className="font-semibold text-[#007755] underline-offset-4 hover:underline">
               See the programme
             </Link>{" "}
@@ -155,7 +155,7 @@ export function CoursePageTemplate({
                   {plan.payments.map((payment) => {
                     const pay = masteryCheckout(plan.id, payment.currency === "USD" ? "USD" : "NGN");
                     return (
-                      <form key={payment.currency} action={startCourseCheckout}>
+                      <CheckoutForm key={payment.currency} signedIn={enrollment.isSignedIn}>
                         <input type="hidden" name="courseSlug" value={course.slug} />
                         <input type="hidden" name="learningType" value={pay.learningType} />
                         <input type="hidden" name="cohort" value={pay.cohort} />
@@ -165,9 +165,9 @@ export function CoursePageTemplate({
                           type="submit"
                           className="inline-flex w-full items-center justify-center rounded-lg bg-[#007755] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#034535]"
                         >
-                          {enrollment.isSignedIn ? `Pay ${payment.amount} in full` : `Sign in to pay ${payment.amount} in full`}
+                          {`Pay ${payment.amount} in full`}
                         </button>
-                      </form>
+                      </CheckoutForm>
                     );
                   })}
                   {plan.payments.map((payment) => {
@@ -176,7 +176,7 @@ export function CoursePageTemplate({
                     const full = masteryFullFee(pay.learningType, pay.cohort, currency);
                     const half = full === null ? payment.amount : formatTuition(firstInstalment(full), currency);
                     return (
-                      <form key={`${payment.currency}-deposit`} action={startCourseCheckout}>
+                      <CheckoutForm key={`${payment.currency}-deposit`} signedIn={enrollment.isSignedIn}>
                         <input type="hidden" name="courseSlug" value={course.slug} />
                         <input type="hidden" name="learningType" value={pay.learningType} />
                         <input type="hidden" name="cohort" value={pay.cohort} />
@@ -186,9 +186,9 @@ export function CoursePageTemplate({
                           type="submit"
                           className="inline-flex w-full items-center justify-center rounded-lg border border-[#007755] bg-white px-4 py-3 text-sm font-semibold text-[#007755] transition hover:bg-[#f3fbf7]"
                         >
-                          {enrollment.isSignedIn ? `Pay first half ${half}` : `Sign in to pay first half ${half}`}
+                          {`Pay first half ${half}`}
                         </button>
-                      </form>
+                      </CheckoutForm>
                     );
                   })}
                 </div>
@@ -222,7 +222,7 @@ export function CoursePageTemplate({
                       Payment pending. If you already paid, it can take a moment to open your lessons.
                     </p>
                   ) : canPickCohort ? (
-                    <form action={startCourseCheckout} className="mt-3 space-y-2">
+                    <CheckoutForm signedIn={enrollment.isSignedIn} className="mt-3 space-y-2">
                       <input type="hidden" name="courseSlug" value={course.slug} />
                       <input type="hidden" name="learningType" value={offer.type} />
                       {needsCohort ? (
@@ -241,17 +241,8 @@ export function CoursePageTemplate({
                       <button type="submit" className="inline-flex w-full items-center justify-center rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white">
                         {offer.button}
                       </button>
-                      {enrollment.isSignedIn ? null : (
-                        <p className="text-center text-sm text-text-secondary">
-                          New here?{" "}
-                          <Link href={`/sign-up?redirect_url=${encodeURIComponent(`/courses/${course.slug}`)}`} className="font-semibold text-text-primary underline-offset-4 hover:underline">
-                            Create an account
-                          </Link>
-                          . If you already have one, payment will ask you to sign in.
-                        </p>
-                      )}
                       <Agreement />
-                    </form>
+                    </CheckoutForm>
                   ) : (
                     <p className="mt-3 text-sm text-text-secondary">Cohort dates are not listed yet. Ask on WhatsApp.</p>
                   )}

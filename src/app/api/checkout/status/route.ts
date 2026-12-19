@@ -1,14 +1,33 @@
+import { cookies } from "next/headers";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { amountsMatch } from "@/lib/bachs-signature";
 import { retrieveBachsCheckout } from "@/lib/bachs";
 import { fulfilPayment } from "@/lib/fulfil-payment";
 import { grantCourseAccess } from "@/lib/grant-course-access";
 import { findPendingCheckout, markPendingCheckoutPaid, paidPendingToward } from "@/lib/pending-checkout";
-import { getPaymentByCheckoutId } from "@/lib/payments";
+import { getPaymentByReference, getPaymentByCheckoutId } from "@/lib/payments";
 import { masteryFullFee } from "@/lib/tuition";
 
 export async function GET(request: Request) {
   const { userId } = await auth();
+
+  const reference = (await cookies()).get("guest_checkout")?.value;
+  if (reference && /^guest_(sp|co|oo)_[a-z0-9-]{1,80}_[a-f0-9]{32}$/.test(reference)) {
+    const guest = await getPaymentByReference(reference).catch(() => null);
+    const requested = new URL(request.url).searchParams.get("checkout_id");
+    if (guest?.checkout_id && (!requested || requested === guest.checkout_id) &&
+        guest.clerk_user_id === "guest:" + reference) {
+      if (guest.status === "pending") {
+        await fulfilPayment({
+          eventType: "collection.succeeded", checkoutId: guest.checkout_id,
+          reference, amount: guest.amount_ngn.toFixed(2), currency: guest.currency,
+          raw: { source: "guest_status_check" },
+        });
+      }
+      const latest = await getPaymentByReference(reference);
+      return Response.json({ status: latest?.status === "paid" ? "claim" : latest?.status });
+    }
+  }
   if (!userId) return Response.json({ status: "signed_out" }, { status: 401 });
 
   const checkoutId = new URL(request.url).searchParams.get("checkout_id")?.trim();

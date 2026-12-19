@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { claimPayments } from "@/lib/claim-payments";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import { userHasAdminRole } from "@/lib/admin-role";
 import { normalizeEnrolledCourseSlugs } from "@/lib/course-enrollment";
@@ -32,7 +34,7 @@ import {
   topicVideoNoteKey,
 } from "@/lib/topic-notes-keys";
 import { startCourseCheckout } from "@/app/actions/checkout";
-import { listPaidPaymentsForUser, type PaymentRow } from "@/lib/payments";
+import { type PaymentRow } from "@/lib/payments";
 import { listPaidPendingCheckouts } from "@/lib/pending-checkout";
 import { formatTuition, masteryFullFee, paidToward } from "@/lib/tuition";
 
@@ -45,7 +47,9 @@ export default async function DashboardPage() {
   }
 
   const client = await clerkClient();
-  const user = await client.users.getUser(userId);
+  const account = await client.users.getUser(userId);
+  const { payments: paidPayments, changed } = await claimPayments(account);
+  const user = changed ? await client.users.getUser(userId) : account;
 
   const displayName = user.firstName || user.username || "there";
 
@@ -90,7 +94,7 @@ export default async function DashboardPage() {
     (user.publicMetadata.claimedCertificates as string[] | undefined) ?? [];
 
   const isAdmin = userHasAdminRole(user);
-  const paidPayments = await listPaidPaymentsForUser(userId);
+
   const clerkPaid = paidPayments.length > 0 ? [] : await listPaidPendingCheckouts(userId);
   const ledger: PaymentRow[] = paidPayments.length > 0
     ? paidPayments
@@ -269,7 +273,7 @@ export default async function DashboardPage() {
 
             {!hasAnyCourses ? (
               <p className="mt-2 text-sm text-text-secondary sm:text-base">
-                No courses enrolled yet. <a href="/courses" className="font-medium text-primary hover:text-spark-ink">Browse courses</a> to get started.
+                No courses enrolled yet. <Link href="/courses" className="font-medium text-primary hover:text-spark-ink">Browse courses</Link> to get started.
               </p>
             ) : (
               <>
@@ -667,12 +671,12 @@ export default async function DashboardPage() {
                   </a>
                 </li>
                 <li>
-                  <a
+                  <Link
                     href="/courses"
                     className="transition-colors hover:text-spark-ink"
                   >
                     Browse Courses
-                  </a>
+                  </Link>
                 </li>
               </ul>
             </div>
@@ -685,12 +689,12 @@ export default async function DashboardPage() {
                 <p className="mt-2">
                   Get started by exploring our courses and cohorts.
                 </p>
-                <a
+                <Link
                   href="/courses"
                   className="mt-3 inline-flex items-center justify-center rounded-lg bg-[#007755] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#034535]"
                 >
                   Browse Courses
-                </a>
+                </Link>
               </div>
             )}
           </aside>

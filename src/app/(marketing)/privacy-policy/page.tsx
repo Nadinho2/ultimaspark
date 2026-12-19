@@ -38,7 +38,7 @@ export default function PrivacyPolicyPage() {
               <span className="font-medium text-text-primary">Courses.</span> We store which course you joined, whether it is self-paced, a group cohort, or one-on-one, the cohort you picked, lesson progress, and certificate claims.
             </li>
             <li>
-              <span className="font-medium text-text-primary">Payments.</span> Bachs processes card and bank-transfer payments in naira. We store the payment reference, amount, status, email, course, and learning type in Supabase. We do not store your card number.
+              <span className="font-medium text-text-primary">Payments.</span> We send your name and email to Bachs for checkout. We match guest payments to a verified account email. We store the payment reference, amount, status, email, course, and learning type in Supabase. We do not store your card number.
             </li>
             <li>
               <span className="font-medium text-text-primary">Messages.</span> WhatsApp chats, testimonial submissions, and emails you send us. Lesson and welcome emails go out through Resend when that service is switched on. The footer form stores an email address if you ask for class updates.
@@ -67,7 +67,7 @@ export default function PrivacyPolicyPage() {
         <section>
           <h2 className="text-xl font-semibold text-text-primary">4. Cookies</h2>
           <p className="mt-3">
-            We do not use advertising or analytics cookies. Clerk sets cookies so you can stay signed in. Your light or dark theme is saved in this browser and is not used to track you across other sites. You can block cookies in your browser. If you block the sign-in cookies, you will need to sign in again.
+            For guest checkout, we use a temporary cookie to check payment status for up to one day. We do not use advertising or analytics cookies. Clerk sets cookies so you can stay signed in. Your light or dark theme is saved in this browser and is not used to track you across other sites. You can block cookies in your browser. If you block the sign-in cookies, you will need to sign in again.
           </p>
         </section>
 
@@ -76,7 +76,7 @@ export default function PrivacyPolicyPage() {
           <ul className="mt-3 list-inside list-disc space-y-2 marker:text-spark-ink">
             <li>Clerk, for accounts and sign-in.</li>
             <li>Supabase, for course records and payment rows.</li>
-            <li>Bachs, for card and bank-transfer payments in naira.</li>
+            <li>Bachs, for payment processing.</li>
             <li>Resend, when we send email.</li>
             <li>Vercel, which hosts the website.</li>
             <li>WhatsApp, when you choose to chat with us.</li>

@@ -68,11 +68,14 @@ export async function fulfilPayment(input: FulfilInput): Promise<FulfilResult> {
     return "marked";
   }
 
-  const checkoutId = input.checkoutId ?? payment.checkout_id;
+  if (payment.checkout_id && input.checkoutId && payment.checkout_id !== input.checkoutId) return "rejected";
+  const checkoutId = payment.checkout_id ?? input.checkoutId ?? null;
+  if (!payment.checkout_id && payment.clerk_user_id.startsWith("guest:")) return "unverified";
   const confirmed = await confirmedByApi(payment, checkoutId);
   if (!confirmed) return "unverified";
 
   await markPayment(payment.reference, "paid", input.raw);
+  if (payment.clerk_user_id.startsWith("guest:")) return "marked";
   const fullFee =
     payment.course_slug === "ai-mastery"
       ? masteryFullFee(payment.learning_type, payment.preferred_cohort ?? "", payment.currency === "USD" ? "USD" : "NGN")

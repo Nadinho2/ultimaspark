@@ -27,7 +27,7 @@ export default function TermsPage() {
         <section>
           <h2 className="text-xl font-semibold text-text-primary">1. Accounts</h2>
           <p className="mt-3">
-            You need an account to buy a course and open lessons. Accounts are provided by Clerk. Use your own email and keep your sign-in private. We may close an account that is used to abuse the site or share lesson videos publicly.
+            You can pay before creating an account. To access your purchase, sign in or create an account and verify the email you used at checkout. Accounts are provided by Clerk. Use your own email and keep your sign-in private. We may close an account that is used to abuse the site or share lesson videos publicly.
           </p>
         </section>
 
