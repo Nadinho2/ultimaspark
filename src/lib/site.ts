@@ -82,7 +82,7 @@ export function pageMetadata({
       siteName: "UltimaSpark Academy",
       locale: "en_NG",
       type: "website",
-      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: OG_ALT }],
+      images: [{ url: "/academy-preview.png", width: 1200, height: 630, alt: OG_ALT }],
     },
     twitter: {
       card: "summary_large_image",
@@ -90,7 +90,7 @@ export function pageMetadata({
       description,
       site: "@Nadinhocrypto",
       creator: "@Nadinhocrypto",
-      images: ["/opengraph-image"],
+      images: ["/academy-preview.png"],
     },
   };
 }

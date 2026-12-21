@@ -80,7 +80,7 @@ export async function saveCoach(formData: FormData): Promise<CoachActionResult> 
         if (tableMissing(error.message)) return { success: false, error: MIGRATION_HELP };
         return { success: false, error: error.message };
       }
-    } else if (process.env.VERCEL === "1") {
+    } else if (process.env.VERCEL === "1" || process.env.ACADEMY_WORKER === "1") {
       return { success: false, error: MIGRATION_HELP };
     } else {
       const coaches = await getCoaches();
@@ -110,7 +110,7 @@ export async function deleteCoach(id: string): Promise<CoachActionResult> {
         if (tableMissing(error.message)) return { success: false, error: MIGRATION_HELP };
         return { success: false, error: error.message };
       }
-    } else if (process.env.VERCEL === "1") {
+    } else if (process.env.VERCEL === "1" || process.env.ACADEMY_WORKER === "1") {
       return { success: false, error: MIGRATION_HELP };
     } else {
       const coaches = (await getCoaches()).filter((coach) => coach.id !== coachId);

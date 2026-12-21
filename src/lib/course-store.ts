@@ -1,3 +1,4 @@
+import bundledData from "../../data/courses.json";
 import { promises as fs } from "fs";
 import path from "path";
 import type { Course } from "@/lib/courses";
@@ -14,6 +15,7 @@ function coursesFilePath() {
 }
 
 async function readCoursesFromFile(): Promise<Course[]> {
+  if (process.env.ACADEMY_WORKER === "1") return structuredClone(bundledData) as Course[];
   const file = coursesFilePath();
   const raw = await fs.readFile(file, "utf8");
   return JSON.parse(raw) as Course[];
@@ -224,6 +226,7 @@ async function writeCoursesToSupabase(courses: Course[]): Promise<void> {
 /** Vercel / Lambda: no writable project disk — course JSON cannot be saved without Supabase. */
 function isServerlessReadOnlyFilesystem(): boolean {
   return (
+    process.env.ACADEMY_WORKER === "1" ||
     process.env.VERCEL === "1" ||
     !!process.env.AWS_LAMBDA_FUNCTION_NAME ||
     !!process.env.NETLIFY

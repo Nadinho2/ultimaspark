@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     description,
     images: [
       {
-        url: "/opengraph-image",
+        url: "/academy-preview.png",
         width: 1200,
         height: 630,
         alt: "UltimaSpark Academy — learn to build websites and apps with AI",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     creator: "@Nadinhocrypto",
     title: "UltimaSpark Academy",
     description,
-    images: ["/opengraph-image"],
+    images: ["/academy-preview.png"],
   },
   icons: {
     icon: "/icon.svg",

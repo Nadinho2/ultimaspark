@@ -1,3 +1,4 @@
+import bundledData from "../../data/coaches.json";
 import { promises as fs } from "fs";
 import path from "path";
 import {
@@ -54,6 +55,7 @@ function fromRow(row: CoachRow): Coach | null {
 
 async function readCoachesFile(): Promise<Coach[]> {
   try {
+    if (process.env.ACADEMY_WORKER === "1") return structuredClone(bundledData) as Coach[];
     const raw = await fs.readFile(path.join(process.cwd(), "data", "coaches.json"), "utf8");
     const parsed = JSON.parse(raw) as Coach[];
     if (!Array.isArray(parsed)) return [];

@@ -1,5 +1,6 @@
 "use server";
 
+import { SITE_URL } from "@/lib/site";
 import { auth, clerkClient } from "@clerk/nextjs/server";
 import * as React from "react";
 import { Resend } from "resend";
@@ -54,7 +55,7 @@ export async function claimCertificate(
 
         const displayName = user.firstName ?? user.username ?? "Student";
 
-        const certificateLink = `https://ultimaspark.com/api/certificates/download?courseSlug=${encodeURIComponent(
+        const certificateLink = `${SITE_URL}/api/certificates/download?courseSlug=${encodeURIComponent(
           courseSlug,
         )}`;
 

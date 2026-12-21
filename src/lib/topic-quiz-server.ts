@@ -1,3 +1,4 @@
+import bundledData from "../../data/topic-quiz-overrides.json";
 import { promises as fs } from "fs";
 import path from "path";
 import { getCourses } from "@/lib/courses";
@@ -5,6 +6,7 @@ import { getCourses } from "@/lib/courses";
 /** Optional overrides: topic id → correct option value (a–d). Default is "a". */
 async function loadAnswerOverrides(): Promise<Record<string, string>> {
   try {
+    if (process.env.ACADEMY_WORKER === "1") return structuredClone(bundledData) as Record<string, string>;
     const file = path.join(process.cwd(), "data", "topic-quiz-overrides.json");
     const raw = await fs.readFile(file, "utf8");
     return JSON.parse(raw) as Record<string, string>;

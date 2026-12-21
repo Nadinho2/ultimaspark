@@ -323,8 +323,6 @@ export default async function DashboardPage() {
                             </Progress>
                             {percent >= 100 && !hasClaimed && (
                               <CertificateDownloadButton
-                                userName={displayName}
-                                courseName={course.title}
                                 courseSlug={course.slug as unknown as string}
                               />
                             )}
